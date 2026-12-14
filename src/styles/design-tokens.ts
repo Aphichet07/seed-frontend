@@ -1,4 +1,4 @@
-import type { CreatorDisciplineId } from "@/types/landing";
+import type { CreatorDisciplineId } from "@/types/user/landing";
 
 /**
  * SEEDS Design System Tokens
