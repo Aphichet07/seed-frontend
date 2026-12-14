@@ -45,20 +45,24 @@ export interface LandingTranslations {
     heading: string;
     subtitle: string;
     disciplines: Record<CreatorDisciplineId, string>;
-    profilePrefix: string;
-    roleBanner: string;
-    nameLabel: string;
-    facultyLabel: string;
-    majorLabel: string;
-    cityLabel: string;
+    verificationHeading: string;
     totalFunding: string;
     allProjects: string;
     totalLikes: string;
-    activeProjectsTitle: string;
-    fundingLabel: string;
-    goalLabel: string;
+    openForFunding: string;
+    raisedOf: string;
+    goalWord: string;
+    milestonesHeading: string;
+    milestoneStatus: {
+      done: string;
+      "in-progress": string;
+      upcoming: string;
+    };
+    customTier: string;
+    customPlaceholder: string;
+    backWithPromptPay: string;
+    instantQrCaption: string;
     tabs: Record<PortfolioTabId, string>;
-    emptyTabHint: string;
   };
   features: {
     eyebrow: string;
@@ -157,36 +161,39 @@ export const LANDING_TRANSLATIONS: Record<SupportedLocale, LandingTranslations> 
         },
       },
       showcase: {
-        eyebrow: "Verified University Talent Showcase",
-        heading: "Explore Student Portfolios & Back Their Next Milestone",
+        eyebrow: "VERIFIED CREATOR PROFILE",
+        heading: "Every seed comes with proof.",
         subtitle:
-          "Click any creator discipline on the left to inspect real university portfolios, verified credentials, and active micro-funding campaigns.",
+          "See who the student is, what has been checked, and exactly where each baht goes before you back a project.",
         disciplines: {
           "science-tech": "Science / Tech",
           "art-design": "Art / Design",
           "film-animation": "Film / Animation",
           "game-development": "Game Development",
         },
-        profilePrefix: "Profile",
-        roleBanner: "Student Creator",
-        nameLabel: "Name",
-        facultyLabel: "Faculty",
-        majorLabel: "Major",
-        cityLabel: "City",
-        totalFunding: "Total Funding",
-        allProjects: "All Projects",
-        totalLikes: "Total Likes",
-        activeProjectsTitle: "Active Projects & Tiers",
-        fundingLabel: "Funding",
-        goalLabel: "Goal",
+        verificationHeading: "VERIFICATION",
+        totalFunding: "Total funding",
+        allProjects: "Projects",
+        totalLikes: "Likes",
+        openForFunding: "Open for funding",
+        raisedOf: "raised of",
+        goalWord: "goal",
+        milestonesHeading: "MILESTONES",
+        milestoneStatus: {
+          done: "Done",
+          "in-progress": "In progress",
+          upcoming: "Upcoming",
+        },
+        customTier: "Custom",
+        customPlaceholder: "Amount (฿)",
+        backWithPromptPay: "Back with PromptPay QR",
+        instantQrCaption: "Instant QR · receipt saved to your transaction log",
         tabs: {
           "my-projects": "My Projects",
           "saved-wishlist": "Saved / Wishlist",
           "transactions-log": "Transactions Log",
           settings: "Settings",
         },
-        emptyTabHint:
-          "Connect the NestJS backend endpoints to load live records for this creator.",
       },
       features: {
         eyebrow: "Designed from User Research",
@@ -232,7 +239,7 @@ export const LANDING_TRANSLATIONS: Record<SupportedLocale, LandingTranslations> 
               {
                 title: "Bite-Sized Micro-Funding:",
                 description:
-                  "Quick-select 20 THB, 30 THB, 40 THB or custom amounts via simulated PromptPay QR.",
+                  "Quick-select 20 THB, 50 THB, 100 THB or custom amounts via simulated PromptPay QR.",
               },
               {
                 title: "Dedicated Progress & Contact Hub:",
@@ -319,36 +326,39 @@ export const LANDING_TRANSLATIONS: Record<SupportedLocale, LandingTranslations> 
         },
       },
       showcase: {
-        eyebrow: "คลังผลงานนักศึกษาที่ผ่านการยืนยันตัวตน",
-        heading: "สำรวจพอร์ตโฟลิโอนักศึกษา และร่วมสนับสนุนก้าวต่อไป",
+        eyebrow: "โปรไฟล์นักศึกษาที่ยืนยันตัวตนแล้ว",
+        heading: "ทุกไอเดียมีหลักฐานที่ตรวจสอบได้จริง",
         subtitle:
-          "คลิกเลือกสายวิชาทางด้านซ้าย เพื่อดูพอร์ตโฟลิโอจริง ข้อมูลการยืนยันตัวตน และแคมเปญระดมทุนที่กำลังเปิดอยู่",
+          "ดูตัวตนนักศึกษา สิ่งที่ผ่านการตรวจสอบ และเส้นทางของเงินทุกบาทก่อนตัดสินใจสนับสนุนโปรเจกต์",
         disciplines: {
           "science-tech": "วิทยาศาสตร์ / เทคโนโลยี",
           "art-design": "ศิลปะ / การออกแบบ",
           "film-animation": "ภาพยนตร์ / แอนิเมชัน",
           "game-development": "การพัฒนาเกม",
         },
-        profilePrefix: "โปรไฟล์",
-        roleBanner: "นักศึกษาผู้สร้างสรรค์",
-        nameLabel: "ชื่อ",
-        facultyLabel: "คณะ",
-        majorLabel: "สาขา",
-        cityLabel: "จังหวัด",
+        verificationHeading: "การตรวจสอบยืนยันตัวตน",
         totalFunding: "ยอดสนับสนุนรวม",
-        allProjects: "โปรเจกต์ทั้งหมด",
-        totalLikes: "ยอดถูกใจรวม",
-        activeProjectsTitle: "โปรเจกต์ที่กำลังเปิดรับทุน",
-        fundingLabel: "ระดมทุนแล้ว",
-        goalLabel: "เป้าหมาย",
+        allProjects: "โปรเจกต์",
+        totalLikes: "ถูกใจ",
+        openForFunding: "เปิดรับการสนับสนุน",
+        raisedOf: "จากเป้าหมาย",
+        goalWord: "",
+        milestonesHeading: "แผนงานและหลักฐาน (MILESTONES)",
+        milestoneStatus: {
+          done: "เสร็จสิ้น",
+          "in-progress": "กำลังดำเนินการ",
+          upcoming: "ขั้นตอนถัดไป",
+        },
+        customTier: "กำหนดเอง",
+        customPlaceholder: "ระบุจำนวน (฿)",
+        backWithPromptPay: "สนับสนุนผ่าน PromptPay QR",
+        instantQrCaption: "สแกน QR ได้ทันที · บันทึกใบเสร็จลงประวัติธุรกรรมอัตโนมัติ",
         tabs: {
           "my-projects": "ผลงานของฉัน",
           "saved-wishlist": "รายการที่บันทึก",
           "transactions-log": "ประวัติธุรกรรม",
           settings: "ตั้งค่า",
         },
-        emptyTabHint:
-          "เชื่อมต่อ Endpoint จาก NestJS เพื่อโหลดข้อมูลจริงของนักศึกษาคนนี้",
       },
       features: {
         eyebrow: "ออกแบบจากงานวิจัยผู้ใช้จริง",
@@ -394,7 +404,7 @@ export const LANDING_TRANSLATIONS: Record<SupportedLocale, LandingTranslations> 
               {
                 title: "Micro-Funding เริ่มต้นหลักสิบ:",
                 description:
-                  "เลือกสนับสนุน 20, 30, 40 บาท หรือระบุจำนวนเองผ่าน PromptPay QR ได้ทันที",
+                  "เลือกสนับสนุน 20, 50, 100 บาท หรือระบุจำนวนเองผ่าน PromptPay QR ได้ทันที",
               },
               {
                 title: "ศูนย์ติดตามความคืบหน้าและติดต่อทีม:",

@@ -1,258 +1,400 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { LandingTranslations } from "@/i18n/user/landing.translations";
-import { getCategoryColor } from "@/styles/design-tokens";
+import { DESIGN_TOKENS, getCategoryColor } from "@/styles/design-tokens";
 import type {
-  PortfolioTabId,
+  MilestoneStatus,
   ShowcasePortfolioDto,
 } from "@/types/user/landing";
-import { ActiveProjectTierCard } from "./ActiveProjectTierCard";
 
 interface PortfolioPreviewCardProps {
   portfolio: ShowcasePortfolioDto;
   t: LandingTranslations["showcase"];
 }
 
-const PORTFOLIO_TAB_IDS: PortfolioTabId[] = [
-  "my-projects",
-  "saved-wishlist",
-  "transactions-log",
-  "settings",
-];
+const QUICK_TIERS = [20, 50, 100] as const;
+
+function MilestoneBadge({
+  status,
+  label,
+}: {
+  status: MilestoneStatus;
+  label: string;
+}) {
+  if (status === "done") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-[var(--color-status-success)]/12 px-3 py-1 text-[12px] font-medium text-[#008a00] whitespace-nowrap">
+        {label}
+      </span>
+    );
+  }
+  if (status === "in-progress") {
+    return (
+      <span className="inline-flex items-center rounded-full bg-[var(--color-status-pending)]/16 px-3 py-1 text-[12px] font-medium text-[#b86b00] whitespace-nowrap">
+        {label}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center rounded-full bg-black/[0.06] px-3 py-1 text-[12px] font-medium text-[var(--color-text-muted)] whitespace-nowrap">
+      {label}
+    </span>
+  );
+}
+
+function MilestoneNodeIcon({ status }: { status: MilestoneStatus }) {
+  if (status === "done") {
+    return (
+      <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-status-success)] text-white shadow-xs">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </span>
+    );
+  }
+  if (status === "in-progress") {
+    return (
+      <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-status-pending)] bg-white">
+        <span className="h-2 w-2 rounded-full bg-[var(--color-status-pending)] animate-pulse" />
+      </span>
+    );
+  }
+  return (
+    <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-[var(--color-border-subtle)] bg-white" />
+  );
+}
 
 /**
- * Interactive student portfolio preview frame using Design System category colors
- * and full EN/TH translations.
+ * Proof-First Verified Creator & Milestone Showcase Card.
+ * Structured as a 2-card layout (Creator Verification left + Project Funding & Milestones right)
+ * using SEEDS Design System tokens (Primary #FFFFFF, Secondary #000000, Action #1D6CE2, Status & Category colors).
  */
 export function PortfolioPreviewCard({
   portfolio,
   t,
 }: PortfolioPreviewCardProps) {
-  const [activeTab, setActiveTab] = useState<PortfolioTabId>("my-projects");
-  const categoryColor = getCategoryColor(portfolio.disciplineId);
+  const [selectedTier, setSelectedTier] = useState<number | "custom">(20);
+  const [customAmount, setCustomAmount] = useState("200");
 
-  const topLeft = portfolio.gallery.find((item) => item.slot === "top-left");
-  const bottomLeft = portfolio.gallery.find(
-    (item) => item.slot === "bottom-left"
-  );
-  const topRight = portfolio.gallery.find((item) => item.slot === "top-right");
-  const bottomRight = portfolio.gallery.find(
-    (item) => item.slot === "bottom-right"
-  );
+  const categoryColor = getCategoryColor(portfolio.disciplineId);
+  const project = portfolio.activeProjects[0];
+
+  if (!project) return null;
+
+  const clampedPercent = Math.max(0, Math.min(100, project.fundingPercentage));
+  const finalAmount =
+    selectedTier === "custom"
+      ? Math.max(20, Number(customAmount) || 20)
+      : selectedTier;
 
   return (
-    <div className="w-full rounded-[22px] bg-[var(--color-border-subtle)] p-2.5 sm:p-[12px] shadow-[0_14px_40px_-20px_rgba(15,23,42,0.16)]">
-      <div className="w-full rounded-[16px] bg-white px-4 sm:px-[26px] pt-[17px] pb-[24px]">
-        {/* Window top label + category pill */}
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[14px] sm:text-[15px] font-normal text-[var(--color-text-muted)]">
-            {t.profilePrefix} : {portfolio.profileHeaderName}
-          </p>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold text-white"
-            style={{ backgroundColor: categoryColor }}
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* LEFT CARD: Verified Creator Profile & Checklist */}
+      <div className="lg:col-span-4 rounded-[24px] border border-[var(--color-border-subtle)]/90 bg-white p-6 sm:p-7 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.14)]">
+        {/* Avatar + Creator Identity */}
+        <div className="flex items-center gap-4">
+          <div
+            className="relative h-[64px] w-[64px] shrink-0 rounded-full overflow-hidden ring-2 ring-offset-2 bg-neutral-100"
+            style={
+              {
+                "--tw-ring-color": categoryColor,
+              } as React.CSSProperties
+            }
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-white/90" />
-            {t.disciplines[portfolio.disciplineId]}
-          </span>
-        </div>
-
-        {/* Banner + Overlapping Avatar */}
-        <div className="relative mt-[10px]">
-          <div className="relative flex items-center justify-end h-[112px] sm:h-[133px] w-full rounded-[20px] sm:rounded-[30px] bg-black overflow-hidden px-5 sm:px-[44px]">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-[20px] transition-all duration-500"
-              style={{
-                background: `linear-gradient(90deg, transparent 0%, ${categoryColor}B3 50.84%, transparent 101.67%)`,
-              }}
-            />
-            <span className="relative z-10 text-[20px] sm:text-[36px] font-semibold text-white tracking-[-0.01em] text-right">
-              {t.roleBanner}
-            </span>
-          </div>
-
-          {/* Overlapping profile avatar */}
-          <div className="absolute left-4 sm:left-[64px] -bottom-[38px] h-[84px] w-[84px] sm:h-[107px] sm:w-[107px] rounded-full overflow-hidden ring-4 ring-white bg-neutral-100 shadow-md">
             <img
               src={portfolio.avatarUrl}
               alt={portfolio.name}
               className="h-full w-full object-cover"
             />
           </div>
-        </div>
 
-        {/* Creator Info + Stats Card */}
-        <div className="mt-[48px] sm:mt-[36px] grid grid-cols-1 xl:grid-cols-12 items-start gap-5 pl-1 sm:pl-[64px]">
-          {/* Metadata fields */}
-          <div className="xl:col-span-6 space-y-[8px] pt-[8px] text-[14px] sm:text-[15px] text-[var(--color-secondary)]">
-            <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <p>
-                <span className="font-medium">{t.nameLabel} : </span>
-                <span className="font-normal">{portfolio.name}</span>
-              </p>
-              <p>
-                <span className="font-medium">{t.facultyLabel} : </span>
-                <span className="font-normal">{portfolio.faculty}</span>
-              </p>
-            </div>
-            <p>
-              <span className="font-medium">{t.majorLabel} : </span>
-              <span className="font-normal">{portfolio.major}</span>
+          <div className="min-w-0">
+            <h3 className="text-[19px] font-medium text-[var(--color-secondary)] leading-tight truncate">
+              {portfolio.name}
+            </h3>
+            <p className="mt-1 text-[13px] text-[var(--color-text-muted)] leading-snug">
+              {portfolio.major}
             </p>
-            <p>
-              <span className="font-medium">{t.cityLabel} : </span>
-              <span className="font-normal">{portfolio.city}</span>
+            <p className="text-[12px] text-[var(--color-text-muted)] leading-snug">
+              {portfolio.faculty} · {portfolio.city}
             </p>
-          </div>
-
-          {/* Stats box */}
-          <div className="xl:col-span-6 xl:justify-self-end w-full xl:max-w-[370px] rounded-[20px] border border-[var(--color-border-subtle)] px-4 sm:px-6 py-[18px] sm:py-[22px]">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div>
-                <p className="text-[18px] sm:text-[20px] font-medium text-[var(--color-action)] leading-tight tabular-nums">
-                  {portfolio.stats.totalFundingDisplay}
-                </p>
-                <p className="mt-[4px] text-[11px] sm:text-[12px] font-normal text-[var(--color-text-muted)]">
-                  {t.totalFunding}
-                </p>
-              </div>
-              <div>
-                <p className="text-[18px] sm:text-[20px] font-medium text-[var(--color-secondary)] leading-tight tabular-nums">
-                  {portfolio.stats.allProjectsCount}
-                </p>
-                <p className="mt-[4px] text-[11px] sm:text-[12px] font-normal text-[var(--color-text-muted)]">
-                  {t.allProjects}
-                </p>
-              </div>
-              <div>
-                <p className="text-[18px] sm:text-[20px] font-medium text-[var(--color-secondary)] leading-tight tabular-nums">
-                  {portfolio.stats.totalLikesCount}
-                </p>
-                <p className="mt-[4px] text-[11px] sm:text-[12px] font-normal text-[var(--color-text-muted)]">
-                  {t.totalLikes}
-                </p>
-              </div>
-            </div>
           </div>
         </div>
 
-        {/* Profile Tabs */}
-        <div className="mt-[22px]">
-          <div
-            role="tablist"
-            aria-label="Creator portfolio sections"
-            className="flex items-center gap-5 sm:gap-[48px] overflow-x-auto px-1"
+        {/* Verification Checklist */}
+        <div className="mt-6 pt-5 border-t border-[var(--color-border-subtle)]/70">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+            {t.verificationHeading}
+          </p>
+
+          <ul className="mt-4 space-y-3.5">
+            {portfolio.verifications.map((item) => (
+              <li key={item.id} className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-status-success)]/12 text-[#008a00]">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <div>
+                  <p className="text-[14px] font-medium text-[var(--color-secondary)] leading-tight">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)] leading-snug">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Creator Summary Stats */}
+        <div className="mt-6 pt-5 border-t border-[var(--color-border-subtle)]/70 grid grid-cols-3 gap-3">
+          <div>
+            <p className="text-[19px] font-semibold text-[var(--color-secondary)] leading-tight tabular-nums">
+              {portfolio.stats.totalFundingDisplay}
+            </p>
+            <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
+              {t.totalFunding}
+            </p>
+          </div>
+          <div>
+            <p className="text-[19px] font-semibold text-[var(--color-secondary)] leading-tight tabular-nums">
+              {portfolio.stats.allProjectsCount}
+            </p>
+            <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
+              {t.allProjects}
+            </p>
+          </div>
+          <div>
+            <p className="text-[19px] font-semibold text-[var(--color-secondary)] leading-tight tabular-nums">
+              {portfolio.stats.totalLikesCount}
+            </p>
+            <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
+              {t.totalLikes}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* RIGHT CARD: Active Project Funding, Milestone Timeline & PromptPay Micro-Funding */}
+      <div className="lg:col-span-8 rounded-[24px] border border-[var(--color-border-subtle)]/90 bg-white p-6 sm:p-8 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.14)]">
+        {/* Status + Category Badges */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-status-success)]/12 px-3.5 py-1 text-[12px] font-medium text-[#008a00]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-success)]" />
+            {t.openForFunding}
+          </span>
+
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium text-white"
+            style={{ backgroundColor: categoryColor }}
           >
-            {PORTFOLIO_TAB_IDS.map((tabId) => {
-              const isSelected = activeTab === tabId;
+            {t.disciplines[portfolio.disciplineId]}
+          </span>
+        </div>
+
+        {/* Project Title */}
+        <h3 className="mt-4 text-[22px] sm:text-[26px] font-medium leading-[1.25] text-[var(--color-secondary)]">
+          {project.title}
+        </h3>
+
+        {/* Funding Progress Amount */}
+        <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-[32px] sm:text-[38px] font-semibold tracking-tight text-[var(--color-secondary)] leading-none tabular-nums">
+            ฿{project.currentFundingThb.toLocaleString()}
+          </span>
+          <span className="text-[14px] sm:text-[15px] text-[var(--color-text-muted)] tabular-nums">
+            {t.raisedOf} ฿{project.goalFundingThb.toLocaleString()}
+            {t.goalWord ? ` ${t.goalWord}` : ""} ·{" "}
+            <strong className="font-medium text-[var(--color-action)]">
+              {clampedPercent}%
+            </strong>
+          </span>
+        </div>
+
+        {/* Milestone-Marked Progress Bar */}
+        <div className="mt-4">
+          <div className="relative h-[10px] w-full rounded-full bg-[#eceef2] overflow-visible">
+            {/* Filled Progress Bar in SEEDS Action Blue */}
+            <div
+              className="h-full rounded-full transition-all duration-700"
+              style={{
+                width: `${clampedPercent}%`,
+                backgroundColor: DESIGN_TOKENS.colors.action,
+              }}
+            />
+
+            {/* Milestone Threshold Ticks */}
+            {project.milestones.map((ms) => {
+              const leftPct = Math.min(
+                100,
+                Math.max(0, (ms.targetThb / project.goalFundingThb) * 100)
+              );
+              const isEnd = leftPct >= 98;
               return (
-                <button
-                  key={tabId}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveTab(tabId)}
-                  className={`relative pb-[10px] text-[14px] sm:text-[15px] whitespace-nowrap transition-colors cursor-pointer ${
-                    isSelected
-                      ? "font-medium text-[var(--color-secondary)]"
-                      : "font-normal text-[var(--color-text-muted)] hover:text-[var(--color-secondary)]"
-                  }`}
+                <div
+                  key={ms.id}
+                  style={{ left: `${leftPct}%` }}
+                  className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2"
                 >
-                  {t.tabs[tabId]}
-                  {isSelected && (
-                    <span
-                      className="absolute inset-x-0 bottom-0 h-[3px] rounded-full transition-colors"
-                      style={{ backgroundColor: categoryColor }}
-                    />
+                  {!isEnd && (
+                    <span className="block h-[16px] w-[2px] rounded-full bg-[var(--color-secondary)]/70" />
                   )}
-                </button>
+                </div>
               );
             })}
           </div>
-          <img
-            src="/assets/landing/line-divider-lg.svg"
-            alt=""
-            className="w-full h-auto block"
-          />
+
+          {/* Milestone Amount Labels under Bar */}
+          <div className="relative mt-2.5 h-5 text-[11px] sm:text-[12px] text-[var(--color-text-muted)] tabular-nums">
+            {project.milestones.map((ms) => {
+              const leftPct = Math.min(
+                100,
+                Math.max(0, (ms.targetThb / project.goalFundingThb) * 100)
+              );
+              const alignClass =
+                leftPct >= 95
+                  ? "-translate-x-full"
+                  : leftPct <= 5
+                    ? "translate-x-0"
+                    : "-translate-x-1/2";
+              return (
+                <span
+                  key={`label-${ms.id}`}
+                  style={{ left: `${leftPct}%` }}
+                  className={`absolute top-0 ${alignClass} whitespace-nowrap`}
+                >
+                  ฿{ms.targetThb.toLocaleString()}
+                </span>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Tab Content */}
-        {activeTab === "my-projects" ? (
-          <div className="mt-[14px] grid grid-cols-1 lg:grid-cols-12 gap-[14px]">
-            {/* Portfolio Bento Gallery (left 7 cols) */}
-            <div className="lg:col-span-7 grid grid-cols-12 gap-[9px]">
-              <div className="col-span-7 flex flex-col gap-[8px]">
-                {topLeft && (
-                  <div className="h-[148px] sm:h-[172px] w-full overflow-hidden rounded-[15px] group">
-                    <img
-                      src={topLeft.imageUrl}
-                      alt={topLeft.alt}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                )}
-                {bottomLeft && (
-                  <div className="h-[88px] sm:h-[96px] w-full overflow-hidden rounded-[15px] group">
-                    <img
-                      src={bottomLeft.imageUrl}
-                      alt={bottomLeft.alt}
-                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                )}
-              </div>
+        {/* Milestones Timeline */}
+        <div className="mt-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+            {t.milestonesHeading}
+          </p>
 
-              <div className="col-span-5 flex flex-col gap-[8px]">
-                {topRight && (
-                  <div className="h-[94px] sm:h-[102px] w-full overflow-hidden rounded-[15px] group">
-                    <img
-                      src={topRight.imageUrl}
-                      alt={topRight.alt}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                )}
-                {bottomRight && (
-                  <div className="h-[142px] sm:h-[166px] w-full overflow-hidden rounded-[15px] group">
-                    <img
-                      src={bottomRight.imageUrl}
-                      alt={bottomRight.alt}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
+          <div className="relative mt-4 space-y-5">
+            {/* Vertical connector line */}
+            <span
+              aria-hidden="true"
+              className="absolute left-[11px] top-3 bottom-3 w-[2px] bg-[var(--color-border-subtle)]/80"
+            />
 
-            {/* Active Projects & Tiers (right 5 cols) */}
-            <div className="lg:col-span-5 flex flex-col">
-              <h3 className="text-[15px] font-medium text-[var(--color-secondary)]">
-                {t.activeProjectsTitle}
-              </h3>
-              <div className="mt-[10px] flex flex-col gap-[10px]">
-                {portfolio.activeProjects.map((project) => (
-                  <ActiveProjectTierCard
-                    key={project.id}
-                    project={project}
-                    fundingLabel={t.fundingLabel}
-                    goalLabel={t.goalLabel}
+            {project.milestones.map((ms) => (
+              <div
+                key={ms.id}
+                className="relative flex items-start justify-between gap-3"
+              >
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <MilestoneNodeIcon status={ms.status} />
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-medium text-[var(--color-secondary)] leading-snug">
+                      {ms.title}
+                    </p>
+                    <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)] leading-snug">
+                      {ms.subtitle}
+                    </p>
+                  </div>
+                </div>
+
+                <MilestoneBadge
+                  status={ms.status}
+                  label={t.milestoneStatus[ms.status]}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Micro-Funding Bar (฿20 / ฿50 / ฿100 / Custom + Back with PromptPay QR) */}
+        <div className="mt-7 pt-6 border-t border-[var(--color-border-subtle)]/70">
+          <div className="flex flex-col xl:flex-row xl:items-center gap-3">
+            {/* Tier Buttons: 4-col equal grid on mobile/tablet/lg, compact row on xl+ */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 xl:flex xl:items-center gap-2 shrink-0">
+              {QUICK_TIERS.map((amount) => {
+                const isSelected = selectedTier === amount;
+                return (
+                  <button
+                    key={amount}
+                    type="button"
+                    onClick={() => setSelectedTier(amount)}
+                    className={`h-[44px] xl:min-w-[66px] px-3 sm:px-4 rounded-[12px] text-[14px] font-medium transition-all cursor-pointer tabular-nums ${
+                      isSelected
+                        ? "border-2 border-[var(--color-secondary)] bg-[var(--color-secondary)]/[0.04] text-[var(--color-secondary)]"
+                        : "border border-[var(--color-border-subtle)] bg-white text-[var(--color-secondary)] hover:border-black/40"
+                    }`}
+                  >
+                    ฿{amount}
+                  </button>
+                );
+              })}
+
+              {selectedTier === "custom" ? (
+                <div className="flex items-center h-[44px] w-full xl:w-[108px] rounded-[12px] border-2 border-[var(--color-action)] bg-white px-3">
+                  <span className="text-[14px] font-medium text-[var(--color-text-muted)] mr-1">
+                    ฿
+                  </span>
+                  <input
+                    type="number"
+                    min={20}
+                    value={customAmount}
+                    onChange={(e) => setCustomAmount(e.target.value)}
+                    placeholder={t.customPlaceholder}
+                    aria-label={t.customTier}
+                    className="w-full min-w-0 text-[14px] font-medium text-[var(--color-secondary)] focus:outline-none tabular-nums"
                   />
-                ))}
-              </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelectedTier("custom")}
+                  className="h-[44px] px-3 sm:px-4 rounded-[12px] border border-[var(--color-border-subtle)] bg-white text-[14px] font-normal text-[var(--color-text-muted)] hover:border-black/40 hover:text-[var(--color-secondary)] transition-all cursor-pointer truncate"
+                >
+                  {t.customTier}
+                </button>
+              )}
             </div>
+
+            {/* Primary PromptPay CTA Button in SEEDS Action Blue */}
+            <Link
+              href={`/login?redirect=/projects/${project.slug}&amount=${finalAmount}`}
+              className="btn-shimmer w-full xl:flex-1 inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[12px] bg-[var(--color-action)] text-[14px] sm:text-[15px] font-medium text-white text-center shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] hover:-translate-y-0.5 transition-all"
+            >
+              {t.backWithPromptPay}
+            </Link>
           </div>
-        ) : (
-          <div className="mt-[14px] flex flex-col items-center justify-center min-h-[240px] sm:min-h-[276px] rounded-[15px] border border-dashed border-[var(--color-border-subtle)] bg-neutral-50/60 px-6 text-center">
-            <p className="text-[15px] font-medium text-[var(--color-secondary)]">
-              {t.tabs[activeTab]}
-            </p>
-            <p className="mt-1 text-[13px] text-[var(--color-text-muted)] max-w-[360px]">
-              {t.emptyTabHint}
-            </p>
-          </div>
-        )}
+
+          <p className="mt-3 text-[12px] text-[var(--color-text-muted)]">
+            {t.instantQrCaption}
+          </p>
+        </div>
       </div>
     </div>
   );

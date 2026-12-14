@@ -1,8 +1,7 @@
 import type { LandingPageDataDto } from "@/types/user/landing";
 
 /**
- * Mock data matching the SEEDS Figma prototype (Landing-page node 309:2)
- * with unique creator avatars per discipline and supporter impact metrics.
+ * Mock data matching the SEEDS Figma prototype + Proof-First Verified Showcase structure.
  */
 export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
   heroPreviewCreator: {
@@ -57,9 +56,26 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
       roleBannerTitle: "Student Creator",
       avatarUrl: "/assets/landing/avatar-yosapart.png",
       name: "Yosapart Raul",
-      faculty: "Science",
+      faculty: "Faculty of Science",
       major: "Applied Computer Science",
-      city: "Bangkok, Thailand",
+      city: "Bangkok",
+      verifications: [
+        {
+          id: "uni-id",
+          title: "University ID",
+          subtitle: "Checked by admin",
+        },
+        {
+          id: "prototype",
+          title: "Working prototype",
+          subtitle: "Reviewed before listing",
+        },
+        {
+          id: "evidence",
+          title: "Evidence links",
+          subtitle: "GitHub and Figma attached",
+        },
+      ],
       stats: {
         totalFundingDisplay: "฿2.7K",
         totalFundingThb: 2700,
@@ -101,10 +117,34 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
           id: "proj_siam_boardgame",
           slug: "siam-kingdom-historical-board-game",
           title: "Siam Kingdom Historical Board Game",
+          statusLabel: "Open for funding",
           thumbnailUrl: "/assets/landing/portfolio-boardgame.png",
           fundingPercentage: 60,
           currentFundingThb: 1800,
           goalFundingThb: 3000,
+          milestones: [
+            {
+              id: "ms-sci-1",
+              title: "Prototype v1 printed",
+              subtitle: "Unlocked at ฿1,000 · Receipt attached",
+              targetThb: 1000,
+              status: "done",
+            },
+            {
+              id: "ms-sci-2",
+              title: "Playtest with 20 students",
+              subtitle: "Unlocks at ฿2,000 · ฿200 to go",
+              targetThb: 2000,
+              status: "in-progress",
+            },
+            {
+              id: "ms-sci-3",
+              title: "Final art and print run",
+              subtitle: "Unlocks at ฿3,000 · Receipt published when spent",
+              targetThb: 3000,
+              status: "upcoming",
+            },
+          ],
         },
       ],
     },
@@ -117,7 +157,24 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
       name: "Nicha Siriporn",
       faculty: "Fine & Applied Arts",
       major: "Visual Communication Design",
-      city: "Bangkok, Thailand",
+      city: "Bangkok",
+      verifications: [
+        {
+          id: "uni-id",
+          title: "University ID",
+          subtitle: "Checked by admin",
+        },
+        {
+          id: "prototype",
+          title: "Print proof & mockups",
+          subtitle: "Reviewed before listing",
+        },
+        {
+          id: "evidence",
+          title: "Evidence links",
+          subtitle: "Behance and Figma attached",
+        },
+      ],
       stats: {
         totalFundingDisplay: "฿4.2K",
         totalFundingThb: 4200,
@@ -159,10 +216,34 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
           id: "proj_thai_zine",
           slug: "bangkok-typography-zine-vol-1",
           title: "Bangkok Street Typography Zine Vol. 1",
+          statusLabel: "Open for funding",
           thumbnailUrl: "/assets/landing/portfolio-wave.png",
           fundingPercentage: 75,
           currentFundingThb: 3000,
           goalFundingThb: 4000,
+          milestones: [
+            {
+              id: "ms-art-1",
+              title: "Field photography & typeface survey",
+              subtitle: "Unlocked at ฿1,500 · Receipt attached",
+              targetThb: 1500,
+              status: "done",
+            },
+            {
+              id: "ms-art-2",
+              title: "Riso test prints (30 copies)",
+              subtitle: "Unlocked at ฿3,000 · Receipt attached",
+              targetThb: 3000,
+              status: "done",
+            },
+            {
+              id: "ms-art-3",
+              title: "Exhibition launch & bookbinding",
+              subtitle: "Unlocks at ฿4,000 · ฿1,000 to go",
+              targetThb: 4000,
+              status: "in-progress",
+            },
+          ],
         },
       ],
     },
@@ -175,7 +256,24 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
       name: "Kavin Techawat",
       faculty: "Communication Arts",
       major: "Film & Digital Animation",
-      city: "Chiang Mai, Thailand",
+      city: "Chiang Mai",
+      verifications: [
+        {
+          id: "uni-id",
+          title: "University ID",
+          subtitle: "Checked by admin",
+        },
+        {
+          id: "prototype",
+          title: "Animatic & storyboard",
+          subtitle: "Reviewed before listing",
+        },
+        {
+          id: "evidence",
+          title: "Evidence links",
+          subtitle: "Vimeo reel and Drive attached",
+        },
+      ],
       stats: {
         totalFundingDisplay: "฿5.8K",
         totalFundingThb: 5800,
@@ -217,10 +315,34 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
           id: "proj_animated_short",
           slug: "paper-lantern-animated-short",
           title: "Paper Lantern — 2D/3D Thesis Short Film",
+          statusLabel: "Open for funding",
           thumbnailUrl: "/assets/landing/portfolio-character.png",
           fundingPercentage: 82,
           currentFundingThb: 4100,
           goalFundingThb: 5000,
+          milestones: [
+            {
+              id: "ms-film-1",
+              title: "Character rigs & scene blocking",
+              subtitle: "Unlocked at ฿2,000 · Receipt attached",
+              targetThb: 2000,
+              status: "done",
+            },
+            {
+              id: "ms-film-2",
+              title: "Cloud render farm & sound mix",
+              subtitle: "Unlocked at ฿4,000 · Receipt attached",
+              targetThb: 4000,
+              status: "done",
+            },
+            {
+              id: "ms-film-3",
+              title: "Festival submission & screening",
+              subtitle: "Unlocks at ฿5,000 · ฿900 to go",
+              targetThb: 5000,
+              status: "in-progress",
+            },
+          ],
         },
       ],
     },
@@ -233,7 +355,24 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
       name: "Tae Mongkol",
       faculty: "Information Technology",
       major: "Game Design & Interactive Media",
-      city: "Bangkok, Thailand",
+      city: "Bangkok",
+      verifications: [
+        {
+          id: "uni-id",
+          title: "University ID",
+          subtitle: "Checked by admin",
+        },
+        {
+          id: "prototype",
+          title: "Playable build v0.4",
+          subtitle: "Reviewed before listing",
+        },
+        {
+          id: "evidence",
+          title: "Evidence links",
+          subtitle: "GitHub and Itch.io attached",
+        },
+      ],
       stats: {
         totalFundingDisplay: "฿6.4K",
         totalFundingThb: 6400,
@@ -275,10 +414,34 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
           id: "proj_lanternfall",
           slug: "lanternfall-indie-action-rpg",
           title: "Lanternfall: Dynamic Lighting Indie Demo",
+          statusLabel: "Open for funding",
           thumbnailUrl: "/assets/landing/portfolio-boardgame.png",
           fundingPercentage: 68,
           currentFundingThb: 3400,
           goalFundingThb: 5000,
+          milestones: [
+            {
+              id: "ms-game-1",
+              title: "Dynamic lantern lighting engine",
+              subtitle: "Unlocked at ฿1,500 · Receipt attached",
+              targetThb: 1500,
+              status: "done",
+            },
+            {
+              id: "ms-game-2",
+              title: "First boss & 3-phase combat",
+              subtitle: "Unlocks at ฿3,500 · ฿100 to go",
+              targetThb: 3500,
+              status: "in-progress",
+            },
+            {
+              id: "ms-game-3",
+              title: "Public playable Steam demo",
+              subtitle: "Unlocks at ฿5,000 · Receipt published when spent",
+              targetThb: 5000,
+              status: "upcoming",
+            },
+          ],
         },
       ],
     },
@@ -326,7 +489,7 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
         {
           title: "Bite-Sized Micro-Funding:",
           description:
-            "Quick-select 20 THB, 30 THB, 40 THB or custom amounts via simulated PromptPay QR.",
+            "Quick-select 20 THB, 50 THB, 100 THB or custom amounts via simulated PromptPay QR.",
         },
         {
           title: "Dedicated Progress & Contact Hub:",

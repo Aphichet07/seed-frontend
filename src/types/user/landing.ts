@@ -17,6 +17,8 @@ export type PortfolioTabId =
   | "transactions-log"
   | "settings";
 
+export type MilestoneStatus = "done" | "in-progress" | "upcoming";
+
 export interface ImpactMetricDto {
   id: string;
   value: number;
@@ -39,6 +41,20 @@ export interface CreatorStatsDto {
   totalLikesCount: number;
 }
 
+export interface VerificationCheckDto {
+  id: string;
+  title: string;
+  subtitle: string;
+}
+
+export interface ProjectMilestoneDto {
+  id: string;
+  title: string;
+  subtitle: string;
+  targetThb: number;
+  status: MilestoneStatus;
+}
+
 export interface PortfolioMediaItemDto {
   id: string;
   title: string;
@@ -51,10 +67,12 @@ export interface ActiveProjectDto {
   id: string;
   slug: string;
   title: string;
+  statusLabel: string;
   thumbnailUrl: string;
   fundingPercentage: number;
   currentFundingThb: number;
   goalFundingThb: number;
+  milestones: ProjectMilestoneDto[];
 }
 
 export interface ShowcasePortfolioDto {
@@ -67,6 +85,7 @@ export interface ShowcasePortfolioDto {
   faculty: string;
   major: string;
   city: string;
+  verifications: VerificationCheckDto[];
   stats: CreatorStatsDto;
   gallery: PortfolioMediaItemDto[];
   activeProjects: ActiveProjectDto[];
@@ -101,5 +120,3 @@ export interface LandingPageDataDto {
   showcasePortfolios: Record<CreatorDisciplineId, ShowcasePortfolioDto>;
   researchCards: ResearchRoleCardDto[];
 }
-
-

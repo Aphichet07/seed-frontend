@@ -8,8 +8,8 @@ import type {
   CreatorDisciplineId,
   ShowcasePortfolioDto,
 } from "@/types/user/landing";
-import { PortfolioPreviewCard } from "./PortfolioPreviewCard";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
+import { PortfolioPreviewCard } from "./PortfolioPreviewCard";
 
 interface TalentShowcaseSectionProps {
   disciplines: CreatorDisciplineDto[];
@@ -18,8 +18,8 @@ interface TalentShowcaseSectionProps {
 }
 
 /**
- * Verified University Talent Showcase section with Design System Category Colors
- * and responsive discipline switching.
+ * Redesigned Proof-First Verified Creator Showcase section.
+ * Matches the 2-card PDF structure while strictly preserving SEEDS Design System tokens.
  */
 export function TalentShowcaseSection({
   disciplines,
@@ -35,80 +35,76 @@ export function TalentShowcaseSection({
   return (
     <section
       id="showcase"
-      className="w-full px-5 sm:px-10 lg:px-[132px] pt-[36px] pb-[96px] lg:pb-[150px]"
+      className="w-full bg-[#f8f9fc] border-y border-black/[0.04] px-5 sm:px-10 lg:px-[132px] py-[72px] lg:py-[112px]"
     >
       <div className="mx-auto max-w-[1215px]">
-        {/* Section Heading */}
+        {/* Header + Interactive Discipline Filter Pills */}
         <RevealOnScroll>
-          <div>
-            <p className="text-[16px] font-normal [:lang(th)_&]:font-bold text-[var(--color-action)]">
-              {t.eyebrow}
-            </p>
-            <h2 className="mt-[6px] text-[26px] sm:text-[32px] font-medium leading-[1.2] text-[var(--color-secondary)]">
-              {t.heading}
-            </h2>
-            <p className="mt-[10px] text-[14px] font-normal text-[var(--color-text-muted)] max-w-[780px]">
-              {t.subtitle}
-            </p>
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+            <div className="max-w-[640px]">
+              <p className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.09em] text-[var(--color-action)]">
+                {t.eyebrow}
+              </p>
+              <h2 className="mt-2.5 text-[30px] sm:text-[40px] font-medium leading-[1.16] tracking-[-0.02em] text-[var(--color-secondary)]">
+                {t.heading}
+              </h2>
+              <p className="mt-3 text-[15px] sm:text-[17px] font-normal leading-[1.55] text-[var(--color-text-muted)]">
+                {t.subtitle}
+              </p>
+            </div>
+
+            {/* Category Pill Switcher using Figma Category Colors */}
+            <div
+              role="tablist"
+              aria-label="Creator disciplines"
+              className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 shrink-0"
+            >
+              {disciplines.map((discipline) => {
+                const isSelected = discipline.id === selectedDiscipline;
+                const categoryColor = getCategoryColor(discipline.id);
+
+                return (
+                  <button
+                    key={discipline.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedDiscipline(discipline.id)}
+                    style={
+                      isSelected
+                        ? {
+                            backgroundColor: categoryColor,
+                            borderColor: categoryColor,
+                          }
+                        : undefined
+                    }
+                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] sm:text-[14px] whitespace-nowrap transition-all duration-200 cursor-pointer border ${
+                      isSelected
+                        ? "text-white font-medium shadow-sm"
+                        : "bg-white border-[var(--color-border-subtle)] text-[var(--color-text-muted)] hover:border-black/35 hover:text-[var(--color-secondary)] font-normal"
+                    }`}
+                  >
+                    {!isSelected && (
+                      <span
+                        className="h-2 w-2 rounded-full shrink-0"
+                        style={{ backgroundColor: categoryColor }}
+                      />
+                    )}
+                    <span>{t.disciplines[discipline.id]}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </RevealOnScroll>
 
-        {/* Left discipline tabs + Right portfolio frame */}
-        <div className="mt-[36px] lg:mt-[56px] grid grid-cols-1 lg:grid-cols-12 items-start gap-6 lg:gap-8">
-          {/* Discipline Selector */}
+        {/* 2-Card Proof-First Showcase */}
+        <div className="mt-8 sm:mt-10">
           <div
-            role="tablist"
-            aria-label="Creator disciplines"
-            className="lg:col-span-3 flex lg:flex-col gap-2.5 lg:gap-[22px] lg:pt-[84px] overflow-x-auto pb-2 lg:pb-0 -mx-1 px-1"
+            key={activePortfolio.disciplineId}
+            className="animate-fade-in-slide"
           >
-            {disciplines.map((discipline) => {
-              const isSelected = discipline.id === selectedDiscipline;
-              const categoryColor = getCategoryColor(discipline.id);
-
-              return (
-                <button
-                  key={discipline.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setSelectedDiscipline(discipline.id)}
-                  style={
-                    isSelected
-                      ? ({
-                          "--cat-color": categoryColor,
-                        } as React.CSSProperties)
-                      : undefined
-                  }
-                  className={`group flex items-center gap-3 text-left whitespace-nowrap transition-all duration-200 cursor-pointer rounded-full lg:rounded-none px-4 py-2 lg:px-0 lg:py-0 ${
-                    isSelected
-                      ? "bg-[var(--cat-color)] text-white lg:bg-transparent lg:text-[var(--color-secondary)] text-[15px] lg:text-[28px] [:lang(th)_&]:lg:text-[22px] font-medium shadow-sm lg:shadow-none"
-                      : "bg-[#f3f4f6] text-[#1a1a1a]/70 hover:bg-[#e5e7eb] lg:bg-transparent lg:hover:bg-transparent lg:hover:text-[var(--color-secondary)] text-[14px] lg:text-[24px] [:lang(th)_&]:lg:text-[18px] font-normal"
-                  }`}
-                >
-                  <span
-                    className={`hidden lg:inline-block h-[10px] w-[10px] rounded-full transition-all duration-300 ${
-                      isSelected ? "scale-100" : "scale-0 group-hover:scale-75"
-                    }`}
-                    style={{
-                      backgroundColor: isSelected
-                        ? categoryColor
-                        : `${categoryColor}55`,
-                    }}
-                  />
-                  <span>{t.disciplines[discipline.id]}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Portfolio Preview with smooth transition on discipline change */}
-          <div className="lg:col-span-9">
-            <div
-              key={activePortfolio.disciplineId}
-              className="animate-fade-in-slide"
-            >
-              <PortfolioPreviewCard portfolio={activePortfolio} t={t} />
-            </div>
+            <PortfolioPreviewCard portfolio={activePortfolio} t={t} />
           </div>
         </div>
       </div>
