@@ -9,10 +9,27 @@ export interface AuthTranslations {
   login: {
     title: string;
     subtitle: string;
-    googleButton: string;
-    orDivider: string;
-    emailLabel: string;
-    emailPlaceholder: string;
+    roleSelectorLabel: string;
+    roles: {
+      student: {
+        label: string;
+        badge: string;
+        microsoftButton: string;
+        orDivider: string;
+        emailLabel: string;
+        emailPlaceholder: string;
+        mockMicrosoftNotice: string;
+      };
+      supporter: {
+        label: string;
+        badge: string;
+        googleButton: string;
+        orDivider: string;
+        emailLabel: string;
+        emailPlaceholder: string;
+        mockGoogleNotice: string;
+      };
+    };
     passwordLabel: string;
     passwordPlaceholder: string;
     forgotPassword: string;
@@ -30,7 +47,6 @@ export interface AuthTranslations {
       genericFailed: string;
     };
     mockSuccessPrefix: string;
-    mockGoogleNotice: string;
     forgotPasswordPrompt: string;
   };
 }
@@ -44,12 +60,30 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
     },
     login: {
       title: "Log In To Your SEEDs Account",
-      subtitle:
-        "Use your university Google account (.ac.th / .edu) or general email",
-      googleButton: "Continue with Google (University .ac.th / .edu)",
-      orDivider: "OR CONTINUE WITH EMAIL",
-      emailLabel: "Email Address",
-      emailPlaceholder: "e.g. Mary.Sara@kmutt.ac.th",
+      subtitle: "Select your account type to continue",
+      roleSelectorLabel: "Choose login channel",
+      roles: {
+        student: {
+          label: "Student",
+          badge: "Microsoft",
+          microsoftButton: "Continue with Microsoft (@kmutt.ac.th)",
+          orDivider: "OR CONTINUE WITH UNIVERSITY EMAIL",
+          emailLabel: "University Email",
+          emailPlaceholder: "e.g. Mary.Sara@kmutt.ac.th",
+          mockMicrosoftNotice:
+            "Mock Mode: Microsoft SSO will redirect to NestJS GET /api/v1/auth/microsoft when connected.",
+        },
+        supporter: {
+          label: "Investor / Supporter",
+          badge: "Email",
+          googleButton: "Continue with Google",
+          orDivider: "OR CONTINUE WITH EMAIL",
+          emailLabel: "Email Address",
+          emailPlaceholder: "e.g. investor@company.com",
+          mockGoogleNotice:
+            "Mock Mode: Google OAuth will redirect to NestJS GET /api/v1/auth/google when connected.",
+        },
+      },
       passwordLabel: "Password",
       passwordPlaceholder: "e.g. Password1234",
       forgotPassword: "forgot password?",
@@ -67,8 +101,6 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
         genericFailed: "Unable to log in. Please check your credentials.",
       },
       mockSuccessPrefix: "Logged in (Mock Mode) as",
-      mockGoogleNotice:
-        "Mock Mode: Google OAuth will redirect to NestJS GET /api/v1/auth/google when connected.",
       forgotPasswordPrompt:
         "Enter your email above first, then click forgot password to test reset.",
     },
@@ -81,12 +113,30 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
     },
     login: {
       title: "เข้าสู่ระบบบัญชี SEEDs ของคุณ",
-      subtitle:
-        "ใช้อีเมล Google ของมหาวิทยาลัย (.ac.th / .edu) หรืออีเมลทั่วไป",
-      googleButton: "ดำเนินการต่อด้วย Google (มหาวิทยาลัย .ac.th / .edu)",
-      orDivider: "หรือเข้าสู่ระบบด้วยอีเมล",
-      emailLabel: "อีเมล",
-      emailPlaceholder: "เช่น Mary.Sara@kmutt.ac.th",
+      subtitle: "เลือกประเภทผู้ใช้งานเพื่อเข้าสู่ระบบในช่องทางที่รองรับ",
+      roleSelectorLabel: "เลือกช่องทางเข้าสู่ระบบ",
+      roles: {
+        student: {
+          label: "นักศึกษา",
+          badge: "Microsoft",
+          microsoftButton: "ดำเนินการต่อด้วย Microsoft (@kmutt.ac.th)",
+          orDivider: "หรือกรอกอีเมลมหาวิทยาลัย",
+          emailLabel: "อีเมลมหาวิทยาลัย",
+          emailPlaceholder: "เช่น Mary.Sara@kmutt.ac.th",
+          mockMicrosoftNotice:
+            "โหมด Mock: ปุ่ม Microsoft SSO จะเชื่อมต่อกับ NestJS GET /api/v1/auth/microsoft เมื่อเปิดใช้งาน Backend",
+        },
+        supporter: {
+          label: "ผู้ลงทุน / ผู้สนับสนุน",
+          badge: "อีเมลทั่วไป",
+          googleButton: "ดำเนินการต่อด้วย Google",
+          orDivider: "หรือเข้าสู่ระบบด้วยอีเมล",
+          emailLabel: "อีเมล",
+          emailPlaceholder: "เช่น investor@company.com",
+          mockGoogleNotice:
+            "โหมด Mock: ปุ่ม Google OAuth จะเชื่อมต่อกับ NestJS GET /api/v1/auth/google เมื่อเปิดใช้งาน Backend",
+        },
+      },
       passwordLabel: "รหัสผ่าน",
       passwordPlaceholder: "เช่น Password1234",
       forgotPassword: "ลืมรหัสผ่าน?",
@@ -104,8 +154,6 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
         genericFailed: "ไม่สามารถเข้าสู่ระบบได้ กรุณาตรวจสอบข้อมูลอีกครั้ง",
       },
       mockSuccessPrefix: "เข้าสู่ระบบสำเร็จ (โหมด Mock) ในชื่อ",
-      mockGoogleNotice:
-        "โหมด Mock: ปุ่ม Google OAuth จะเชื่อมต่อกับ NestJS GET /api/v1/auth/google เมื่อเปิดใช้งาน Backend",
       forgotPasswordPrompt:
         "กรุณากรอกอีเมลด้านบนก่อน แล้วกดลืมรหัสผ่านเพื่อทดสอบส่งลิงก์รีเซ็ต",
     },

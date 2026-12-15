@@ -1,6 +1,6 @@
 # คู่มือโครงสร้าง Component — หน้า Login (`/login`)
 
-อ้างอิงจาก Figma: **Sign In (`node 411:185`)**  
+อ้างอิงจาก Figma: **Sign In (`node 411:185`)** พร้อมแยกช่องทางล็อกอินตามประเภทผู้ใช้งาน (Student Microsoft SSO vs Investor/Supporter Email)  
 ไฟล์หน้าหลัก (Route): `src/app/(user)/login/page.tsx`
 
 ---
@@ -15,16 +15,13 @@
 │                   │  ────────────────────────────────────────────────────── │
 │                   │                                                         │
 │ AuthVisualBanner  │  Log In To Your SEEDs Account                           │  ┐
-│ (แบนเนอร์รูปผลงาน  │  Use your university Google account...                  │  │
-│  นักศึกษาฝั่งซ้าย   │  [ G  Continue with Google (University .ac.th/.edu) ]   │  │ ← GoogleAuthButton
-│  ซ่อนบนมือถือ)     │  ────────── OR CONTINUE WITH EMAIL ──────────           │  │
-│                   │  Email Address *                                        │  │ ← LoginForm
-│                   │  [ e.g. Mary.Sara@kmutt.ac.th                         ] │  │
-│                   │  Password *                                             │  │
-│                   │  [ e.g. Password1234                              👁  ] │  │
-│                   │                                        forgot password? │  │
-│                   │                                                         │  │
-│                   │  [                      Log In →                      ] │  │
+│ (แบนเนอร์ Collage │  [ Student (Microsoft)  |  Investor/Supporter (Email) ] │  │
+│  เลื่อนขึ้น-ลง 2   │                                                         │  │
+│  คอลัมน์ + เครดิต  │  • โหมด Student:  [ ⊞ Continue with Microsoft ]         │  │ ← MicrosoftAuthButton
+│  @Pinterest)      │  • โหมด Investor: [ G Continue with Google    ]         │  │ ← GoogleAuthButton
+│                   │  ────────── OR CONTINUE WITH EMAIL ──────────           │  │
+│                   │  Email Address *  /  Password *  /  forgot password?    │  │ ← LoginForm
+│                   │  [                    Log In →                        ] │  │
 │                   │  By continuing, you agree to SEEDs Terms & Privacy.     │  ┘
 └───────────────────┴─────────────────────────────────────────────────────────┘
 ```
@@ -37,19 +34,20 @@
 | :--- | :--- | :--- | :--- |
 | **LoginPage** | `src/app/(user)/login/page.tsx` | Entry point ของเส้นทาง `/login` (ตั้งค่า SEO Metadata) | เฉพาะหน้านี้ |
 | **LoginPageClient** | `src/components/user/auth/LoginPageClient.tsx` | ตัวคุม Layout ฝั่งซ้าย-ขวา และเก็บ State ภาษา EN/TH (ซิงก์กับ `localStorage`) | เฉพาะหน้านี้ |
-| **AuthVisualBanner** | `src/components/user/auth/AuthVisualBanner.tsx` | แถบภาพ Collage ผลงานนักศึกษาฝั่งซ้าย พร้อม Gradient ดำ→น้ำเงิน (แสดงบนจอ Desktop `lg+`) | ใช้ซ้ำได้ (Sign Up, OTP) |
+| **AuthVisualBanner** | `src/components/user/auth/AuthVisualBanner.tsx` | แถบภาพ Collage ผลงานนักศึกษาเลื่อนขึ้น-ลง 2 คอลัมน์ฝั่งซ้าย พร้อม Gradient ดำ→น้ำเงิน และเครดิต `@Pinterest` | ใช้ซ้ำได้ (Sign Up, OTP) |
 | **AuthTopBar** | `src/components/user/auth/AuthTopBar.tsx` | แถบบนสุด: ปุ่ม `← Back` กลับหน้าแรก (ซ้าย) + ปุ่มสลับภาษา `EN/TH` (ขวา) | ใช้ซ้ำได้ (Sign Up, OTP) |
 | **AuthModeTabs** | `src/components/user/auth/AuthModeTabs.tsx` | แท็บสลับระหว่าง `Log In` และ `Sign Up (New Account)` พร้อมเส้นใต้สีน้ำเงิน | ใช้ซ้ำได้ (Sign Up) |
-| **GoogleAuthButton** | `src/components/user/auth/GoogleAuthButton.tsx` | ปุ่มเข้าสู่ระบบด้วย Google สำหรับอีเมลมหาวิทยาลัย `.ac.th / .edu` หรือทั่วไป | ใช้ซ้ำได้ (Sign Up) |
-| **LoginForm** | `src/components/user/auth/LoginForm.tsx` | ฟอร์ม Email & Password (มีปุ่มดู/ซ่อนรหัสผ่าน, Validation, Forgot Password, ปุ่ม `Log In →` และลิงก์ Terms/Privacy) | เฉพาะหน้านี้ |
+| **MicrosoftAuthButton** | `src/components/user/auth/MicrosoftAuthButton.tsx` | ปุ่มลัด Microsoft 365 SSO สำหรับฝั่งนักศึกษา | ใช้ซ้ำได้ (Sign Up) |
+| **GoogleAuthButton** | `src/components/user/auth/GoogleAuthButton.tsx` | ปุ่มลัด Google สำหรับฝั่งผู้ลงทุน / ผู้สนับสนุน | ใช้ซ้ำได้ (Sign Up) |
+| **LoginForm** | `src/components/user/auth/LoginForm.tsx` | ตัวเลือกช่องทางล็อกอิน (`Student` vs `Investor / Supporter`) มีทั้งปุ่มลัด SSO และช่องกรอก Email & Password เองครบทั้ง 2 ฝั่ง | เฉพาะหน้านี้ |
 
 ---
 
-## ไฟล์ข้อมูล, แปลภาษา และการเชื่อมต่อ NestJS Backend
+## ไฟล์ข้อมูล, แปลภาษา และการเชื่อมต่อ Backend Repo (NestJS)
 
 | ประเภท | ไฟล์ | หน้าที่ |
 | :--- | :--- | :--- |
 | **Auth DTOs** | `src/types/user/auth.ts` | โครงสร้าง `LoginRequestDto`, `AuthResponseDto`, `AuthUserDto`, `ForgotPasswordRequestDto` |
-| **Auth Service** | `src/services/user/auth.service.ts` | เชื่อมต่อ NestJS (`POST /api/v1/auth/login`, `GET /api/v1/auth/google`, `POST /api/v1/auth/forgot-password`) พร้อมโหมด Mock |
+| **Auth Service** | `src/services/user/auth.service.ts` | เชื่อมต่อ NestJS (`GET /api/v1/auth/microsoft` สำหรับนักศึกษา, `POST /api/v1/auth/login` และ `POST /api/v1/auth/forgot-password` สำหรับผู้ลงทุน) พร้อมโหมด Mock |
 | **Translations** | `src/i18n/user/auth.translations.ts` | คำแปลข้อความทั้งหมดในหน้า Login (EN / TH) |
-| **Assets** | `public/assets/auth/` | รูปภาพ Collage 4 รูป และไอคอน Google / ลูกศรย้อนกลับ / ลูกศรปุ่ม Login |
+| **Assets** | `public/assets/auth/` | รูปภาพ Collage 4 รูป และไอคอนลูกศรย้อนกลับ / ลูกศรปุ่ม Login |

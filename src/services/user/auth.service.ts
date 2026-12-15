@@ -11,28 +11,33 @@ const ACCESS_TOKEN_STORAGE_KEY = "seeds_access_token";
  * Auth Service Layer
  *
  * Expected NestJS endpoints when backend is ready:
- * - POST /api/v1/auth/login
- * - GET  /api/v1/auth/google          (OAuth redirect for .ac.th / .edu or general Google)
+ * - GET  /api/v1/auth/microsoft       (Microsoft 365 SSO shortcut for Students)
+ * - GET  /api/v1/auth/google          (Google Email shortcut for Investors / Supporters)
+ * - POST /api/v1/auth/login           (Email + Password login for both roles)
  * - POST /api/v1/auth/forgot-password
  */
 export const authService = {
-  async login(payload: LoginRequestDto): Promise<AuthResponseDto> {
+  async login(
+    payload: LoginRequestDto,
+    channel: "student" | "supporter" = "supporter"
+  ): Promise<AuthResponseDto> {
     if (USE_MOCK_DATA) {
       await new Promise((resolve) => setTimeout(resolve, 550));
 
-      const isUniversityEmail =
-        payload.email.toLowerCase().endsWith(".ac.th") ||
-        payload.email.toLowerCase().endsWith(".edu");
-
+      const isStudent = channel === "student";
       const mockResponse: AuthResponseDto = {
-        accessToken: "mock_jwt_access_token_seeds_dev",
+        accessToken: isStudent
+          ? "mock_jwt_access_token_seeds_student"
+          : "mock_jwt_access_token_seeds_supporter",
         user: {
-          id: "usr_yosapart_01",
+          id: isStudent ? "usr_yosapart_01" : "usr_supporter_01",
           email: payload.email,
           fullName: payload.email.split("@")[0] || "SEEDs Member",
-          role: isUniversityEmail ? "STUDENT_CREATOR" : "SUPPORTER",
-          isUniversityVerified: isUniversityEmail,
-          avatarUrl: "/assets/landing/avatar-yosapart.png",
+          role: isStudent ? "STUDENT_CREATOR" : "SUPPORTER",
+          isUniversityVerified: isStudent,
+          avatarUrl: isStudent
+            ? "/assets/landing/avatar-yosapart.png"
+            : undefined,
         },
       };
 
@@ -50,7 +55,7 @@ export const authService = {
 
     const result = await apiRequest<AuthResponseDto>("/auth/login", {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...payload, channel }),
     });
 
     try {
@@ -60,6 +65,10 @@ export const authService = {
     }
 
     return result;
+  },
+
+  getMicrosoftOAuthUrl(): string {
+    return `${API_BASE_URL}/auth/microsoft`;
   },
 
   getGoogleOAuthUrl(): string {

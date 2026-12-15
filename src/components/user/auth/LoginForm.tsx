@@ -6,16 +6,21 @@ import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { USE_MOCK_DATA } from "@/lib/api-client";
 import { authService } from "@/services/user/auth.service";
 import { GoogleAuthButton } from "./GoogleAuthButton";
+import { MicrosoftAuthButton } from "./MicrosoftAuthButton";
 
 interface LoginFormProps {
   t: AuthTranslations["login"];
 }
 
+type LoginChannel = "student" | "supporter";
+
 /**
- * Interactive Login Form connected to authService (NestJS-ready).
- * Matches Figma Sign In layout (node 411:185).
+ * Interactive Login Form with separated authentication channels:
+ * - Student: Microsoft SSO shortcut + manual University Email & Password input
+ * - Investor / Supporter: Google Email shortcut + manual Email & Password input
  */
 export function LoginForm({ t }: LoginFormProps) {
+  const [channel, setChannel] = useState<LoginChannel>("student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -23,10 +28,28 @@ export function LoginForm({ t }: LoginFormProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  const isStudent = channel === "student";
+  const activeRoleCopy = isStudent ? t.roles.student : t.roles.supporter;
+
+  const handleChannelChange = (nextChannel: LoginChannel) => {
+    setChannel(nextChannel);
+    setErrorMessage(null);
+    setStatusMessage(null);
+  };
+
+  const handleMicrosoftLogin = () => {
+    setErrorMessage(null);
+    if (USE_MOCK_DATA) {
+      setStatusMessage(t.roles.student.mockMicrosoftNotice);
+      return;
+    }
+    window.location.href = authService.getMicrosoftOAuthUrl();
+  };
+
   const handleGoogleLogin = () => {
     setErrorMessage(null);
     if (USE_MOCK_DATA) {
-      setStatusMessage(t.mockGoogleNotice);
+      setStatusMessage(t.roles.supporter.mockGoogleNotice);
       return;
     }
     window.location.href = authService.getGoogleOAuthUrl();
@@ -75,10 +98,13 @@ export function LoginForm({ t }: LoginFormProps) {
 
     setIsSubmitting(true);
     try {
-      const result = await authService.login({
-        email: trimmedEmail,
-        password,
-      });
+      const result = await authService.login(
+        {
+          email: trimmedEmail,
+          password,
+        },
+        channel
+      );
       setStatusMessage(
         `${t.mockSuccessPrefix} ${result.user.email} (${result.user.role})`
       );
@@ -102,20 +128,85 @@ export function LoginForm({ t }: LoginFormProps) {
           </p>
         </div>
 
-        {/* Google OAuth Button */}
-        <div className="mt-7">
-          <GoogleAuthButton
-            label={t.googleButton}
-            onClick={handleGoogleLogin}
-            disabled={isSubmitting}
-          />
+        {/* Role / Login Channel Switcher */}
+        <div
+          role="tablist"
+          aria-label={t.roleSelectorLabel}
+          className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 rounded-[14px] bg-[#f3f5f9] border border-black/[0.05]"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isStudent}
+            onClick={() => handleChannelChange("student")}
+            className={`flex items-center justify-between gap-2 px-4 py-3 rounded-[10px] text-left transition-all cursor-pointer ${
+              isStudent
+                ? "bg-white text-[var(--color-secondary)] shadow-sm ring-1 ring-black/[0.06]"
+                : "text-[var(--color-text-muted)] hover:text-[var(--color-secondary)]"
+            }`}
+          >
+            <span className="text-[14px] sm:text-[15px] font-medium truncate">
+              {t.roles.student.label}
+            </span>
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                isStudent
+                  ? "bg-[var(--color-action)]/12 text-[var(--color-action)]"
+                  : "bg-black/[0.06] text-[var(--color-text-muted)]"
+              }`}
+            >
+              {t.roles.student.badge}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isStudent}
+            onClick={() => handleChannelChange("supporter")}
+            className={`flex items-center justify-between gap-2 px-4 py-3 rounded-[10px] text-left transition-all cursor-pointer ${
+              !isStudent
+                ? "bg-white text-[var(--color-secondary)] shadow-sm ring-1 ring-black/[0.06]"
+                : "text-[var(--color-text-muted)] hover:text-[var(--color-secondary)]"
+            }`}
+          >
+            <span className="text-[14px] sm:text-[15px] font-medium truncate">
+              {t.roles.supporter.label}
+            </span>
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                !isStudent
+                  ? "bg-[var(--color-action)]/12 text-[var(--color-action)]"
+                  : "bg-black/[0.06] text-[var(--color-text-muted)]"
+              }`}
+            >
+              {t.roles.supporter.badge}
+            </span>
+          </button>
+        </div>
+
+        {/* Shortcut SSO Button per Role */}
+        <div key={channel} className="mt-6 animate-fade-in-slide">
+          {isStudent ? (
+            <MicrosoftAuthButton
+              label={t.roles.student.microsoftButton}
+              onClick={handleMicrosoftLogin}
+              disabled={isSubmitting}
+            />
+          ) : (
+            <GoogleAuthButton
+              label={t.roles.supporter.googleButton}
+              onClick={handleGoogleLogin}
+              disabled={isSubmitting}
+            />
+          )}
         </div>
 
         {/* OR Divider */}
         <div className="my-6 flex items-center gap-4">
           <div className="h-[1px] flex-1 bg-[var(--color-border-subtle)]" />
           <span className="text-[12px] sm:text-[13px] font-normal tracking-wide text-black/50 whitespace-nowrap">
-            {t.orDivider}
+            {activeRoleCopy.orDivider}
           </span>
           <div className="h-[1px] flex-1 bg-[var(--color-border-subtle)]" />
         </div>
@@ -139,16 +230,16 @@ export function LoginForm({ t }: LoginFormProps) {
           </div>
         )}
 
-        {/* Email & Password Form */}
+        {/* Manual Email & Password Form (Available for both Students & Investors) */}
         <form id="seeds-login-form" onSubmit={handleSubmit} noValidate>
           <div className="space-y-5">
             {/* Email Field */}
             <div>
               <label
                 htmlFor="login-email"
-                className="block text-[17px] sm:text-[20px] font-medium text-[var(--color-secondary)]"
+                className="block text-[17px] sm:text-[19px] font-medium text-[var(--color-secondary)]"
               >
-                {t.emailLabel}
+                {activeRoleCopy.emailLabel}
                 <span className="text-[var(--color-status-error)]"> *</span>
               </label>
               <input
@@ -158,8 +249,8 @@ export function LoginForm({ t }: LoginFormProps) {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={t.emailPlaceholder}
-                className="mt-2 w-full h-[45px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-4 sm:px-5 text-[15px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                placeholder={activeRoleCopy.emailPlaceholder}
+                className="mt-2 w-full h-[46px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-4 sm:px-5 text-[15px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
               />
             </div>
 
@@ -167,7 +258,7 @@ export function LoginForm({ t }: LoginFormProps) {
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-[17px] sm:text-[20px] font-medium text-[var(--color-secondary)]"
+                className="block text-[17px] sm:text-[19px] font-medium text-[var(--color-secondary)]"
               >
                 {t.passwordLabel}
                 <span className="text-[var(--color-status-error)]"> *</span>
@@ -181,7 +272,7 @@ export function LoginForm({ t }: LoginFormProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t.passwordPlaceholder}
-                  className="w-full h-[45px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-4 sm:pl-5 pr-12 text-[15px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                  className="w-full h-[46px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-4 sm:pl-5 pr-12 text-[15px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
                 />
                 <button
                   type="button"
@@ -236,13 +327,13 @@ export function LoginForm({ t }: LoginFormProps) {
         </form>
       </div>
 
-      {/* Bottom Submit CTA + Terms */}
-      <div className="mt-12 lg:mt-20">
+      {/* Bottom Submit CTA + Legal Terms */}
+      <div className="mt-10 lg:mt-16">
         <button
           type="submit"
           form="seeds-login-form"
           disabled={isSubmitting}
-          className="btn-shimmer group flex items-center justify-center gap-2.5 w-full h-[48px] rounded-[10px] bg-[var(--color-action)] text-[16px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] active:scale-[0.995] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+          className="btn-shimmer group mb-3 flex items-center justify-center gap-2.5 w-full h-[48px] rounded-[10px] bg-[var(--color-action)] text-[16px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] active:scale-[0.995] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
         >
           <span>{isSubmitting ? t.submittingButton : t.submitButton}</span>
           {!isSubmitting && (
@@ -258,7 +349,7 @@ export function LoginForm({ t }: LoginFormProps) {
           )}
         </button>
 
-        <p className="mt-3 text-[12px] font-normal text-[var(--color-secondary)]">
+        <p className="text-[12px] font-normal text-[var(--color-secondary)]">
           {t.legalPrefix}
           <Link
             href="/#features"
