@@ -20,6 +20,7 @@ npm run dev
 
 - User Landing Page: [http://localhost:3000](http://localhost:3000)
 - User Login Page: [http://localhost:3000/login](http://localhost:3000/login)
+- User Sign Up Page: [http://localhost:3000/signup](http://localhost:3000/signup)
 - Admin Workspace: [http://localhost:3000/admin](http://localhost:3000/admin)
 
 ## Team Folder Ownership
@@ -34,6 +35,7 @@ See full folder map in [docs/folder-structure.md](docs/folder-structure.md):
 
 - [Landing Page Components](docs/components/user/landing-page.md)
 - [Login Page Components](docs/components/user/login-page.md)
+- [Sign Up Page Components](docs/components/user/signup-page.md)
 - [Admin Workspace Guide](docs/components/admin/README.md)
 
 ## Connecting to the Separate Backend Repo (NestJS)

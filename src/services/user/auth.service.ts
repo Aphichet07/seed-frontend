@@ -1,20 +1,53 @@
-import { API_BASE_URL, apiRequest, USE_MOCK_DATA } from "@/lib/api-client";
+import { apiRequest, USE_MOCK_DATA } from "@/lib/api-client";
 import type {
   AuthResponseDto,
+  AuthUserDto,
   ForgotPasswordRequestDto,
+  IdTokenLoginDto,
+  InterestsSelectionRequestDto,
   LoginRequestDto,
+  ProfileSetupRequestDto,
+  RegisterRequestDto,
+  RegisterResponseDto,
+  ResendOtpRequestDto,
+  ResendOtpResponseDto,
+  VerifyOtpRequestDto,
+  VerifyOtpResponseDto,
 } from "@/types/user/auth";
 
 const ACCESS_TOKEN_STORAGE_KEY = "seeds_access_token";
 
+function getStoredAccessToken(): string | undefined {
+  try {
+    return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function saveAccessToken(token?: string) {
+  if (!token) return;
+  try {
+    window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, token);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 /**
- * Auth Service Layer
+ * Auth & Onboarding Service Layer
+ * Aligned with live Seeds API Swagger: https://seeds-backend.onrender.com/docs
  *
- * Expected NestJS endpoints when backend is ready:
- * - GET  /api/v1/auth/microsoft       (Microsoft 365 SSO shortcut for Students)
- * - GET  /api/v1/auth/google          (Google Email shortcut for Investors / Supporters)
- * - POST /api/v1/auth/login           (Email + Password login for both roles)
- * - POST /api/v1/auth/forgot-password
+ * Live Backend Endpoints (from Swagger):
+ * - POST /auth/login                (EmailLoginDto: { email, password })
+ * - POST /auth/register             (RegisterDto: { email, password, displayName })
+ * - POST /auth/google               (IdTokenLoginDto: { idToken })
+ * - POST /auth/university-sso       (IdTokenLoginDto: { idToken })
+ * - POST /auth/verify-email         (VerifyEmailDto: { token })
+ * - POST /auth/resend-verification  (EmailDto: { email })
+ * - GET  /auth/me                   (Bearer JWT)
+ * - POST /auth/logout               (Bearer JWT)
+ * - PATCH /users/{id}               (UpdateUserDto)
  */
 export const authService = {
   async login(
@@ -36,43 +69,165 @@ export const authService = {
           role: isStudent ? "STUDENT_CREATOR" : "SUPPORTER",
           isUniversityVerified: isStudent,
           avatarUrl: isStudent
-            ? "/assets/landing/avatar-yosapart.png"
+            ? "/assets/landing/avatar-yosapart.jpg"
             : undefined,
         },
       };
 
-      try {
-        window.localStorage.setItem(
-          ACCESS_TOKEN_STORAGE_KEY,
-          mockResponse.accessToken
-        );
-      } catch {
-        // Ignore storage errors
-      }
-
+      saveAccessToken(mockResponse.accessToken);
       return mockResponse;
     }
 
+    // Send strictly { email, password } matching Swagger EmailLoginDto
     const result = await apiRequest<AuthResponseDto>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ ...payload, channel }),
+      body: JSON.stringify({
+        email: payload.email,
+        password: payload.password,
+      }),
     });
 
+    saveAccessToken(result.accessToken);
+    return result;
+  },
+
+  async loginWithUniversitySso(
+    payload: IdTokenLoginDto
+  ): Promise<AuthResponseDto> {
+    const result = await apiRequest<AuthResponseDto>("/auth/university-sso", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    saveAccessToken(result.accessToken);
+    return result;
+  },
+
+  async loginWithGoogle(payload: IdTokenLoginDto): Promise<AuthResponseDto> {
+    const result = await apiRequest<AuthResponseDto>("/auth/google", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    saveAccessToken(result.accessToken);
+    return result;
+  },
+
+  async register(payload: RegisterRequestDto): Promise<RegisterResponseDto> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return {
+        userId: `usr_new_${Date.now()}`,
+        email: payload.email,
+        role: payload.role ?? "STUDENT_CREATOR",
+        otpSent: true,
+        refCode: String(Math.floor(100000 + Math.random() * 900000)),
+        expiresInSeconds: 300,
+      };
+    }
+
+    // Send strictly { email, password, displayName } matching Swagger RegisterDto
+    return apiRequest<RegisterResponseDto>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        email: payload.email,
+        password: payload.password,
+        displayName: payload.displayName,
+      }),
+    });
+  },
+
+  async verifyOtp(payload: VerifyOtpRequestDto): Promise<VerifyOtpResponseDto> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      const mockToken = "mock_jwt_verified_onboarding_token";
+      saveAccessToken(mockToken);
+      return {
+        verified: true,
+        accessToken: mockToken,
+      };
+    }
+
+    // Maps to Swagger POST /auth/verify-email ({ token })
+    const result = await apiRequest<VerifyOtpResponseDto>("/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token: payload.otp }),
+    });
+
+    saveAccessToken(result.accessToken);
+    return result;
+  },
+
+  async resendOtp(payload: ResendOtpRequestDto): Promise<ResendOtpResponseDto> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return {
+        otpSent: true,
+        refCode: String(Math.floor(100000 + Math.random() * 900000)),
+        expiresInSeconds: 300,
+      };
+    }
+
+    return apiRequest<ResendOtpResponseDto>("/auth/resend-verification", {
+      method: "POST",
+      body: JSON.stringify({ email: payload.email }),
+    });
+  },
+
+  async getCurrentUser(): Promise<AuthUserDto | null> {
+    const token = getStoredAccessToken();
+    if (!token || USE_MOCK_DATA) return null;
+
+    return apiRequest<AuthUserDto>("/auth/me", {
+      method: "GET",
+      accessToken: token,
+    });
+  },
+
+  async logout(): Promise<void> {
+    const token = getStoredAccessToken();
     try {
-      window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, result.accessToken);
+      window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
     } catch {
       // Ignore storage errors
     }
 
-    return result;
+    if (!USE_MOCK_DATA && token) {
+      await apiRequest<void>("/auth/logout", {
+        method: "POST",
+        accessToken: token,
+      });
+    }
   },
 
-  getMicrosoftOAuthUrl(): string {
-    return `${API_BASE_URL}/auth/microsoft`;
+  async completeProfileSetup(
+    payload: ProfileSetupRequestDto,
+    userId?: string
+  ): Promise<{ saved: boolean }> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      return { saved: true };
+    }
+
+    const targetPath = userId ? `/users/${userId}` : "/users/me";
+    return apiRequest<{ saved: boolean }>(targetPath, {
+      method: "PATCH",
+      accessToken: getStoredAccessToken(),
+      body: JSON.stringify(payload),
+    });
   },
 
-  getGoogleOAuthUrl(): string {
-    return `${API_BASE_URL}/auth/google`;
+  async saveInterests(
+    payload: InterestsSelectionRequestDto
+  ): Promise<{ saved: boolean }> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 450));
+      return { saved: true };
+    }
+
+    return apiRequest<{ saved: boolean }>("/users/me/interests", {
+      method: "PUT",
+      accessToken: getStoredAccessToken(),
+      body: JSON.stringify(payload),
+    });
   },
 
   async requestPasswordReset(

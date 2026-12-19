@@ -33,13 +33,13 @@
 | Component | ไฟล์ | ตำแหน่งบนหน้าจอ / หน้าที่ | ใช้ซ้ำในหน้าอื่นได้มั้ย |
 | :--- | :--- | :--- | :--- |
 | **LoginPage** | `src/app/(user)/login/page.tsx` | Entry point ของเส้นทาง `/login` (ตั้งค่า SEO Metadata) | เฉพาะหน้านี้ |
-| **LoginPageClient** | `src/components/user/auth/LoginPageClient.tsx` | ตัวคุม Layout ฝั่งซ้าย-ขวา และเก็บ State ภาษา EN/TH (ซิงก์กับ `localStorage`) | เฉพาะหน้านี้ |
-| **AuthVisualBanner** | `src/components/user/auth/AuthVisualBanner.tsx` | แถบภาพ Collage ผลงานนักศึกษาเลื่อนขึ้น-ลง 2 คอลัมน์ฝั่งซ้าย พร้อม Gradient ดำ→น้ำเงิน และเครดิต `@Pinterest` | ใช้ซ้ำได้ (Sign Up, OTP) |
-| **AuthTopBar** | `src/components/user/auth/AuthTopBar.tsx` | แถบบนสุด: ปุ่ม `← Back` กลับหน้าแรก (ซ้าย) + ปุ่มสลับภาษา `EN/TH` (ขวา) | ใช้ซ้ำได้ (Sign Up, OTP) |
-| **AuthModeTabs** | `src/components/user/auth/AuthModeTabs.tsx` | แท็บสลับระหว่าง `Log In` และ `Sign Up (New Account)` พร้อมเส้นใต้สีน้ำเงิน | ใช้ซ้ำได้ (Sign Up) |
-| **MicrosoftAuthButton** | `src/components/user/auth/MicrosoftAuthButton.tsx` | ปุ่มลัด Microsoft 365 SSO สำหรับฝั่งนักศึกษา | ใช้ซ้ำได้ (Sign Up) |
-| **GoogleAuthButton** | `src/components/user/auth/GoogleAuthButton.tsx` | ปุ่มลัด Google สำหรับฝั่งผู้ลงทุน / ผู้สนับสนุน | ใช้ซ้ำได้ (Sign Up) |
-| **LoginForm** | `src/components/user/auth/LoginForm.tsx` | ตัวเลือกช่องทางล็อกอิน (`Student` vs `Investor / Supporter`) มีทั้งปุ่มลัด SSO และช่องกรอก Email & Password เองครบทั้ง 2 ฝั่ง | เฉพาะหน้านี้ |
+| **LoginPageClient** | `src/components/user/auth/signin/LoginPageClient.tsx` | ตัวคุม Layout ฝั่งซ้าย-ขวา และเก็บ State ภาษา EN/TH (ซิงก์กับ `localStorage`) | เฉพาะหน้านี้ |
+| **AuthVisualBanner** | `src/components/user/auth/shared/AuthVisualBanner.tsx` | แถบภาพ Collage ผลงานนักศึกษาเลื่อนขึ้น-ลง 2 คอลัมน์ฝั่งซ้าย พร้อม Gradient ดำ→น้ำเงิน และเครดิต `@Pinterest` | ใช้ซ้ำได้ (Sign Up, OTP) |
+| **AuthTopBar** | `src/components/user/auth/shared/AuthTopBar.tsx` | แถบบนสุด: ปุ่ม `← Back` กลับหน้าแรก (ซ้าย) + ปุ่มสลับภาษา `EN/TH` (ขวา) | ใช้ซ้ำได้ (Sign Up, OTP) |
+| **AuthModeTabs** | `src/components/user/auth/shared/AuthModeTabs.tsx` | แท็บสลับระหว่าง `Log In` และ `Sign Up (New Account)` พร้อมเส้นใต้สีน้ำเงิน | ใช้ซ้ำได้ (Sign Up) |
+| **MicrosoftAuthButton** | `src/components/user/auth/shared/MicrosoftAuthButton.tsx` | ปุ่มลัด Microsoft 365 SSO สำหรับฝั่งนักศึกษา (`@kmutt.ac.th`) | ใช้ซ้ำได้ (Sign Up) |
+| **GoogleAuthButton** | `src/components/user/auth/shared/GoogleAuthButton.tsx` | ปุ่มลัด Google สำหรับฝั่งผู้ลงทุน / ผู้สนับสนุน | ใช้ซ้ำได้ (Sign Up) |
+| **LoginForm** | `src/components/user/auth/signin/LoginForm.tsx` | ตัวเลือกช่องทางล็อกอิน (`Student`: Microsoft SSO `@kmutt.ac.th` เท่านั้น / `Investor & Supporter`: Google OAuth + ช่องกรอก Email & Password) | เฉพาะหน้านี้ |
 
 ---
 

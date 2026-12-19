@@ -20,12 +20,12 @@ export function MicrosoftAuthButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center justify-center gap-3 w-full h-[49px] px-4 rounded-[10px] border border-[var(--color-border-subtle)] bg-white text-[14px] sm:text-[16px] font-normal text-[var(--color-secondary)] hover:bg-neutral-50 hover:border-black/30 active:scale-[0.995] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+      className="flex items-center justify-center gap-2.5 sm:gap-3 w-full min-h-[48px] py-2.5 px-3.5 sm:px-4 rounded-[10px] border border-[var(--color-border-subtle)] bg-white text-[13px] sm:text-[15px] font-normal text-[var(--color-secondary)] hover:bg-neutral-50 hover:border-black/30 active:scale-[0.995] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
     >
       {/* Official 4-tile Microsoft logo */}
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 21 21"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -37,7 +37,7 @@ export function MicrosoftAuthButton({
         <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
         <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
       </svg>
-      <span className="truncate">{label}</span>
+      <span className="leading-snug text-center">{label}</span>
     </button>
   );
 }

@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { AUTH_TRANSLATIONS } from "@/i18n/user/auth.translations";
 import type { SupportedLocale } from "@/types/shared";
-import { AuthModeTabs } from "./AuthModeTabs";
-import { AuthTopBar } from "./AuthTopBar";
-import { AuthVisualBanner } from "./AuthVisualBanner";
+import { AuthModeTabs } from "../shared/AuthModeTabs";
+import { AuthTopBar } from "../shared/AuthTopBar";
+import { AuthVisualBanner } from "../shared/AuthVisualBanner";
 import { LoginForm } from "./LoginForm";
 
 const LOCALE_STORAGE_KEY = "seeds_locale";
@@ -42,12 +42,12 @@ export function LoginPageClient() {
   const t = AUTH_TRANSLATIONS[locale];
 
   return (
-    <div className="min-h-screen w-full flex bg-[var(--color-primary)] text-[var(--color-secondary)]">
+    <div className="min-h-screen w-full flex bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
       {/* Left Showcase Collage Panel (Desktop) */}
       <AuthVisualBanner />
 
       {/* Right Login Content Panel */}
-      <main className="flex-1 flex flex-col px-6 sm:px-12 lg:px-20 xl:px-[132px] pt-8 sm:pt-[55px] pb-10 min-h-screen">
+      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-5 sm:pt-[55px] pb-8 sm:pb-10 min-h-screen">
         <div className="mx-auto w-full max-w-[738px] flex flex-col flex-1 animate-fade-in-slide">
           <AuthTopBar
             backHref="/"

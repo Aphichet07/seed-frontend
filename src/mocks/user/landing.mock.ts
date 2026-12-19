@@ -7,7 +7,7 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
   heroPreviewCreator: {
     name: "Yosapart Raúl",
     subtitle: "Applied Computer Science  •  Student",
-    avatarUrl: "/assets/landing/avatar-yosapart.png",
+    avatarUrl: "/assets/landing/avatar-yosapart.jpg",
   },
   impactMetrics: [
     {
@@ -54,7 +54,7 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
       creatorId: "usr_yosapart_01",
       profileHeaderName: "Yosapart Raul",
       roleBannerTitle: "Student Creator",
-      avatarUrl: "/assets/landing/avatar-yosapart.png",
+      avatarUrl: "/assets/landing/avatar-yosapart.jpg",
       name: "Yosapart Raul",
       faculty: "Faculty of Science",
       major: "Applied Computer Science",

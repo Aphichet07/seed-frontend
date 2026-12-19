@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LoginPageClient } from "@/components/user/auth/LoginPageClient";
+import { LoginPageClient } from "@/components/user/auth/signin/LoginPageClient";
 
 export const metadata: Metadata = {
   title: "Log In — SEEDS",
