@@ -1,12 +1,14 @@
 # SEEDS Frontend (Next.js App Router)
 
-Frontend application for **SEEDS — Verified University Showcase & Micro-Funding Platform**, structured with modular components and a clean API/Service layer ready to connect to a **NestJS** backend.
+Frontend repository for **SEEDS — Verified University Showcase & Micro-Funding Platform** (separate from the NestJS Backend repository).
+
+Structured into **3 clear zones** so **User Frontend** and **Admin Frontend** teammates can work in parallel with minimal Git merge conflicts.
 
 ## Tech Stack
 
 - **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS v4
-- **Backend Integration Ready:** NestJS REST API (`src/lib/api-client.ts`, `src/services/`, `src/types/`)
+- **Styling:** Tailwind CSS v4 + Figma Design System Tokens (`src/styles/design-tokens.ts`)
+- **Backend Integration:** Separate NestJS REST API configured via `NEXT_PUBLIC_API_BASE_URL`
 
 ## Getting Started
 
@@ -16,49 +18,28 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the Landing Page.
+- User Landing Page: [http://localhost:3000](http://localhost:3000)
+- User Login Page: [http://localhost:3000/login](http://localhost:3000/login)
+- User Sign Up Page: [http://localhost:3000/signup](http://localhost:3000/signup)
+- Admin Workspace: [http://localhost:3000/admin](http://localhost:3000/admin)
 
-## Project Structure
+## Team Folder Ownership
 
-```text
-src/
-├── app/
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx                    # Server Component fetching initial landing data
-├── components/
-│   └── landing/
-│       ├── LandingNavbar.tsx       # Sticky iOS-style frosted glass navbar + mobile menu
-│       ├── HeroSection.tsx         # Verified badge, headline, investor pitch, CTAs & scroll cue
-│       ├── HeroPreviewCard.tsx     # Tilted gradient creator preview card + trust pills
-│       ├── ImpactMetricsSection.tsx # Animated supporter impact metrics bar
-│       ├── TalentShowcaseSection.tsx  # Interactive discipline selector + category colors
-│       ├── PortfolioPreviewCard.tsx   # Creator profile, stats, tabs, bento gallery
-│       ├── ActiveProjectTierCard.tsx  # Reusable micro-funding progress card
-│       ├── FeaturesSection.tsx     # Dark "Designed from User Research" role cards
-│       ├── LandingFooter.tsx       # Responsive dark footer with navigation links
-│       ├── RevealOnScroll.tsx      # IntersectionObserver scroll reveal animation
-│       ├── AnimatedCounter.tsx     # Smooth count-up animation for impact metrics
-│       └── LandingPageClient.tsx   # Client state + EN/TH locale orchestrator
-├── i18n/
-│   └── landing.translations.ts     # Full EN / TH translations dictionary
-├── styles/
-│   └── design-tokens.ts            # Figma Design System tokens (Primary/Secondary/Action/Status/Category)
-├── lib/
-│   └── api-client.ts               # Typed fetch wrapper for NestJS REST API
-├── mocks/
-│   └── landing.mock.ts             # Mock data matching Figma prototype
-├── services/
-│   └── landing.service.ts          # Switchable mock / live NestJS service layer
-└── types/
-    └── landing.ts                  # Shared DTOs aligned with NestJS responses
-```
+See full folder map in [docs/folder-structure.md](docs/folder-structure.md):
 
-## Connecting to NestJS Backend
+- **User FE (`user/`):** `src/app/(user)/`, `src/components/user/`, `src/services/user/`, `src/types/user/`, `src/mocks/user/`, `src/i18n/user/`
+- **Admin FE (`admin/`):** `src/app/(admin)/`, `src/components/admin/`, `src/services/admin/`, `src/types/admin/`, `src/mocks/admin/`, `src/i18n/admin/`
+- **Shared (`shared/`):** `src/components/shared/`, `src/types/shared.ts`, `src/lib/api-client.ts`, `src/styles/design-tokens.ts`
+
+## Component Guides
+
+- [Landing Page Components](docs/components/user/landing-page.md)
+- [Login Page Components](docs/components/user/login-page.md)
+- [Sign Up Page Components](docs/components/user/signup-page.md)
+- [Admin Workspace Guide](docs/components/admin/README.md)
+
+## Connecting to the Separate Backend Repo (NestJS)
 
 1. Copy `.env.example` to `.env.local`.
-2. Set `NEXT_PUBLIC_API_BASE_URL` to your NestJS server (e.g. `http://localhost:3001/api/v1`).
+2. Set `NEXT_PUBLIC_API_BASE_URL` to the NestJS server URL (e.g. `http://localhost:3001/api/v1`).
 3. Set `NEXT_PUBLIC_USE_MOCK_DATA=false`.
-4. Implement the endpoints defined in `src/services/landing.service.ts`:
-   - `GET /api/v1/landing` → returns `LandingPageDataDto` (or `{ statusCode, data: LandingPageDataDto }`)
-   - `GET /api/v1/landing/showcase/:disciplineId` → returns `ShowcasePortfolioDto`

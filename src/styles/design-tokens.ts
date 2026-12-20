@@ -1,4 +1,4 @@
-import type { CreatorDisciplineId } from "@/types/landing";
+import type { CreatorDisciplineId } from "@/types/user/landing";
 
 /**
  * SEEDS Design System Tokens
@@ -37,11 +37,11 @@ export const DESIGN_TOKENS = {
       fundingProgress: "#0BE500",
     },
 
-    /** Color Category (Figma node 195:34) */
+    /** Color Category */
     category: {
       "science-tech": "#0D9488", // Teal
       "art-design": "#EC4899", // Pink
-      "film-animation": "#4F46E5", // Indigo
+      "film-animation": "#EA580C", // Burnt Orange
       "game-development": "#7C3AED", // Purple
     } satisfies Record<CreatorDisciplineId, string>,
   },
