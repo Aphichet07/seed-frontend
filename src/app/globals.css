@@ -26,7 +26,7 @@
   /* Category Colors */
   --color-category-science-tech: #0d9488;
   --color-category-art-design: #ec4899;
-  --color-category-film-animation: #4f46e5;
+  --color-category-film-animation: #ea580c;
   --color-category-game-development: #7c3aed;
 }
 
@@ -40,6 +40,15 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* LINE Seed Sans weight hierarchy (font ships 100/400/700/800/900, no 500/600) */
@@ -64,35 +73,43 @@ html[lang="th"] li {
   line-height: 1.68;
 }
 
-/* iPhone / Apple Liquid Glass surface */
+/* iPhone / iOS 26 Liquid Glass surface — crystal-clear optical refraction */
 .glass-navbar {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(245, 247, 252, 0.58) 100%
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(245, 248, 255, 0.28) 100%
   );
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px) saturate(220%) contrast(1.04);
+  -webkit-backdrop-filter: blur(18px) saturate(220%) contrast(1.04);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   box-shadow:
-    0 10px 36px -8px rgba(15, 23, 42, 0.12),
-    0 2px 8px -2px rgba(15, 23, 42, 0.06),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(29, 108, 226, 0.06);
+    0 12px 32px -10px rgba(15, 23, 42, 0.14),
+    0 2px 6px -1px rgba(15, 23, 42, 0.06),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.65),
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.55),
+    inset -1.5px 0 1px rgba(255, 255, 255, 0.45);
 }
 
 .glass-pill {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(248, 250, 255, 0.66) 100%
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(255, 255, 255, 0.2) 55%,
+    rgba(245, 248, 255, 0.3) 100%
   );
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px) saturate(210%) contrast(1.04);
+  -webkit-backdrop-filter: blur(16px) saturate(210%) contrast(1.04);
+  border: 1px solid rgba(15, 23, 42, 0.09);
   box-shadow:
-    0 8px 24px -6px rgba(15, 23, 42, 0.12),
-    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    0 10px 26px -8px rgba(15, 23, 42, 0.13),
+    0 2px 6px -1px rgba(15, 23, 42, 0.05),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+    inset 0 -1.5px 1.5px rgba(255, 255, 255, 0.6),
+    inset 1px 0 1px rgba(255, 255, 255, 0.5),
+    inset -1px 0 1px rgba(255, 255, 255, 0.4);
 }
 
 @keyframes floatSlow {
@@ -243,6 +260,24 @@ html[lang="th"] li {
   }
 }
 
+@keyframes marqueeUp {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes marqueeDown {
+  0% {
+    transform: translateY(-50%);
+  }
+  100% {
+    transform: translateY(0%);
+  }
+}
+
 .animate-scroll-chevron {
   animation: scrollChevron 1.8s ease-in-out infinite;
 }
@@ -261,6 +296,47 @@ html[lang="th"] li {
   animation: collageMarquee 40s linear infinite;
 }
 
+.animate-marquee-up {
+  animation: marqueeUp 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-down {
+  animation: marqueeDown 22s linear infinite;
+  will-change: transform;
+}
+
+.auth-marquee-group:hover .animate-marquee-up,
+.auth-marquee-group:hover .animate-marquee-down {
+  animation-play-state: paused;
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #eceef2;
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  animation: skeletonSlide 1.4s ease-in-out infinite;
+}
+
+@keyframes skeletonSlide {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-float-delayed,
@@ -270,7 +346,8 @@ html[lang="th"] li {
   .animate-draw-ring,
   .animate-gradient-text,
   .animate-scroll-chevron,
-  .animate-collage-marquee {
+  .animate-collage-marquee,
+  .skeleton-shimmer::after {
     animation: none !important;
   }
 }
