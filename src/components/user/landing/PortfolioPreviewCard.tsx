@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { LandingTranslations } from "@/i18n/user/landing.translations";
-import { DESIGN_TOKENS, getCategoryColor } from "@/styles/design-tokens";
+import { getCategoryColor } from "@/styles/design-tokens";
 import type {
   MilestoneStatus,
   ShowcasePortfolioDto,
@@ -229,7 +229,7 @@ export function PortfolioPreviewCard({
           <span className="text-[14px] sm:text-[15px] text-[var(--color-text-muted)] tabular-nums">
             {t.raisedOf} ฿{project.goalFundingThb.toLocaleString()}
             {t.goalWord ? ` ${t.goalWord}` : ""} ·{" "}
-            <strong className="font-medium text-[var(--color-action)]">
+            <strong className="font-medium" style={{ color: categoryColor }}>
               {clampedPercent}%
             </strong>
           </span>
@@ -238,12 +238,12 @@ export function PortfolioPreviewCard({
         {/* Milestone-Marked Progress Bar */}
         <div className="mt-4">
           <div className="relative h-[10px] w-full rounded-full bg-[#eceef2] overflow-visible">
-            {/* Filled Progress Bar in SEEDS Action Blue */}
+            {/* Filled Progress Bar in active Category color */}
             <div
               className="h-full rounded-full transition-all duration-700"
               style={{
                 width: `${clampedPercent}%`,
-                backgroundColor: DESIGN_TOKENS.colors.action,
+                backgroundColor: categoryColor,
               }}
             />
 
@@ -357,7 +357,10 @@ export function PortfolioPreviewCard({
               })}
 
               {selectedTier === "custom" ? (
-                <div className="flex items-center h-[44px] w-full xl:w-[108px] rounded-[12px] border-2 border-[var(--color-action)] bg-white px-3">
+                <div
+                  className="flex items-center h-[44px] w-full xl:w-[108px] rounded-[12px] border-2 bg-white px-3"
+                  style={{ borderColor: categoryColor }}
+                >
                   <span className="text-[14px] font-medium text-[var(--color-text-muted)] mr-1">
                     ฿
                   </span>
@@ -382,10 +385,14 @@ export function PortfolioPreviewCard({
               )}
             </div>
 
-            {/* Primary PromptPay CTA Button in SEEDS Action Blue */}
+            {/* Primary PromptPay CTA Button in active Category color */}
             <Link
               href={`/login?redirect=/projects/${project.slug}&amount=${finalAmount}`}
-              className="btn-shimmer w-full xl:flex-1 inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[12px] bg-[var(--color-action)] text-[14px] sm:text-[15px] font-medium text-white text-center shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] hover:-translate-y-0.5 transition-all"
+              className="btn-shimmer w-full xl:flex-1 inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[12px] text-[14px] sm:text-[15px] font-medium text-white text-center hover:brightness-95 hover:-translate-y-0.5 transition-all"
+              style={{
+                backgroundColor: categoryColor,
+                boxShadow: `0 10px 24px -10px ${categoryColor}99`,
+              }}
             >
               {t.backWithPromptPay}
             </Link>

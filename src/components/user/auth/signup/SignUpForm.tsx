@@ -146,21 +146,21 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
   };
 
   return (
-    <div className="flex flex-col flex-1 justify-between">
+    <div className="flex flex-col flex-1 justify-start">
       <div>
         {/* Heading */}
         <div>
-          <h1 className="text-[20px] sm:text-[24px] font-medium text-[var(--color-secondary)] leading-snug">
+          <h1 className="text-[20px] sm:text-[22px] font-medium text-[var(--color-secondary)] leading-snug">
             {t.title}
           </h1>
-          <p className="mt-1 text-[13.5px] sm:text-[16px] font-normal text-black/50 leading-relaxed">
+          <p className="mt-0.5 text-[13px] sm:text-[14.5px] font-normal text-black/50 leading-snug">
             {t.subtitle}
           </p>
         </div>
 
         {/* Select Account Role Dropdown FIRST so the UI adapts immediately */}
-        <div className="relative mt-5 sm:mt-6">
-          <label className="block text-[15px] sm:text-[18px] font-medium text-[var(--color-secondary)]">
+        <div className="relative mt-3.5 sm:mt-4">
+          <label className="block text-[14px] sm:text-[15.5px] font-medium text-[var(--color-secondary)]">
             {t.roleLabel}
             <span className="text-[var(--color-status-error)]"> *</span>
           </label>
@@ -170,7 +170,7 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
             onClick={() => setRoleMenuOpen((prev) => !prev)}
             aria-haspopup="listbox"
             aria-expanded={roleMenuOpen}
-            className="mt-1.5 sm:mt-2 flex items-center justify-between gap-2.5 sm:gap-3 w-full min-h-[48px] py-2.5 rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 sm:px-4 text-left hover:border-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all cursor-pointer"
+            className="mt-1.5 flex items-center justify-between gap-2.5 sm:gap-3 w-full min-h-[44px] py-2 rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 sm:px-4 text-left hover:border-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all cursor-pointer"
           >
             <span className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               {isStudent ? (
@@ -318,27 +318,27 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
           </div>
         ) : (
           /* INVESTOR / SUPPORTER: Google SSO OR General Email & Password */
-          <div key="supporter-signup" className="mt-6 animate-fade-in-slide">
+          <div key="supporter-signup" className="mt-4 animate-fade-in-slide">
             <GoogleAuthButton
               label={t.roles.SUPPORTER.ssoButton}
               onClick={handleGoogleSignUp}
               disabled={isSubmitting}
             />
 
-            <div className="my-5 flex items-center gap-3 sm:gap-4">
+            <div className="my-3.5 flex items-center gap-3 sm:gap-4">
               <div className="h-[1px] flex-1 bg-[var(--color-border-subtle)]" />
-              <span className="text-[11px] sm:text-[13px] font-normal tracking-wide text-black/50 text-center">
+              <span className="text-[11px] sm:text-[12.5px] font-normal tracking-wide text-black/50 text-center">
                 {t.orDivider}
               </span>
               <div className="h-[1px] flex-1 bg-[var(--color-border-subtle)]" />
             </div>
 
             <form id="seeds-signup-form" onSubmit={handleSubmit} noValidate>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
                   <label
                     htmlFor="signup-email"
-                    className="block text-[15px] sm:text-[18px] font-medium text-[var(--color-secondary)]"
+                    className="block text-[14px] sm:text-[15.5px] font-medium text-[var(--color-secondary)]"
                   >
                     {t.emailLabel}
                     <span className="text-[var(--color-status-error)]"> *</span>
@@ -351,19 +351,19 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t.roles.SUPPORTER.emailPlaceholder}
-                    className="mt-1.5 w-full h-[45px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 sm:px-5 text-[14px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                    className="mt-1 w-full h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 sm:px-4 text-[14px] sm:text-[15px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="signup-password"
-                    className="block text-[15px] sm:text-[18px] font-medium text-[var(--color-secondary)]"
+                    className="block text-[14px] sm:text-[15.5px] font-medium text-[var(--color-secondary)]"
                   >
                     {t.passwordLabel}
                     <span className="text-[var(--color-status-error)]"> *</span>
                   </label>
-                  <div className="relative mt-1.5">
+                  <div className="relative mt-1">
                     <input
                       id="signup-password"
                       name="password"
@@ -372,7 +372,7 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={t.passwordPlaceholder}
-                      className="w-full h-[45px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-3.5 sm:pl-5 pr-12 text-[14px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                      className="w-full h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-3.5 sm:pl-4 pr-12 text-[14px] sm:text-[15px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
                     />
                     <button
                       type="button"
@@ -422,13 +422,13 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
       </div>
 
       {/* Bottom CTA (Supporter Email Submit) + Terms */}
-      <div className="mt-7 sm:mt-10">
+      <div className="mt-4 sm:mt-5">
         {!isStudent && (
           <button
             type="submit"
             form="seeds-signup-form"
             disabled={isSubmitting}
-            className="btn-shimmer group mb-3 flex items-center justify-center gap-2.5 w-full h-[48px] rounded-[10px] bg-[var(--color-action)] text-[16px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] active:scale-[0.995] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+            className="btn-shimmer group mb-2.5 flex items-center justify-center gap-2.5 w-full h-[44px] sm:h-[46px] rounded-[10px] bg-[var(--color-action)] text-[15px] sm:text-[16px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] active:scale-[0.995] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <span>{isSubmitting ? t.submittingButton : t.submitButton}</span>
             {!isSubmitting && (

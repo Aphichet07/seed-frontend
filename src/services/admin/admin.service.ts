@@ -14,6 +14,8 @@ export const adminService = {
       return [];
     }
 
-    return apiRequest<AdminProjectReviewItemDto[]>("/admin/projects/pending");
+    return apiRequest<AdminProjectReviewItemDto[]>("/admin/projects/pending", {
+      cacheTtlMs: 15_000,
+    });
   },
 };

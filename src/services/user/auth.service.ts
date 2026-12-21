@@ -1,4 +1,8 @@
-import { apiRequest, USE_MOCK_DATA } from "@/lib/api-client";
+import {
+  apiRequest,
+  invalidateApiCache,
+  USE_MOCK_DATA,
+} from "@/lib/api-client";
 import type {
   AuthResponseDto,
   AuthUserDto,
@@ -88,6 +92,7 @@ export const authService = {
     });
 
     saveAccessToken(result.accessToken);
+    invalidateApiCache("/auth/me");
     return result;
   },
 
@@ -99,6 +104,7 @@ export const authService = {
       body: JSON.stringify(payload),
     });
     saveAccessToken(result.accessToken);
+    invalidateApiCache("/auth/me");
     return result;
   },
 
@@ -108,6 +114,7 @@ export const authService = {
       body: JSON.stringify(payload),
     });
     saveAccessToken(result.accessToken);
+    invalidateApiCache("/auth/me");
     return result;
   },
 
@@ -179,11 +186,13 @@ export const authService = {
     return apiRequest<AuthUserDto>("/auth/me", {
       method: "GET",
       accessToken: token,
+      cacheTtlMs: 30_000,
     });
   },
 
   async logout(): Promise<void> {
     const token = getStoredAccessToken();
+    invalidateApiCache();
     try {
       window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
     } catch {
@@ -208,11 +217,13 @@ export const authService = {
     }
 
     const targetPath = userId ? `/users/${userId}` : "/users/me";
-    return apiRequest<{ saved: boolean }>(targetPath, {
+    const result = await apiRequest<{ saved: boolean }>(targetPath, {
       method: "PATCH",
       accessToken: getStoredAccessToken(),
       body: JSON.stringify(payload),
     });
+    invalidateApiCache("/auth/me");
+    return result;
   },
 
   async saveInterests(
@@ -223,11 +234,13 @@ export const authService = {
       return { saved: true };
     }
 
-    return apiRequest<{ saved: boolean }>("/users/me/interests", {
+    const result = await apiRequest<{ saved: boolean }>("/users/me/interests", {
       method: "PUT",
       accessToken: getStoredAccessToken(),
       body: JSON.stringify(payload),
     });
+    invalidateApiCache("/auth/me");
+    return result;
   },
 
   async requestPasswordReset(

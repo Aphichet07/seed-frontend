@@ -202,49 +202,49 @@ export const LANDING_TRANSLATIONS: Record<SupportedLocale, LandingTranslations> 
           "Addressing the core barriers discovered from 102 university respondents",
         cards: {
           creators: {
-            badgeText: "For Student Creators (Years 1–4 & Alumni ≤ 2 Yrs)",
-            title: "Turn Classroom Assignments into Funded Portfolios",
+            badgeText: "For Student Creators",
+            title: "Turn Class Projects into Funded Startups",
             description:
-              "No more complex grant paperwork (37.3% pain point) or fear of idea theft. Showcase your work with full privacy control.",
+              "Skip complex paperwork. Showcase your work safely and get funded.",
             bullets: [
               {
-                title: "4-Step Guided Creation:",
+                title: "Easy 4-Step Setup:",
                 description:
-                  "Simple progressive wizard with clear media rules (up to 10 images ≤ 5MB + YouTube/Vimeo embed).",
+                  "Upload photos, demo videos, and links in minutes.",
               },
               {
-                title: "Privacy & Copyright Protection:",
+                title: "Privacy & Watermarks:",
                 description:
-                  "Toggle personal contact visibility and apply automatic ownership watermarks.",
+                  "Control contact info with automatic copyright watermarks.",
               },
               {
-                title: "Traceable Approval Status:",
+                title: "Live Approval Status:",
                 description:
-                  "Real-time dashboard badges (Open for Funding, Pending Admin, or Revision Feedback).",
+                  "Track review feedback and funding status in real time.",
               },
             ],
             ctaLabel: "Create Your Project",
           },
           supporters: {
-            badgeText: "For Supporters, Alumni & Mentors",
-            title: "Back Real Projects with 100% Transparency",
+            badgeText: "For Supporters & Mentors",
+            title: "Back Verified Projects with Full Transparency",
             description:
-              "Built for micro-funders: verify source code and prototypes in seconds, support with Bite-sized Tiers, and track every milestone.",
+              "Inspect real prototypes first, then support student teams from 20 THB.",
             bullets: [
               {
-                title: "Verified Evidence Links:",
+                title: "Verified Proof:",
                 description:
-                  "Inspect real GitHub repositories, Figma prototypes, and admin-approved credentials before backing.",
+                  "Check GitHub repos, Figma demos, and verified student IDs.",
               },
               {
-                title: "Bite-Sized Micro-Funding:",
+                title: "Micro-Funding from ฿20:",
                 description:
-                  "Quick-select 20 THB, 50 THB, 100 THB or custom amounts via simulated PromptPay QR.",
+                  "Pick ฿20, ฿50, ฿100, or custom amounts via PromptPay QR.",
               },
               {
-                title: "Dedicated Progress & Contact Hub:",
+                title: "Milestone Tracking:",
                 description:
-                  "Follow milestone timelines, view expense receipts, and message student teams directly.",
+                  "Follow progress updates, view receipts, and message teams.",
               },
             ],
             ctaLabel: "Explore Project",
@@ -367,49 +367,49 @@ export const LANDING_TRANSLATIONS: Record<SupportedLocale, LandingTranslations> 
           "แก้ปัญหาหลักที่ค้นพบจากการสำรวจกลุ่มตัวอย่างนักศึกษา 102 คน",
         cards: {
           creators: {
-            badgeText: "สำหรับนักศึกษา (ปี 1–4 และศิษย์เก่า ≤ 2 ปี)",
-            title: "เปลี่ยนงานวิชาเรียน ให้เป็นพอร์ตโฟลิโอที่มีทุนต่อยอด",
+            badgeText: "สำหรับนักศึกษาและผู้สร้างผลงาน",
+            title: "เปลี่ยนโปรเจกต์เรียน ให้มีทุนต่อยอดจริง",
             description:
-              "ไม่ต้องกรอกเอกสารขอทุนซับซ้อน (Pain point 37.3%) และไม่ต้องกังวลเรื่องไอเดียถูกขโมย พร้อมควบคุมความเป็นส่วนตัวได้เต็มที่",
+              "ไม่ต้องทำเอกสารขอทุนซับซ้อน โชว์ผลงานอย่างปลอดภัยและรับทุนได้ทันที",
             bullets: [
               {
-                title: "สร้างโปรเจกต์ง่ายใน 4 ขั้นตอน:",
+                title: "ลงผลงานง่ายใน 4 ขั้น:",
                 description:
-                  "Wizard แนะนำทีละขั้น พร้อมกติกาชัดเจน (รูปภาพสูงสุด 10 รูป ≤ 5MB + แนบลิงก์ YouTube/Vimeo)",
+                  "อัปโหลดรูป วิดีโอเดโม และลิงก์ผลงานได้ในไม่กี่นาที",
               },
               {
-                title: "ปกป้องความเป็นส่วนตัวและลิขสิทธิ์:",
+                title: "ปกป้องสิทธิ์และข้อมูล:",
                 description:
-                  "เลือกเปิด-ปิดช่องทางติดต่อส่วนตัว และติดลายน้ำแสดงความเป็นเจ้าของอัตโนมัติ",
+                  "เลือกซ่อนช่องทางติดต่อ พร้อมติดลายน้ำลิขสิทธิ์อัตโนมัติ",
               },
               {
-                title: "ติดตามสถานะอนุมัติได้ตลอดเวลา:",
+                title: "เช็กสถานะเรียลไทม์:",
                 description:
-                  "ป้ายสถานะเรียลไทม์ (เปิดรับทุน, รอแอดมินตรวจสอบ หรือข้อเสนอแนะแก้ไข)",
+                  "ดูผลการอนุมัติ ข้อเสนอแนะ และสถานะรับทุนได้ตลอดเวลา",
               },
             ],
             ctaLabel: "เริ่มสร้างโปรเจกต์ของคุณ",
           },
           supporters: {
-            badgeText: "สำหรับผู้สนับสนุน ศิษย์เก่า และเมนเทอร์",
-            title: "สนับสนุนโปรเจกต์จริงอย่างโปร่งใส 100%",
+            badgeText: "สำหรับผู้สนับสนุนและเมนเทอร์",
+            title: "สนับสนุนโปรเจกต์จริง โปร่งใส 100%",
             description:
-              "ออกแบบเพื่อ Micro-Funders: ตรวจสอบซอร์สโค้ดและต้นแบบได้ในไม่กี่วินาที ร่วมสนับสนุนแบบ Bite-sized และติดตามทุกความคืบหน้า",
+              "ตรวจดูต้นแบบจริงก่อนตัดสินใจ พร้อมร่วมสนับสนุนเริ่มต้นเพียง 20 บาท",
             bullets: [
               {
-                title: "ลิงก์หลักฐานที่ตรวจสอบได้จริง:",
+                title: "มีหลักฐานตรวจสอบได้:",
                 description:
-                  "ตรวจดู GitHub Repository, ต้นแบบ Figma และสถานะยืนยันจากแอดมินก่อนตัดสินใจสนับสนุน",
+                  "ดู GitHub, ต้นแบบ Figma และสถานะยืนยันนักศึกษาจริง",
               },
               {
-                title: "Micro-Funding เริ่มต้นหลักสิบ:",
+                title: "สนับสนุนง่ายเริ่ม 20 บาท:",
                 description:
-                  "เลือกสนับสนุน 20, 50, 100 บาท หรือระบุจำนวนเองผ่าน PromptPay QR ได้ทันที",
+                  "เลือก 20, 50, 100 บาท หรือระบุเองผ่าน PromptPay QR",
               },
               {
-                title: "ศูนย์ติดตามความคืบหน้าและติดต่อทีม:",
+                title: "ติดตามผลได้ทุกขั้น:",
                 description:
-                  "ติดตามไทม์ไลน์ Milestone ดูใบเสร็จค่าใช้จ่าย และส่งข้อความถึงทีมนักศึกษาได้โดยตรง",
+                  "ดูอัปเดต Milestone ใบเสร็จจริง และคุยกับทีมนักศึกษาได้โดยตรง",
               },
             ],
             ctaLabel: "สำรวจโปรเจกต์ทั้งหมด",
