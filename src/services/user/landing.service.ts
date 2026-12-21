@@ -20,6 +20,7 @@ export const landingService = {
     }
 
     return apiRequest<LandingPageDataDto>("/landing", {
+      cacheTtlMs: 60_000,
       next: { revalidate: 60 },
     });
   },
@@ -31,6 +32,12 @@ export const landingService = {
       return LANDING_PAGE_MOCK_DATA.showcasePortfolios[disciplineId];
     }
 
-    return apiRequest<ShowcasePortfolioDto>(`/landing/showcase/${disciplineId}`);
+    return apiRequest<ShowcasePortfolioDto>(
+      `/landing/showcase/${disciplineId}`,
+      {
+        cacheTtlMs: 60_000,
+        next: { revalidate: 60 },
+      }
+    );
   },
 };

@@ -47,7 +47,7 @@ export function LoginPageClient() {
       <AuthVisualBanner />
 
       {/* Right Login Content Panel */}
-      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-5 sm:pt-[55px] pb-8 sm:pb-10 min-h-screen">
+      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-4 sm:pt-[24px] pb-5 sm:pb-6 min-h-screen">
         <div className="mx-auto w-full max-w-[738px] flex flex-col flex-1 animate-fade-in-slide">
           <AuthTopBar
             backHref="/"
@@ -56,7 +56,7 @@ export function LoginPageClient() {
             onLocaleChange={handleLocaleChange}
           />
 
-          <div className="mt-12 sm:mt-[72px]">
+          <div className="mt-5 sm:mt-6">
             <AuthModeTabs
               activeMode="login"
               loginLabel={t.tabs.login}
@@ -64,7 +64,7 @@ export function LoginPageClient() {
             />
           </div>
 
-          <div className="mt-8 sm:mt-[34px] flex-1 flex flex-col">
+          <div className="mt-4 sm:mt-5 flex-1 flex flex-col">
             <LoginForm t={t.login} />
           </div>
         </div>

@@ -48,7 +48,7 @@ export function SignUpPageClient() {
       <AuthVisualBanner />
 
       {/* Right Sign Up Content Panel */}
-      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-5 sm:pt-[55px] pb-8 sm:pb-10 min-h-screen">
+      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-4 sm:pt-[24px] pb-5 sm:pb-6 min-h-screen">
         <div className="mx-auto w-full max-w-[738px] flex flex-col flex-1 animate-fade-in-slide">
           <AuthTopBar
             backHref="/"
@@ -58,12 +58,12 @@ export function SignUpPageClient() {
           />
 
           {/* 3-Step Onboarding Stepper */}
-          <div className="mt-5 sm:mt-6">
+          <div className="mt-3 sm:mt-3.5">
             <AuthStepper currentStep={1} labels={t.stepper} />
           </div>
 
           {/* Log In | Sign Up Tabs */}
-          <div className="mt-5 sm:mt-8">
+          <div className="mt-3.5 sm:mt-4">
             <AuthModeTabs
               activeMode="signup"
               loginLabel={t.tabs.login}
@@ -71,7 +71,7 @@ export function SignUpPageClient() {
             />
           </div>
 
-          <div className="mt-6 sm:mt-8 flex-1 flex flex-col">
+          <div className="mt-4 sm:mt-5 flex-1 flex flex-col">
             <SignUpForm t={t.signup} shared={t.login} />
           </div>
         </div>

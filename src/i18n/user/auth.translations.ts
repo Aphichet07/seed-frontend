@@ -78,6 +78,7 @@ export interface AuthTranslations {
     universityLabel: string;
     universityPlaceholder: string;
     supporterTypeLabel: string;
+    supporterTypePlaceholder: string;
     supporterTypes: {
       ANGEL_INVESTOR: string;
       ALUMNI: string;
@@ -100,6 +101,8 @@ export interface AuthTranslations {
     subtitle: string;
     selectedCountPrefix: string;
     selectedBadge: string;
+    previewHeading: string;
+    previewHint: string;
     submitButton: string;
     submittingButton: string;
     errorSelectAtLeastOne: string;
@@ -187,10 +190,10 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
             "Mock Mode: Redirecting to Step 2 (Profile Setup) as verified @kmutt.ac.th student...",
         },
         SUPPORTER: {
-          label: "Investor / Supporter (Alumni, Mentor & Micro-Funder)",
+          label: "General Public / Supporter (Alumni, Mentor & Backer)",
           shortHint: "Sign up with Google or any general email",
           ssoButton: "Continue with Google",
-          emailPlaceholder: "e.g. investor@company.com",
+          emailPlaceholder: "e.g. alex@gmail.com",
           mockSsoNotice:
             "Mock Mode: Google OAuth will redirect to NestJS GET /api/v1/auth/google when connected.",
         },
@@ -226,9 +229,9 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
       title: "Complete Your University Profile",
       subtitle:
         "Required information to verify your creator identity on SEEDS",
-      investorTitle: "Complete Your Investor / Supporter Profile",
+      investorTitle: "Complete Your Supporter Profile",
       investorSubtitle:
-        "Help student founders recognize who is backing their projects on SEEDS",
+        "Tell student creators a bit about yourself — optional fields can be skipped",
       roleLabel: "Role",
       fullNameLabel: "Full Name (First & Last Name)",
       fullNamePlaceholder: "e.g. Thanakorn Karndee",
@@ -241,12 +244,13 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
       academicYearPlaceholder: "e.g. Year 4",
       universityLabel: "University / Institution",
       universityPlaceholder: "e.g. King Mongkut's University Of Technology",
-      supporterTypeLabel: "Supporter / Investor Type",
+      supporterTypeLabel: "Supporter Type (Optional)",
+      supporterTypePlaceholder: "— Select if applicable (Optional) —",
       supporterTypes: {
         ANGEL_INVESTOR: "Angel Investor / Startup Backer",
         ALUMNI: "University Alumni",
         MENTOR: "Industry Mentor / Advisor",
-        GENERAL_SUPPORTER: "General Micro-Supporter",
+        GENERAL_SUPPORTER: "General Public / Micro-Supporter",
       },
       organizationLabel: "Organization / Company (Optional)",
       organizationPlaceholder: "e.g. TechVenture Thailand",
@@ -265,6 +269,8 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
         "We will personalize your Explore feed so you can find relevant student projects within 3 clicks.",
       selectedCountPrefix: "Selected",
       selectedBadge: "Selected",
+      previewHeading: "Sample Student Works",
+      previewHint: "Click any category on the left to select & preview projects",
       submitButton: "Complete Setup & Go to Explore Projects",
       submittingButton: "Completing Setup...",
       errorSelectAtLeastOne: "Please select at least 1 category to continue.",
@@ -309,12 +315,12 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
             "Mock Mode: Microsoft SSO sends ID Token to POST /auth/university-sso when connected.",
         },
         supporter: {
-          label: "Investor / Supporter",
+          label: "General / Supporter",
           badge: "Email",
           googleButton: "Continue with Google",
           orDivider: "OR CONTINUE WITH EMAIL",
           emailLabel: "Email Address",
-          emailPlaceholder: "e.g. investor@company.com",
+          emailPlaceholder: "e.g. alex@gmail.com",
           mockGoogleNotice:
             "Mock Mode: Google OAuth will redirect to NestJS GET /api/v1/auth/google when connected.",
         },
@@ -371,10 +377,10 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
             "โหมด Mock: กำลังพาไปขั้นตอนที่ 2 (ตั้งค่าโปรไฟล์) ในฐานะนักศึกษา @kmutt.ac.th...",
         },
         SUPPORTER: {
-          label: "ผู้ลงทุน / ผู้สนับสนุน (ศิษย์เก่า เมนเทอร์ และบุคคลทั่วไป)",
+          label: "บุคคลทั่วไป / ผู้สนับสนุน (ศิษย์เก่า เมนเทอร์ หรือผู้สนใจ)",
           shortHint: "สมัครด้วย Google หรืออีเมลทั่วไปได้ทันที",
           ssoButton: "ดำเนินการต่อด้วย Google",
-          emailPlaceholder: "เช่น investor@company.com",
+          emailPlaceholder: "เช่น somchai@gmail.com",
           mockSsoNotice:
             "โหมด Mock: ปุ่ม Google OAuth จะเชื่อมต่อกับ NestJS GET /api/v1/auth/google เมื่อเปิดใช้งาน Backend",
         },
@@ -410,9 +416,9 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
       title: "กรอกข้อมูลโปรไฟล์นักศึกษาให้ครบถ้วน",
       subtitle:
         "ข้อมูลจำเป็นสำหรับยืนยันตัวตนผู้สร้างผลงานนักศึกษาบนแพลตฟอร์ม SEEDS",
-      investorTitle: "กรอกข้อมูลโปรไฟล์ผู้ลงทุน / ผู้สนับสนุน",
+      investorTitle: "กรอกข้อมูลโปรไฟล์ผู้สนับสนุน",
       investorSubtitle:
-        "ช่วยให้ทีมนักศึกษารู้จักผู้สนับสนุนและสร้างความน่าเชื่อถือบนแพลตฟอร์ม SEEDS",
+        "ช่วยให้ทีมนักศึกษารู้จักคุณมากขึ้น (ช่องที่ไม่บังคับสามารถเว้นว่างได้)",
       roleLabel: "ประเภทบัญชี",
       fullNameLabel: "ชื่อ-นามสกุล",
       fullNamePlaceholder: "เช่น ธนกร การดี",
@@ -425,12 +431,13 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
       academicYearPlaceholder: "เช่น ปี 4",
       universityLabel: "มหาวิทยาลัย / สถาบัน",
       universityPlaceholder: "เช่น มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี",
-      supporterTypeLabel: "ประเภทผู้ลงทุน / ผู้สนับสนุน",
+      supporterTypeLabel: "ประเภทผู้สนับสนุน (ไม่บังคับ)",
+      supporterTypePlaceholder: "— ไม่ระบุ / เลือกตามความเหมาะสม —",
       supporterTypes: {
         ANGEL_INVESTOR: "นักลงทุนอิสระ (Angel Investor)",
         ALUMNI: "ศิษย์เก่ามหาวิทยาลัย",
         MENTOR: "เมนเทอร์ / ที่ปรึกษาในอุตสาหกรรม",
-        GENERAL_SUPPORTER: "ผู้สนับสนุนทั่วไป (Micro-Supporter)",
+        GENERAL_SUPPORTER: "บุคคลทั่วไป / ผู้สนับสนุนรายย่อย",
       },
       organizationLabel: "บริษัท / องค์กร (ไม่บังคับ)",
       organizationPlaceholder: "เช่น TechVenture Thailand",
@@ -449,6 +456,8 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
         "เราจะปรับแต่งหน้า Explore ให้คุณค้นพบโปรเจกต์นักศึกษาที่ตรงใจได้ภายใน 3 คลิก",
       selectedCountPrefix: "เลือกแล้ว",
       selectedBadge: "เลือกแล้ว",
+      previewHeading: "ตัวอย่างผลงานนักศึกษา",
+      previewHint: "คลิกหมวดหมู่ด้านซ้ายเพื่อเลือกและดูตัวอย่างผลงาน",
       submitButton: "เสร็จสิ้นการตั้งค่า & ไปสำรวจโปรเจกต์",
       submittingButton: "กำลังบันทึกข้อมูล...",
       errorSelectAtLeastOne: "กรุณาเลือกอย่างน้อย 1 หมวดหมู่เพื่อดำเนินการต่อ",
@@ -493,12 +502,12 @@ export const AUTH_TRANSLATIONS: Record<SupportedLocale, AuthTranslations> = {
             "โหมด Mock: ปุ่ม Microsoft SSO จะส่ง ID Token ไปยัง POST /auth/university-sso เมื่อเชื่อมต่อ Backend",
         },
         supporter: {
-          label: "ผู้ลงทุน / ผู้สนับสนุน",
+          label: "บุคคลทั่วไป / ผู้สนับสนุน",
           badge: "อีเมลทั่วไป",
           googleButton: "ดำเนินการต่อด้วย Google",
           orDivider: "หรือเข้าสู่ระบบด้วยอีเมล",
           emailLabel: "อีเมล",
-          emailPlaceholder: "เช่น investor@company.com",
+          emailPlaceholder: "เช่น somchai@gmail.com",
           mockGoogleNotice:
             "โหมด Mock: ปุ่ม Google OAuth จะเชื่อมต่อกับ NestJS GET /api/v1/auth/google เมื่อเปิดใช้งาน Backend",
         },

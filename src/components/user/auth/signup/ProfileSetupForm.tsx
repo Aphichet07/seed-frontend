@@ -49,9 +49,8 @@ export function ProfileSetupForm({
   const [academicYear, setAcademicYear] = useState("");
   const [university, setUniversity] = useState("");
 
-  // Investor / Supporter fields
-  const [supporterType, setSupporterType] =
-    useState<SupporterType>("ANGEL_INVESTOR");
+  // General / Supporter fields (Supporter Type is optional)
+  const [supporterType, setSupporterType] = useState<SupporterType | "">("");
   const [organization, setOrganization] = useState("");
   const [occupation, setOccupation] = useState("");
 
@@ -117,7 +116,7 @@ export function ProfileSetupForm({
           : {
               role,
               fullName: fullName.trim(),
-              supporterType,
+              supporterType: supporterType || undefined,
               organization: organization.trim() || undefined,
               occupation: occupation.trim(),
               city: city.trim(),
@@ -281,20 +280,20 @@ export function ProfileSetupForm({
             </>
           ) : (
             <>
-              {/* Supporter / Investor Type */}
+              {/* Supporter Type (Optional) */}
               <div>
                 <label htmlFor="profile-supporter-type" className={labelClass}>
                   {t.supporterTypeLabel}
-                  <span className="text-[var(--color-status-error)]"> *</span>
                 </label>
                 <select
                   id="profile-supporter-type"
                   value={supporterType}
                   onChange={(e) =>
-                    setSupporterType(e.target.value as SupporterType)
+                    setSupporterType(e.target.value as SupporterType | "")
                   }
                   className={`${inputClass} cursor-pointer`}
                 >
+                  <option value="">{t.supporterTypePlaceholder}</option>
                   {SUPPORTER_TYPE_OPTIONS.map((opt) => (
                     <option key={opt} value={opt}>
                       {t.supporterTypes[opt]}

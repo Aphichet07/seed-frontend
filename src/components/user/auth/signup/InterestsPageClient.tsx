@@ -41,8 +41,8 @@ export function InterestsPageClient() {
     <div className="min-h-screen w-full flex bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
       <AuthVisualBanner />
 
-      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-5 sm:pt-[55px] pb-8 sm:pb-10 min-h-screen">
-        <div className="mx-auto w-full max-w-[738px] flex flex-col flex-1 animate-fade-in-slide">
+      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-8 lg:px-10 xl:px-14 pt-3.5 sm:pt-[20px] pb-4 sm:pb-5 min-h-screen">
+        <div className="mx-auto w-full max-w-[860px] flex flex-col flex-1 animate-fade-in-slide">
           <AuthTopBar
             backHref="/signup/profile-setup"
             backLabel={t.back}
@@ -50,19 +50,19 @@ export function InterestsPageClient() {
             onLocaleChange={handleLocaleChange}
           />
 
-          <div className="mt-5 sm:mt-6">
+          <div className="mt-2.5 sm:mt-3">
             <AuthStepper currentStep={3} labels={t.stepper} />
           </div>
 
           {/* Single Step Tab Bar */}
-          <div className="mt-5 sm:mt-7 w-full border-b border-[var(--color-border-subtle)]">
-            <span className="relative inline-block pb-3 text-[16px] sm:text-[20px] font-medium text-[var(--color-action)]">
+          <div className="mt-2.5 sm:mt-3 w-full border-b border-[var(--color-border-subtle)]">
+            <span className="relative inline-block pb-2 text-[15px] sm:text-[17px] font-medium text-[var(--color-action)]">
               {t.interests.tabTitle}
               <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[var(--color-action)]" />
             </span>
           </div>
 
-          <div className="mt-4 sm:mt-5 flex-1 flex flex-col">
+          <div className="mt-2.5 sm:mt-3 flex-1 flex flex-col">
             <InterestsForm
               t={t.interests}
               verifiedPrefix={t.profileSetup.verifiedPrefix}

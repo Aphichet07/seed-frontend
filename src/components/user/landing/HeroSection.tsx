@@ -11,7 +11,7 @@ interface HeroSectionProps {
 
 export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
   return (
-    <section className="relative w-full px-5 sm:px-10 lg:px-[132px] pt-[32px] sm:pt-[48px] lg:pt-[64px] pb-[28px] lg:pb-[44px]">
+    <section className="relative w-full px-5 sm:px-10 lg:px-[132px] pt-[16px] sm:pt-[22px] lg:pt-[24px] pb-[16px] lg:pb-[20px]">
       {/* Subtle animated ambient background glows */}
       <div
         aria-hidden="true"
@@ -26,7 +26,7 @@ export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
         {/* Left content column */}
         <div className="lg:col-span-6 max-w-[520px] animate-fade-in-slide">
           {/* Verified platform pill */}
-          <div className="inline-flex items-center gap-[8px] rounded-[30px] bg-[#d9d9d9]/25 border border-black/[0.05] px-[14px] py-[6px]">
+          {/* <div className="inline-flex items-center gap-[8px] rounded-[30px] bg-[#d9d9d9]/25 border border-black/[0.05] px-[14px] py-[6px]">
             <img
               src="/assets/landing/icon-verify-filled.svg"
               alt=""
@@ -37,10 +37,10 @@ export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
             <span className="text-[12px] sm:text-[14px] font-normal text-[var(--color-text-muted)]">
               {t.verifiedBadge}
             </span>
-          </div>
+          </div> */}
 
           {/* Headline */}
-          <h1 className="mt-[20px] text-[36px] sm:text-[48px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--color-secondary)]">
+          <h1 className="mt-[8px] text-[36px] sm:text-[48px] font-medium leading-[1.14] tracking-[-0.02em] text-[var(--color-secondary)]">
             {t.headlineLine1}{" "}
             <span className="block bg-gradient-to-r from-[#1D6CE2] via-[#4F46E5] to-[#1D6CE2] bg-clip-text text-transparent animate-gradient-text">
               {t.headlineAccent}
@@ -49,7 +49,7 @@ export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
           </h1>
 
           {/* Concise, investor-focused subheadline */}
-          <p className="mt-[22px] max-w-[475px] text-[17px] sm:text-[20px] font-normal leading-[1.5] text-black/65">
+          <p className="mt-[16px] max-w-[475px] text-[17px] sm:text-[19px] font-normal leading-[1.5] text-black/65">
             {t.subtitleLead}
             <strong className="font-medium text-[var(--color-secondary)]">
               {t.subtitleHighlight}
@@ -61,7 +61,7 @@ export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
           </p>
 
           {/* CTA Buttons */}
-          <div className="mt-[36px] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+          <div className="mt-[26px] flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
             <Link
               href="/explore"
               className="btn-shimmer group inline-flex items-center justify-center gap-[12px] h-[48px] px-[28px] rounded-[40px] bg-[var(--color-action)] text-[16px] font-medium text-white shadow-[0_12px_26px_-8px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] hover:-translate-y-0.5 transition-all"
@@ -100,11 +100,11 @@ export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
       </div>
 
       {/* Centered Minimalist Scroll Down Cue */}
-      <div className="mt-8 sm:mt-10 flex justify-center">
+      <div className="mt-4 sm:mt-5 lg:mt-3 flex justify-center">
         <a
           href="#impact"
           aria-label="Scroll down to impact section"
-          className="group inline-flex flex-col items-center gap-2 text-[#8c929c] hover:text-[var(--color-action)] transition-colors"
+          className="group inline-flex flex-col items-center gap-1 text-[#8c929c] hover:text-[var(--color-action)] transition-colors"
         >
           <span className="text-[14px] font-medium tracking-[0.01em]">
             {t.scrollDown}

@@ -108,14 +108,14 @@ export function LoginForm({ t }: LoginFormProps) {
   };
 
   return (
-    <div className="flex flex-col flex-1 justify-between">
+    <div className="flex flex-col flex-1 justify-start">
       <div>
         {/* Heading */}
         <div>
-          <h1 className="text-[20px] sm:text-[24px] font-medium text-[var(--color-secondary)] leading-snug">
+          <h1 className="text-[20px] sm:text-[22px] font-medium text-[var(--color-secondary)] leading-snug">
             {t.title}
           </h1>
-          <p className="mt-1 text-[13.5px] sm:text-[16px] font-normal text-black/50 leading-relaxed">
+          <p className="mt-0.5 text-[13px] sm:text-[14.5px] font-normal text-black/50 leading-snug">
             {t.subtitle}
           </p>
         </div>
@@ -124,14 +124,14 @@ export function LoginForm({ t }: LoginFormProps) {
         <div
           role="tablist"
           aria-label={t.roleSelectorLabel}
-          className="mt-5 sm:mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-[14px] bg-[#f3f5f9] border border-black/[0.05]"
+          className="mt-3.5 sm:mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-[14px] bg-[#f3f5f9] border border-black/[0.05]"
         >
           <button
             type="button"
             role="tab"
             aria-selected={isStudent}
             onClick={() => handleChannelChange("student")}
-            className={`flex items-center justify-between gap-2 px-4 py-3 rounded-[10px] text-left transition-all cursor-pointer ${
+            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[10px] text-left transition-all cursor-pointer ${
               isStudent
                 ? "bg-white text-[var(--color-secondary)] shadow-sm ring-1 ring-black/[0.06]"
                 : "text-[var(--color-text-muted)] hover:text-[var(--color-secondary)]"
@@ -156,7 +156,7 @@ export function LoginForm({ t }: LoginFormProps) {
             role="tab"
             aria-selected={!isStudent}
             onClick={() => handleChannelChange("supporter")}
-            className={`flex items-center justify-between gap-2 px-4 py-3 rounded-[10px] text-left transition-all cursor-pointer ${
+            className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-[10px] text-left transition-all cursor-pointer ${
               !isStudent
                 ? "bg-white text-[var(--color-secondary)] shadow-sm ring-1 ring-black/[0.06]"
                 : "text-[var(--color-text-muted)] hover:text-[var(--color-secondary)]"
@@ -235,28 +235,28 @@ export function LoginForm({ t }: LoginFormProps) {
             </p>
           </div>
         ) : (
-          /* CHANNEL 2: INVESTOR / SUPPORTER — GOOGLE OAUTH OR EMAIL & PASSWORD */
-          <div key="supporter-login" className="mt-6 animate-fade-in-slide">
+          /* CHANNEL 2: GENERAL / SUPPORTER — GOOGLE OAUTH OR EMAIL & PASSWORD */
+          <div key="supporter-login" className="mt-4 animate-fade-in-slide">
             <GoogleAuthButton
               label={t.roles.supporter.googleButton}
               onClick={handleGoogleLogin}
               disabled={isSubmitting}
             />
 
-            <div className="my-5 flex items-center gap-3 sm:gap-4">
+            <div className="my-3.5 flex items-center gap-3 sm:gap-4">
               <div className="h-[1px] flex-1 bg-[var(--color-border-subtle)]" />
-              <span className="text-[11px] sm:text-[13px] font-normal tracking-wide text-black/50 text-center">
+              <span className="text-[11px] sm:text-[12.5px] font-normal tracking-wide text-black/50 text-center">
                 {t.roles.supporter.orDivider}
               </span>
               <div className="h-[1px] flex-1 bg-[var(--color-border-subtle)]" />
             </div>
 
             <form id="seeds-login-form" onSubmit={handleSubmit} noValidate>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="block text-[15px] sm:text-[18px] font-medium text-[var(--color-secondary)]"
+                    className="block text-[14px] sm:text-[15.5px] font-medium text-[var(--color-secondary)]"
                   >
                     {t.roles.supporter.emailLabel}
                     <span className="text-[var(--color-status-error)]"> *</span>
@@ -269,19 +269,19 @@ export function LoginForm({ t }: LoginFormProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t.roles.supporter.emailPlaceholder}
-                    className="mt-1.5 w-full h-[45px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 sm:px-5 text-[14px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                    className="mt-1 w-full h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 sm:px-4 text-[14px] sm:text-[15px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="login-password"
-                    className="block text-[15px] sm:text-[18px] font-medium text-[var(--color-secondary)]"
+                    className="block text-[14px] sm:text-[15.5px] font-medium text-[var(--color-secondary)]"
                   >
                     {t.passwordLabel}
                     <span className="text-[var(--color-status-error)]"> *</span>
                   </label>
-                  <div className="relative mt-1.5">
+                  <div className="relative mt-1">
                     <input
                       id="login-password"
                       name="password"
@@ -290,7 +290,7 @@ export function LoginForm({ t }: LoginFormProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder={t.passwordPlaceholder}
-                      className="w-full h-[45px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-3.5 sm:pl-5 pr-12 text-[14px] sm:text-[16px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                      className="w-full h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-3.5 sm:pl-4 pr-12 text-[14px] sm:text-[15px] text-[var(--color-secondary)] placeholder:text-black/45 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
                     />
                     <button
                       type="button"
@@ -333,7 +333,7 @@ export function LoginForm({ t }: LoginFormProps) {
                     </button>
                   </div>
 
-                  <div className="mt-2 flex justify-end">
+                  <div className="mt-1.5 flex justify-end">
                     <button
                       type="button"
                       onClick={handleForgotPassword}
@@ -349,14 +349,14 @@ export function LoginForm({ t }: LoginFormProps) {
         )}
       </div>
 
-      {/* Bottom Submit CTA (Investor Email only) + Legal Terms */}
-      <div className="mt-8 sm:mt-12">
+      {/* Bottom Submit CTA (General Email only) + Legal Terms */}
+      <div className="mt-4 sm:mt-5">
         {!isStudent && (
           <button
             type="submit"
             form="seeds-login-form"
             disabled={isSubmitting}
-            className="btn-shimmer group mb-3 flex items-center justify-center gap-2.5 w-full h-[48px] rounded-[10px] bg-[var(--color-action)] text-[16px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] active:scale-[0.995] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+            className="btn-shimmer group mb-2.5 flex items-center justify-center gap-2.5 w-full h-[44px] sm:h-[46px] rounded-[10px] bg-[var(--color-action)] text-[15px] sm:text-[16px] font-medium text-white shadow-[0_10px_24px_-10px_rgba(29,108,226,0.55)] hover:bg-[var(--color-action-hover)] active:scale-[0.995] transition-all cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <span>{isSubmitting ? t.submittingButton : t.submitButton}</span>
             {!isSubmitting && (

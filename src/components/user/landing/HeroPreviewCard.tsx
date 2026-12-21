@@ -124,7 +124,7 @@ export function HeroPreviewCard({
       />
 
       {/* Floating Top-Right Verified Trust Pill */}
-      <div className="hidden sm:flex items-center gap-2 absolute top-2 right-0 sm:right-2 z-20 glass-pill rounded-full px-4 py-2 animate-float">
+      {/* <div className="hidden sm:flex items-center gap-2 absolute top-2 right-0 sm:right-2 z-20 glass-pill rounded-full px-4 py-2 animate-float">
         <img
           src="/assets/landing/icon-verify-filled.svg"
           alt=""
@@ -135,10 +135,10 @@ export function HeroPreviewCard({
         <span className="text-[12px] font-semibold text-[var(--color-secondary)]">
           {floatingVerified}
         </span>
-      </div>
+      </div> */}
 
       {/* Floating Bottom-Left Micro-Funding Pill */}
-      <div className="hidden sm:flex items-center gap-2.5 absolute bottom-2 left-0 sm:-left-2 z-20 glass-pill rounded-2xl px-4 py-2.5 animate-float-delayed">
+      {/* <div className="hidden sm:flex items-center gap-2.5 absolute bottom-2 left-0 sm:-left-2 z-20 glass-pill rounded-2xl px-4 py-2.5 animate-float-delayed">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-action)]/12 text-[var(--color-action)] text-[13px] font-bold">
           ฿
         </div>
@@ -150,7 +150,7 @@ export function HeroPreviewCard({
             {floatingMicroFundSub}
           </p>
         </div>
-      </div>
+      </div> */}
 
       {/* Main Live Investor Deal Card */}
       <div className="absolute inset-x-2 sm:inset-x-auto sm:w-[468px] rounded-[24px] bg-white/95 backdrop-blur-xl p-5 sm:p-6 shadow-[0_22px_60px_-20px_rgba(15,23,42,0.2)] border border-black/[0.06] transition-transform duration-500 hover:-translate-y-1">
@@ -176,11 +176,10 @@ export function HeroPreviewCard({
                   aria-selected={isSelected}
                   aria-label={`View ${item.title}`}
                   onClick={() => setActiveIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    isSelected
-                      ? "w-6 bg-[var(--color-action)]"
-                      : "w-2 bg-black/15 hover:bg-black/30"
-                  }`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isSelected
+                    ? "w-6 bg-[var(--color-action)]"
+                    : "w-2 bg-black/15 hover:bg-black/30"
+                    }`}
                 />
               );
             })}
@@ -268,7 +267,7 @@ export function HeroPreviewCard({
                 </strong>{" "}
                 micro-backers
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[#008a00] font-medium">
+              <span className="inline-flex items-center gap-1.5 text-[#008a00] font-medium op-35">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-success)] animate-pulse" />
                 {deal.liveActivity}
               </span>
