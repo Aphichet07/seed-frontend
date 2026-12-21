@@ -247,6 +247,20 @@ html[lang="th"] li {
   animation: scrollChevron 1.8s ease-in-out infinite;
 }
 
+/* Explore hero collage: track holds the set twice, so -50% loops seamlessly */
+@keyframes collageMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-collage-marquee {
+  animation: collageMarquee 40s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-float-delayed,
@@ -255,7 +269,8 @@ html[lang="th"] li {
   .animate-draw-line,
   .animate-draw-ring,
   .animate-gradient-text,
-  .animate-scroll-chevron {
+  .animate-scroll-chevron,
+  .animate-collage-marquee {
     animation: none !important;
   }
 }
