@@ -6,24 +6,30 @@ import type { StudentProfileDto } from "@/types/user/profile";
 interface ProfileHeaderCardProps {
   profile: StudentProfileDto;
   t: ProfileTranslations["header"];
-  onTriggerAvatarUpload: () => void;
+  canEditAvatar?: boolean;
+  onTriggerAvatarUpload?: () => void;
   isUploadingAvatar: boolean;
 }
 
 /**
  * Student Profile Header Banner + Overlapping Avatar + Identity & Stats Card.
  * Matches Figma Mockup - Profile (node 256:142) and updates live when edited.
+ * Avatar editing is strictly enabled only when the user is on the Settings tab.
  */
 export function ProfileHeaderCard({
   profile,
   t,
+  canEditAvatar = false,
   onTriggerAvatarUpload,
   isUploadingAvatar,
 }: ProfileHeaderCardProps) {
   return (
     <section className="w-full animate-fade-in-slide">
-      {/* Dark-to-Action-Blue Gradient Banner (Figma 256:143 & 256:144) */}
-      <div className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-black h-[116px] sm:h-[136px] flex items-center justify-end px-6 sm:px-12 shadow-[0_10px_26px_-18px_rgba(15,23,42,0.18)]">
+      {/* Dark-to-Action-Blue Gradient Banner (tagged as dark surface for adaptive navbar) */}
+      <div
+        data-dark-surface="true"
+        className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-black h-[116px] sm:h-[136px] flex items-center justify-end px-6 sm:px-12 shadow-[0_10px_26px_-18px_rgba(15,23,42,0.18)]"
+      >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -50,44 +56,54 @@ export function ProfileHeaderCard({
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           {/* Left: Avatar + Student Details */}
           <div className="flex flex-col sm:flex-row items-start gap-5 flex-1 min-w-0">
-            {/* Overlapping Circular Avatar — Hover directly on photo to upload */}
+            {/* Overlapping Circular Avatar — Editable ONLY inside Settings tab */}
             <div className="-mt-[54px] sm:-mt-[64px] relative shrink-0">
-              <button
-                type="button"
-                onClick={onTriggerAvatarUpload}
-                disabled={isUploadingAvatar}
-                title={t.changePhoto}
-                aria-label={t.changePhoto}
-                className="group relative block h-[108px] w-[108px] sm:h-[134px] sm:w-[134px] rounded-full overflow-hidden ring-4 ring-white bg-neutral-100 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.28)] cursor-pointer focus:outline-none focus:ring-[var(--color-action)] disabled:cursor-wait"
-              >
-                <img
-                  src={profile.avatarUrl}
-                  alt={profile.displayName}
-                  className={`h-full w-full object-cover transition-all duration-300 group-hover:scale-105 ${
-                    isUploadingAvatar ? "opacity-50" : "opacity-100"
-                  }`}
-                />
-                {/* Hover Upload Overlay */}
-                <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-                    <circle cx="12" cy="13" r="3" />
-                  </svg>
-                  <span className="text-[11px] font-medium px-2 text-center leading-tight">
-                    {t.changePhoto}
+              {canEditAvatar && onTriggerAvatarUpload ? (
+                <button
+                  type="button"
+                  onClick={onTriggerAvatarUpload}
+                  disabled={isUploadingAvatar}
+                  title={t.changePhoto}
+                  aria-label={t.changePhoto}
+                  className="group relative block h-[108px] w-[108px] sm:h-[134px] sm:w-[134px] rounded-full overflow-hidden ring-4 ring-white bg-neutral-100 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.28)] cursor-pointer focus:outline-none focus:ring-[var(--color-action)] disabled:cursor-wait"
+                >
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.displayName}
+                    className={`h-full w-full object-cover transition-all duration-300 group-hover:scale-105 ${
+                      isUploadingAvatar ? "opacity-50" : "opacity-100"
+                    }`}
+                  />
+                  {/* Hover Upload Overlay (Settings tab only) */}
+                  <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                    <span className="text-[11px] font-medium px-2 text-center leading-tight">
+                      {t.changePhoto}
+                    </span>
                   </span>
-                </span>
-              </button>
+                </button>
+              ) : (
+                <div className="relative block h-[108px] w-[108px] sm:h-[134px] sm:w-[134px] rounded-full overflow-hidden ring-4 ring-white bg-neutral-100 shadow-[0_12px_28px_-10px_rgba(15,23,42,0.28)]">
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.displayName}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Identity Details (matches Edit Profile — no public Student ID) */}

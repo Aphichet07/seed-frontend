@@ -23,11 +23,11 @@ export function ProfileTabs({
   const tabs: { id: ProfileTabId; label: string }[] = [
     {
       id: "my-projects",
-      label: `${labels["my-projects"]} (${stats.myProjectsCount})`,
+      label: labels["my-projects"],
     },
     {
       id: "saved-wishlist",
-      label: `${labels["saved-wishlist"]} (${stats.savedCount})`,
+      label: labels["saved-wishlist"],
     },
     {
       id: "transactions-log",

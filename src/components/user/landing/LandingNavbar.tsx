@@ -19,14 +19,42 @@ export function LandingNavbar({
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOverDark, setIsOverDark] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+
+    const checkDarkOverlap = () => {
       setIsScrolled(window.scrollY > 18);
+
+      const darkSections = document.querySelectorAll<HTMLElement>(
+        '[data-dark-surface="true"]'
+      );
+      let overDark = false;
+      const probeY = 44;
+      for (const el of darkSections) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom >= probeY) {
+          overDark = true;
+          break;
+        }
+      }
+      setIsOverDark(overDark);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    const handleScrollOrResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkDarkOverlap);
+    };
+
+    checkDarkOverlap();
+    window.addEventListener("scroll", handleScrollOrResize, { passive: true });
+    window.addEventListener("resize", handleScrollOrResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", handleScrollOrResize);
+      window.removeEventListener("resize", handleScrollOrResize);
+    };
   }, []);
 
   const handleSelectLocale = (nextLocale: SupportedLocale) => {
@@ -40,7 +68,9 @@ export function LandingNavbar({
         {/* Main Glossy iPhone-style Liquid Glass Pill Navbar */}
         <nav
           aria-label="Primary"
-          className={`glass-navbar relative flex items-center justify-between w-full max-w-[820px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2 transition-all duration-300 ${isScrolled
+          className={`${
+            isOverDark ? "glass-navbar-dark" : "glass-navbar"
+          } relative flex items-center justify-between w-full max-w-[820px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2 transition-all duration-300 ${isScrolled
               ? "shadow-[0_14px_42px_-10px_rgba(15,23,42,0.18)] scale-[0.995]"
               : ""
             }`}
@@ -48,11 +78,17 @@ export function LandingNavbar({
           {/* Specular glossy top highlight like iOS glass */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-[1px] h-[1px] bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
+            className={`pointer-events-none absolute inset-x-6 top-[1px] h-[1px] bg-gradient-to-r from-transparent to-transparent ${
+              isOverDark ? "via-white/55 opacity-80" : "via-white opacity-95"
+            }`}
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/50 via-transparent to-blue-500/[0.04]"
+            className={`pointer-events-none absolute inset-0 rounded-full ${
+              isOverDark
+                ? "bg-gradient-to-b from-white/10 via-transparent to-transparent"
+                : "bg-gradient-to-b from-white/50 via-transparent to-blue-500/[0.04]"
+            }`}
           />
 
           {/* Left: Logo + Nav Links */}
@@ -69,7 +105,11 @@ export function LandingNavbar({
                 height={30}
                 className="block h-[30px] w-[46px] transition-transform duration-300 group-hover:scale-105"
               />
-              <span className="hidden sm:inline-block text-[16px] font-semibold tracking-tight text-[var(--color-secondary)]">
+              <span
+                className={`hidden sm:inline-block text-[16px] font-semibold tracking-tight transition-colors ${
+                  isOverDark ? "text-white" : "text-[var(--color-secondary)]"
+                }`}
+              >
                 SEEDs
               </span>
             </Link>
@@ -77,19 +117,31 @@ export function LandingNavbar({
             <div className="hidden md:flex items-center gap-7">
               <a
                 href="#impact"
-                className="text-[15px] font-medium text-black/80 hover:text-[var(--color-action)] transition-colors"
+                className={`text-[15px] font-medium transition-colors ${
+                  isOverDark
+                    ? "text-white/90 hover:text-white"
+                    : "text-black/80 hover:text-[var(--color-action)]"
+                }`}
               >
                 {t.impact}
               </a>
               <a
                 href="#showcase"
-                className="text-[15px] font-medium text-black/80 hover:text-[var(--color-action)] transition-colors"
+                className={`text-[15px] font-medium transition-colors ${
+                  isOverDark
+                    ? "text-white/90 hover:text-white"
+                    : "text-black/80 hover:text-[var(--color-action)]"
+                }`}
               >
                 {t.showcase}
               </a>
               <a
                 href="#features"
-                className="text-[15px] font-medium text-black/80 hover:text-[var(--color-action)] transition-colors"
+                className={`text-[15px] font-medium transition-colors ${
+                  isOverDark
+                    ? "text-white/90 hover:text-white"
+                    : "text-black/80 hover:text-[var(--color-action)]"
+                }`}
               >
                 {t.features}
               </a>
@@ -100,14 +152,20 @@ export function LandingNavbar({
           <div className="relative z-10 flex items-center gap-2 sm:gap-4">
             <Link
               href="/signup"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-[15px] font-medium text-black/85 hover:text-[var(--color-action)] transition-colors"
+              className={`hidden sm:inline-flex items-center justify-center px-4 py-2 text-[15px] font-medium transition-colors ${
+                isOverDark
+                  ? "text-white/90 hover:text-white"
+                  : "text-black/85 hover:text-[var(--color-action)]"
+              }`}
             >
               {t.signUp}
             </Link>
 
             <Link
               href="/login"
-              className="btn-shimmer relative inline-flex items-center justify-center h-[44px] sm:h-[48px] px-5 sm:px-7 rounded-full bg-[var(--color-secondary)] text-[14px] sm:text-[15px] font-medium whitespace-nowrap text-white overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.22)] hover:scale-[1.02] active:scale-[0.98] transition-all"
+              className={`btn-shimmer relative inline-flex items-center justify-center h-[44px] sm:h-[48px] px-5 sm:px-7 rounded-full bg-[var(--color-secondary)] text-white text-[14px] sm:text-[15px] font-medium whitespace-nowrap overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.22)] hover:scale-[1.02] active:scale-[0.98] transition-all ${
+                isOverDark ? "ring-1 ring-white/20" : ""
+              }`}
             >
               <span
                 aria-hidden="true"
@@ -126,7 +184,11 @@ export function LandingNavbar({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="md:hidden inline-flex items-center justify-center h-[42px] w-[42px] rounded-full bg-white/70 border border-black/10 text-[var(--color-secondary)] hover:bg-white transition-colors cursor-pointer"
+              className={`md:hidden inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border transition-colors cursor-pointer ${
+                isOverDark
+                  ? "bg-white/15 border-white/25 text-white hover:bg-white/25"
+                  : "bg-white/70 border-black/10 text-[var(--color-secondary)] hover:bg-white"
+              }`}
             >
               <svg
                 width="20"
@@ -162,14 +224,20 @@ export function LandingNavbar({
             onClick={() => setLangMenuOpen((prev) => !prev)}
             aria-haspopup="listbox"
             aria-expanded={langMenuOpen}
-            className="glass-pill flex items-center justify-center gap-2 h-[54px] sm:h-[60px] px-5 rounded-full text-[14px] font-medium text-[var(--color-secondary)] hover:scale-[1.02] transition-all cursor-pointer"
+            className={`${
+              isOverDark
+                ? "glass-pill-dark text-white"
+                : "glass-pill text-[var(--color-secondary)]"
+            } flex items-center justify-center gap-2 h-[54px] sm:h-[60px] px-5 rounded-full text-[14px] font-medium hover:scale-[1.02] transition-all cursor-pointer`}
           >
             <img
               src="/assets/landing/icon-globe.svg"
               alt=""
               width={19}
               height={19}
-              className="block w-[19px] h-[19px] shrink-0"
+              className={`block w-[19px] h-[19px] shrink-0 transition-all ${
+                isOverDark ? "invert brightness-200" : ""
+              }`}
             />
             <span>{locale}</span>
             <img
@@ -178,7 +246,7 @@ export function LandingNavbar({
               width={8}
               height={8}
               className={`block w-[8px] h-[8px] shrink-0 transition-transform duration-200 ${langMenuOpen ? "rotate-180" : ""
-                }`}
+                } ${isOverDark ? "invert brightness-200" : ""}`}
             />
           </button>
 
