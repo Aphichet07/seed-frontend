@@ -5,7 +5,7 @@ import { PROFILE_TRANSLATIONS } from "@/i18n/user/profile.translations";
 import { profileService } from "@/services/user/profile.service";
 import type { SupportedLocale } from "@/types/shared";
 import type { ProfileTabId, StudentProfileDto } from "@/types/user/profile";
-import { AppNavbar } from "../shared/AppNavbar";
+import { AppNavbar } from "../app-shell/AppNavbar";
 import { EditProfileForm } from "./EditProfileForm";
 import { ProfileHeaderCard } from "./ProfileHeaderCard";
 import { ProfileTabs } from "./ProfileTabs";

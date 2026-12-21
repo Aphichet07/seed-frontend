@@ -2,22 +2,33 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "@/components/user/shared/LanguageSwitcher";
-import { EXPLORE_TRANSLATIONS } from "@/i18n/user/explore.translations";
-import { APP_NAV_COLORS, APP_NAV_TABS } from "./app-nav.config";
-import { useLocale } from "./LocaleProvider";
+import type { SupportedLocale } from "@/types/shared";
+import {
+  APP_NAV_COLORS,
+  APP_NAV_TABS,
+  type AppNavRoute,
+} from "./app-nav.config";
+
+interface AppNavbarProps {
+  activeRoute: AppNavRoute;
+  locale: SupportedLocale;
+  onLocaleChange: (locale: SupportedLocale) => void;
+  labels: Record<AppNavRoute, string>;
+}
 
 /**
- * Sticky top navbar for signed-in pages:
- * centred glass capsule (logo + Explore / Progress / Profile) + EN/TH switcher on the right.
+ * Sticky top navbar for app pages (Explore / Progress / Profile):
+ * centred glass capsule (logo + tabs) + EN/TH switcher on the right.
  * Glass style, sticky behaviour and scroll shadow mirror LandingNavbar.
  * Tabs and colours live in app-nav.config.ts.
  */
-export function AppNavbar() {
-  const pathname = usePathname();
-  const { locale, setLocale } = useLocale();
-  const t = EXPLORE_TRANSLATIONS[locale].nav;
+export function AppNavbar({
+  activeRoute,
+  locale,
+  onLocaleChange,
+  labels,
+}: AppNavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -69,8 +80,7 @@ export function AppNavbar() {
           </Link>
 
           {APP_NAV_TABS.map((tab) => {
-            const isActive =
-              pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+            const isActive = tab.id === activeRoute;
 
             return (
               <Link
@@ -83,15 +93,15 @@ export function AppNavbar() {
                     : `${APP_NAV_COLORS.inactiveText} ${APP_NAV_COLORS.inactiveHover}`
                 }`}
               >
-                {t[tab.id]}
+                {labels[tab.id]}
               </Link>
             );
           })}
         </nav>
 
-        {/* Right: Language Switcher (shared component) */}
+        {/* Right: Language Switcher */}
         <div className="flex shrink-0 justify-end pointer-events-auto">
-          <LanguageSwitcher locale={locale} onLocaleChange={setLocale} />
+          <LanguageSwitcher locale={locale} onLocaleChange={onLocaleChange} />
         </div>
       </div>
     </header>

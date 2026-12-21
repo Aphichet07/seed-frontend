@@ -20,13 +20,17 @@ seed-frontend/
     │   ├── globals.css             # Tailwind v4 + Design System CSS variables + Animations
     │   ├── (user)/                 # 🔵 โซน User Routes (Route Group: URL ไม่มีคำว่า /user)
     │   │   ├── page.tsx            #   -> /
-    │   │   └── login/page.tsx      #   -> /login
+    │   │   ├── login/page.tsx      #   -> /login
+    │   │   ├── explore/page.tsx    #   -> /explore
+    │   │   ├── progress/page.tsx   #   -> /progress
+    │   │   └── profile/page.tsx    #   -> /profile
     │   └── (admin)/                # 🟠 โซน Admin Routes (มี Layout แยกของตัวเอง)
     │       ├── layout.tsx          #   -> Admin Layout (Sidebar / Topbar / Guard)
     │       └── admin/page.tsx      #   -> /admin
     ├── components/
     │   ├── shared/                 # 🟢 ใช้ร่วมกันทั้ง User & Admin (RevealOnScroll, AnimatedCounter)
-    │   ├── user/                   # 🔵 Component ฝั่ง User (landing/, auth/, ...)
+    │   ├── user/                   # 🔵 Component ฝั่ง User (landing/, auth/, explore/, profile/, ...)
+    │   │   └── app-shell/          #   AppNavbar ที่ใช้ร่วมกันใน Explore / Progress / Profile
     │   └── admin/                  # 🟠 Component ฝั่ง Admin (AdminPlaceholderShell, ...)
     ├── services/
     │   ├── user/                   # 🔵 API Service ฝั่ง User (landing.service.ts, auth.service.ts)

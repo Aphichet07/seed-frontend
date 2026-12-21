@@ -1,12 +1,12 @@
-import type { ExploreTranslations } from "@/i18n/user/explore.translations";
-
 /**
  * Navbar capsule settings — edit this file to change tabs or colours.
  * Every colour references a design-token CSS variable from globals.css.
  */
 
+export type AppNavRoute = "explore" | "progress" | "profile";
+
 export interface AppNavTab {
-  id: keyof ExploreTranslations["nav"];
+  id: AppNavRoute;
   href: string;
 }
 

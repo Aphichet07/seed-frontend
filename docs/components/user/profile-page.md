@@ -30,7 +30,7 @@
 | :--- | :--- | :--- | :--- |
 | **ProfilePage / EditProfilePage** | `src/app/(user)/profile/page.tsx`, `src/app/(user)/profile/edit/page.tsx` | Server Component Entry ของ `/profile` และ `/profile/edit` | เฉพาะหน้านี้ |
 | **ProfileLoading** | `src/app/(user)/profile/loading.tsx` | Route-level Skeleton Loading ทรงตรงกับหน้า Profile ทุกส่วน | เฉพาะหน้านี้ |
-| **AppNavbar** | `src/components/user/shared/AppNavbar.tsx` | แถบนำทางหลักของแอปสไตล์ Apple Liquid Glass (`Explore`, `Progress`, `Profile`) | ใช้ซ้ำได้ทุกหน้าในแอป |
+| **AppNavbar** | `src/components/user/app-shell/AppNavbar.tsx` | แถบนำทางหลักของแอปสไตล์ Apple Liquid Glass (`Explore`, `Progress`, `Profile`) | ใช้ซ้ำได้ทุกหน้าในแอป |
 | **ProfilePageClient** | `src/components/user/profile/ProfilePageClient.tsx` | ตัวคุม State หน้าโปรไฟล์, ซิงก์ภาษา EN/TH, โหลดข้อมูลจาก Cache/Mock และเชื่อมปุ่มเปลี่ยนรูปบน Header กับฟอร์ม | เฉพาะหน้านี้ |
 | **ProfileHeaderCard** | `src/components/user/profile/ProfileHeaderCard.tsx` | แบนเนอร์ Student Creator + รูปโปรไฟล์วงกลมพร้อมปุ่มกล้อง + ข้อมูลสรุป + Bio/Skills สด + การ์ดสถิติ 3 ช่อง | ใช้ซ้ำได้ (Public Creator Profile) |
 | **ProfileTabs** | `src/components/user/profile/ProfileTabs.tsx` | แถบ Tab แนวนอน (`My Projects`, `Saved / Wishlist`, `Transactions Log`, `Settings`) | เฉพาะหน้า Profile |
