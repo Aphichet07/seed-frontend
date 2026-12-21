@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProfilePageClient } from "@/components/user/profile/ProfilePageClient";
+import { ProfilePageClient } from "@/components/user/profile/setting/ProfilePageClient";
 import { STUDENT_PROFILE_MOCK } from "@/mocks/user/profile.mock";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export default function ProfilePage() {
   return (
     <ProfilePageClient
       initialProfile={STUDENT_PROFILE_MOCK}
-      initialTab="settings"
+      initialTab="my-projects"
     />
   );
 }

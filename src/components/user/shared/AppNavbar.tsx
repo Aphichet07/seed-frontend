@@ -30,12 +30,40 @@ export function AppNavbar({
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isOverDark, setIsOverDark] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 18);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    let rafId = 0;
+    const checkSurface = () => {
+      setIsScrolled(window.scrollY > 18);
+      const darkEls = document.querySelectorAll<HTMLElement>(
+        '[data-dark-surface="true"]'
+      );
+      const navTop = 14;
+      const navBottom = 78;
+      let overlapping = false;
+      darkEls.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < navBottom && rect.bottom > navTop) {
+          overlapping = true;
+        }
+      });
+      setIsOverDark(overlapping);
+    };
+
+    const onScrollOrResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkSurface);
+    };
+
+    checkSurface();
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
   }, []);
 
   const navItems = [
@@ -55,13 +83,15 @@ export function AppNavbar({
         {/* Invisible left counterweight matching the EN/TH pill width so the main navbar stays dead-center */}
         <div className="hidden sm:block w-[98px] shrink-0" aria-hidden="true" />
 
-        {/* Main Glossy Apple Liquid Glass Pill Navbar */}
+        {/* Main Glossy Apple Liquid Glass Pill Navbar (auto-adapts over dark sections) */}
         <nav
           aria-label="App navigation"
-          className={`glass-navbar relative flex items-center justify-between w-full max-w-[740px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2.5 sm:pr-7 transition-all duration-300 ${
-            isScrolled
+          className={`${isOverDark ? "glass-navbar-dark" : "glass-navbar"} relative flex items-center justify-between w-full max-w-[740px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2.5 sm:pr-7 transition-all duration-300 ${
+            isScrolled && !isOverDark
               ? "shadow-[0_16px_44px_-10px_rgba(29,108,226,0.22)] scale-[0.995]"
-              : ""
+              : isScrolled
+                ? "scale-[0.995]"
+                : ""
           }`}
         >
           {/* Specular glossy top & bottom rim highlights like iOS 26 Liquid Glass */}
@@ -87,7 +117,11 @@ export function AppNavbar({
               height={30}
               className="block h-[30px] w-[46px] transition-transform duration-300 group-hover:scale-105"
             />
-            <span className="hidden sm:inline-block text-[16px] font-semibold tracking-tight text-[var(--color-secondary)]">
+            <span
+              className={`hidden sm:inline-block text-[16px] font-semibold tracking-tight transition-colors duration-300 ${
+                isOverDark ? "text-white" : "text-[var(--color-secondary)]"
+              }`}
+            >
               SEEDs
             </span>
           </Link>
@@ -103,8 +137,14 @@ export function AppNavbar({
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
-                      ? "btn-shimmer relative inline-flex items-center justify-center h-[44px] sm:h-[46px] px-7 sm:px-8 rounded-full bg-[var(--color-secondary)] text-[14px] sm:text-[15px] font-medium whitespace-nowrap text-white overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.22)] hover:scale-[1.02] active:scale-[0.98] transition-all"
-                      : "inline-flex items-center justify-center h-[42px] px-3 rounded-full text-[15px] font-medium whitespace-nowrap text-black/80 hover:text-[var(--color-action)] transition-colors"
+                      ? `btn-shimmer relative inline-flex items-center justify-center h-[44px] sm:h-[46px] px-7 sm:px-8 rounded-full bg-[var(--color-secondary)] text-[14px] sm:text-[15px] font-medium whitespace-nowrap text-white overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.22)] hover:scale-[1.02] active:scale-[0.98] transition-all ${
+                          isOverDark ? "ring-1 ring-white/20" : ""
+                        }`
+                      : `inline-flex items-center justify-center h-[42px] px-3 rounded-full text-[15px] font-medium whitespace-nowrap transition-colors duration-300 ${
+                          isOverDark
+                            ? "text-white/90 hover:text-white"
+                            : "text-black/80 hover:text-[var(--color-action)]"
+                        }`
                   }
                 >
                   {isActive && (
@@ -130,7 +170,11 @@ export function AppNavbar({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle app menu"
               aria-expanded={mobileMenuOpen}
-              className="md:hidden inline-flex items-center justify-center h-[42px] w-[42px] rounded-full bg-white/75 border border-black/10 text-[var(--color-secondary)] hover:bg-white transition-colors cursor-pointer"
+              className={`md:hidden inline-flex items-center justify-center h-[42px] w-[42px] rounded-full border transition-colors cursor-pointer ${
+                isOverDark
+                  ? "bg-white/15 border-white/25 text-white hover:bg-white/25"
+                  : "bg-white/75 border-black/10 text-[var(--color-secondary)] hover:bg-white"
+              }`}
             >
               <svg
                 width="20"
@@ -166,14 +210,20 @@ export function AppNavbar({
             onClick={() => setLangMenuOpen((prev) => !prev)}
             aria-haspopup="listbox"
             aria-expanded={langMenuOpen}
-            className="glass-pill flex items-center justify-center gap-2 w-full h-[54px] sm:h-[60px] px-4 rounded-full text-[14px] font-medium text-[var(--color-secondary)] hover:scale-[1.02] transition-all cursor-pointer"
+            className={`${
+              isOverDark
+                ? "glass-pill-dark text-white"
+                : "glass-pill text-[var(--color-secondary)]"
+            } flex items-center justify-center gap-2 w-full h-[54px] sm:h-[60px] px-4 rounded-full text-[14px] font-medium hover:scale-[1.02] transition-all cursor-pointer`}
           >
             <img
               src="/assets/landing/icon-globe.svg"
               alt=""
               width={19}
               height={19}
-              className="block w-[19px] h-[19px] shrink-0"
+              className={`block w-[19px] h-[19px] shrink-0 transition-all ${
+                isOverDark ? "invert brightness-200" : ""
+              }`}
             />
             <span>{locale}</span>
             <img
@@ -183,7 +233,7 @@ export function AppNavbar({
               height={8}
               className={`block w-[8px] h-[8px] shrink-0 transition-transform duration-200 ${
                 langMenuOpen ? "rotate-180" : ""
-              }`}
+              } ${isOverDark ? "invert brightness-200" : ""}`}
             />
           </button>
 

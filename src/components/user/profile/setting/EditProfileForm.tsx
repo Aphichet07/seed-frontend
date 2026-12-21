@@ -383,7 +383,7 @@ export function EditProfileForm({
             </span>
           </div>
 
-          {/* Add Skill Input Row */}
+          {/* Add Skill Input Row (Responsive mobile/desktop) */}
           <div className="mt-4 flex flex-col sm:flex-row gap-2.5 max-w-[540px]">
             <input
               ref={skillInputRef}
@@ -398,13 +398,13 @@ export function EditProfileForm({
               }}
               disabled={skills.length >= MAX_SKILLS}
               placeholder={t.skillsSection.inputPlaceholder}
-              className="flex-1 h-[40px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 text-[14px] text-[var(--color-secondary)] placeholder:text-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all disabled:bg-[#f4f5f7]"
+              className="w-full sm:flex-1 h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 text-[14px] text-[var(--color-secondary)] placeholder:text-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all disabled:bg-[#f4f5f7]"
             />
             <button
               type="button"
               onClick={() => handleAddSkill()}
               disabled={!skillDraft.trim() || skills.length >= MAX_SKILLS}
-              className="h-[40px] px-5 rounded-[10px] bg-[var(--color-secondary)] text-[13.5px] font-medium text-white hover:bg-black/85 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto h-[42px] px-5 rounded-[10px] bg-black/[0.07] border border-black/10 text-[13.5px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.12] transition-colors cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
             >
               + {t.skillsSection.addButton}
             </button>
