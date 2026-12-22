@@ -117,7 +117,7 @@ export const PROFILE_TRANSLATIONS: Record<
       explore: "Explore",
       progress: "Progress",
       profile: "Profile",
-      createProject: "+ New Project",
+      createProject: "+ Create Project",
     },
     header: {
       roleBadge: "Student Creator",
@@ -239,7 +239,7 @@ export const PROFILE_TRANSLATIONS: Record<
       explore: "สำรวจ",
       progress: "ความคืบหน้า",
       profile: "โปรไฟล์",
-      createProject: "+ สร้างโปรเจกต์",
+      createProject: "+ สร้างผลงาน",
     },
     header: {
       roleBadge: "นักศึกษาผู้สร้างผลงาน",

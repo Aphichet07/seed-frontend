@@ -15,6 +15,7 @@ export function FeaturesSection({ cards, t }: FeaturesSectionProps) {
   return (
     <section
       id="features"
+      data-dark-surface="true"
       className="w-full bg-[var(--color-secondary)] text-white px-5 sm:px-10 lg:px-[132px] pt-[96px] lg:pt-[132px] pb-[110px] lg:pb-[160px]"
     >
       <div className="mx-auto max-w-[1215px]">

@@ -61,7 +61,7 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
         // Ignore storage errors
       }
       window.setTimeout(() => {
-        router.push("/signup/profile-setup");
+        router.push("/signup/interests");
       }, 450);
       return;
     }

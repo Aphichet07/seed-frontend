@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AppNavbar } from "@/components/user/app-shell/AppNavbar";
+import { AppNavbar } from "@/components/user/shared/AppNavbar";
 import { EXPLORE_TRANSLATIONS } from "@/i18n/user/explore.translations";
 import type { SupportedLocale } from "@/types/shared";
 import type { ExplorePageDataDto } from "@/types/user/explore";
