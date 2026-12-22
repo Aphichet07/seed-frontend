@@ -1,42 +1,66 @@
 interface AuthStepperProps {
-  currentStep: 1 | 2 | 3;
-  labels: {
-    step1: string;
-    step2: string;
-    step3: string;
-  };
+  /** 1-based index of the current step */
+  currentStep: number;
+  /**
+   * Step labels keyed step1, step2, step3, ... — the number of keys sets the number of steps.
+   * Sign up passes 3 steps; Create Project passes 4.
+   */
+  labels: Record<`step${number}`, string>;
+  /** Tailwind max-width class for the whole stepper (default fits the sign up column) */
+  maxWidthClassName?: string;
+  ariaLabel?: string;
 }
 
 /**
- * 3-step onboarding progress stepper matching Figma node 411:349 - 411:364.
- * Fully responsive from 320px mobile to desktop.
+ * Onboarding progress stepper matching Figma node 411:349 - 411:364.
+ * Works for any number of steps; fully responsive from 320px mobile to desktop.
+ * Used by Sign Up (3 steps) and Create Project (4 steps).
  */
-export function AuthStepper({ currentStep, labels }: AuthStepperProps) {
-  const steps = [
-    { number: 1 as const, label: labels.step1 },
-    { number: 2 as const, label: labels.step2 },
-    { number: 3 as const, label: labels.step3 },
-  ];
+export function AuthStepper({
+  currentStep,
+  labels,
+  maxWidthClassName = "max-w-[460px]",
+  ariaLabel = "Sign up progress",
+}: AuthStepperProps) {
+  const steps = Object.entries(labels)
+    .map(([key, label]) => ({ number: Number(key.replace("step", "")), label }))
+    .sort((a, b) => a.number - b.number);
 
-  const progressWidth =
-    currentStep === 1 ? "0%" : currentStep === 2 ? "50%" : "100%";
+  const stepCount = steps.length;
+  // Track runs from the centre of the first node to the centre of the last node
+  const trackInsetPercent = 50 / stepCount;
+  const progressPercent =
+    stepCount > 1
+      ? (Math.min(Math.max(currentStep, 1), stepCount) - 1) / (stepCount - 1)
+      : 0;
 
   return (
     <div
-      aria-label="Sign up progress"
-      className="mx-auto w-full max-w-[460px] pt-1 pb-1"
+      aria-label={ariaLabel}
+      className={`mx-auto w-full ${maxWidthClassName} pt-1 pb-1`}
     >
       <div className="relative">
-        {/* Background horizontal track centered between Step 1 and Step 3 */}
-        <div className="absolute left-[16.67%] right-[16.67%] top-[14px] sm:top-[16px] h-[3px] sm:h-[4px] rounded-full bg-[var(--color-border-subtle)] overflow-hidden">
+        {/* Background horizontal track centered between the first and last step */}
+        <div
+          className="absolute top-[14px] sm:top-[16px] h-[3px] sm:h-[4px] rounded-full bg-[var(--color-border-subtle)] overflow-hidden"
+          style={{
+            left: `${trackInsetPercent}%`,
+            right: `${trackInsetPercent}%`,
+          }}
+        >
           <div
             className="h-full rounded-full bg-[var(--color-action)] transition-all duration-500"
-            style={{ width: progressWidth }}
+            style={{ width: `${progressPercent * 100}%` }}
           />
         </div>
 
         {/* Step Nodes */}
-        <div className="relative grid grid-cols-3 gap-1">
+        <div
+          className="relative grid gap-1"
+          style={{
+            gridTemplateColumns: `repeat(${stepCount}, minmax(0, 1fr))`,
+          }}
+        >
           {steps.map((step) => {
             const isCompleted = step.number < currentStep;
             const isActive = step.number === currentStep;

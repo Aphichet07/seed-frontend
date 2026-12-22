@@ -20,7 +20,8 @@ export const APP_NAV_COLORS = {
   /** Capsule surface — same frosted glass as LandingNavbar (see .glass-navbar in globals.css) */
   capsuleBackground: "glass-navbar",
   /** Active tab pill (current page) */
-  activeBackground: "bg-[var(--color-text-muted)]",
+  activeBackground:
+    "bg-[radial-gradient(ellipse_at_center,#6a6a6a_0%,#4d4d4d_55%,#363636_100%)] shadow-[inset_0_0_12px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.15)]",
   activeText: "text-[var(--color-primary)]",
   /** Inactive tabs */
   inactiveText: "text-[var(--color-secondary)]",

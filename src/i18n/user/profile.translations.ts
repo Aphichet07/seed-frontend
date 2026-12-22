@@ -25,6 +25,7 @@ export interface ProfileTranslations {
       };
     };
   tabs: Record<ProfileTabId, string>;
+  createProjectButton: string;
   placeholderTabs: {
     myProjectsTitle: string;
     myProjectsSubtitle: string;
@@ -140,6 +141,7 @@ export const PROFILE_TRANSLATIONS: Record<
       "transactions-log": "Transactions Log",
       settings: "Settings",
     },
+    createProjectButton: "Create New Project",
     placeholderTabs: {
       myProjectsTitle: "Your Student Projects",
       myProjectsSubtitle:
@@ -261,6 +263,7 @@ export const PROFILE_TRANSLATIONS: Record<
       "transactions-log": "ประวัติธุรกรรม",
       settings: "ตั้งค่าโปรไฟล์",
     },
+    createProjectButton: "สร้างโปรเจกต์ใหม่",
     placeholderTabs: {
       myProjectsTitle: "ผลงานนักศึกษาของคุณ",
       myProjectsSubtitle:

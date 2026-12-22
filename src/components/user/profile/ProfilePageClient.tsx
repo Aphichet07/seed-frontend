@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { PROFILE_TRANSLATIONS } from "@/i18n/user/profile.translations";
 import { profileService } from "@/services/user/profile.service";
 import type { SupportedLocale } from "@/types/shared";
@@ -107,6 +108,15 @@ export function ProfilePageClient({
           onTabChange={setActiveTab}
           stats={profile.stats}
           labels={t.tabs}
+          action={
+            <Link
+              href="/profile/createproject"
+              className="inline-flex items-center justify-center gap-1.5 h-[42px] px-5 rounded-[10px] bg-[var(--color-action)] text-[14px] sm:text-[15px] font-medium text-white whitespace-nowrap hover:bg-[var(--color-action-hover)] transition-colors cursor-pointer"
+            >
+              <span aria-hidden="true" className="text-[18px] leading-none">+</span>
+              {t.createProjectButton}
+            </Link>
+          }
         />
 
         {/* Active Tab Content */}

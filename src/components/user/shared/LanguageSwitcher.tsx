@@ -9,7 +9,7 @@ interface LanguageSwitcherProps {
 }
 
 /**
- * EN / TH language switcher pill with dropdown.
+ * EN / TH language switcher pill withdropdown.
  * Extracted from AuthTopBar (Figma node 411:937) so every page shares one version.
  */
 export function LanguageSwitcher({

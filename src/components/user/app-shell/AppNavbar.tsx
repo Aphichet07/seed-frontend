@@ -2,26 +2,24 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LanguageSwitcher } from "@/components/user/shared/LanguageSwitcher";
 import type { SupportedLocale } from "@/types/shared";
-import {
-  APP_NAV_COLORS,
-  APP_NAV_TABS,
-  type AppNavRoute,
-} from "./app-nav.config";
 
 interface AppNavbarProps {
-  activeRoute: AppNavRoute;
+  activeRoute: "explore" | "progress" | "profile";
   locale: SupportedLocale;
   onLocaleChange: (locale: SupportedLocale) => void;
-  labels: Record<AppNavRoute, string>;
+  labels: {
+    explore: string;
+    progress: string;
+    profile: string;
+    createProject?: string;
+  };
 }
 
 /**
- * Sticky top navbar for app pages (Explore / Progress / Profile):
- * centred glass capsule (logo + tabs) + EN/TH switcher on the right.
- * Glass style, sticky behaviour and scroll shadow mirror LandingNavbar.
- * Tabs and colours live in app-nav.config.ts.
+ * Sticky Apple Liquid Glass App Navbar sharing the exact visual language
+ * and proportions of LandingNavbar, adapted for authenticated app routes
+ * (Explore, Progress, Profile).
  */
 export function AppNavbar({
   activeRoute,
@@ -29,81 +27,241 @@ export function AppNavbar({
   onLocaleChange,
   labels,
 }: AppNavbarProps) {
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 18);
-    };
+    const onScroll = () => setIsScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  return (
-    <header className="sticky top-0 z-50 w-full mt-3 lg:mt-[24px] px-5 sm:px-8 lg:px-[60px] pt-3 sm:pt-4 pb-2 pointer-events-none">
-      <div className="mx-auto max-w-[1320px] flex items-center justify-between gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]">
-        {/* Left spacer keeps the capsule centred on sm+ */}
-        <div aria-hidden="true" className="hidden sm:block" />
+  const navItems = [
+    { id: "explore" as const, href: "/explore", label: labels.explore },
+    { id: "progress" as const, href: "/progress", label: labels.progress },
+    { id: "profile" as const, href: "/profile", label: labels.profile },
+  ];
 
-        {/* Centre: Glass Capsule */}
+  const handleSelectLocale = (nextLocale: SupportedLocale) => {
+    onLocaleChange(nextLocale);
+    setLangMenuOpen(false);
+  };
+
+  return (
+    <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 pointer-events-none">
+      <div className="mx-auto max-w-[1320px] flex items-center justify-center gap-3 pointer-events-auto">
+        {/* Invisible left counterweight matching the EN/TH pill width so the main navbar stays dead-center */}
+        <div className="hidden sm:block w-[98px] shrink-0" aria-hidden="true" />
+
+        {/* Main Glossy Apple Liquid Glass Pill Navbar */}
         <nav
-          aria-label="App"
-          className={`${APP_NAV_COLORS.capsuleBackground} relative flex min-w-0 items-center gap-0.5 sm:gap-2 h-[50px] p-[3px] sm:pl-5 rounded-full overflow-hidden pointer-events-auto transition-all duration-300 ${
+          aria-label="App navigation"
+          className={`glass-navbar relative flex items-center justify-between w-full max-w-[740px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2.5 sm:pr-7 transition-all duration-300 ${
             isScrolled
-              ? "shadow-[0_14px_42px_-10px_rgba(15,23,42,0.18)] scale-[0.995]"
+              ? "shadow-[0_16px_44px_-10px_rgba(29,108,226,0.22)] scale-[0.995]"
               : ""
           }`}
         >
-          {/* Specular glossy top highlight like iOS glass (same as LandingNavbar) */}
+          {/* Specular glossy top & bottom rim highlights like iOS 26 Liquid Glass */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 top-[1px] h-[1px] bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
+            className="pointer-events-none absolute inset-x-7 top-[1px] h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/50 via-transparent to-blue-500/[0.04]"
+            className="pointer-events-none absolute inset-x-10 bottom-[1px] h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent opacity-90"
           />
 
+          {/* Left: Brand Logo + SEEDs */}
           <Link
             href="/"
+            className="relative z-10 flex items-center gap-2.5 shrink-0 group focus:outline-none"
             aria-label="SEEDS Home"
-            className="group relative z-10 hidden min-[440px]:block shrink-0 ml-2 sm:ml-0 mr-1 sm:mr-4"
           >
             <img
               src="/assets/landing/logo-seeds.svg"
               alt="SEEDS Logo"
-              width={37}
-              height={24}
-              className="block h-[24px] w-[37px] transition-transform duration-300 group-hover:scale-105"
+              width={46}
+              height={30}
+              className="block h-[30px] w-[46px] transition-transform duration-300 group-hover:scale-105"
             />
+            <span className="hidden sm:inline-block text-[16px] font-semibold tracking-tight text-[var(--color-secondary)]">
+              SEEDs
+            </span>
           </Link>
 
-          {APP_NAV_TABS.map((tab) => {
-            const isActive = tab.id === activeRoute;
+          {/* Center: Desktop Navigation Links (Balanced wide spacing) */}
+          <div className="hidden md:flex items-center gap-10 lg:gap-14 absolute left-1/2 -translate-x-1/2 z-10">
+            {navItems.map((item) => {
+              const isActive = item.id === activeRoute;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={
+                    isActive
+                      ? "btn-shimmer relative inline-flex items-center justify-center h-[44px] sm:h-[46px] px-7 sm:px-8 rounded-full bg-[var(--color-secondary)] text-[14px] sm:text-[15px] font-medium whitespace-nowrap text-white overflow-hidden shadow-[0_6px_18px_rgba(0,0,0,0.22)] hover:scale-[1.02] active:scale-[0.98] transition-all"
+                      : "inline-flex items-center justify-center h-[42px] px-3 rounded-full text-[15px] font-medium whitespace-nowrap text-black/80 hover:text-[var(--color-action)] transition-colors"
+                  }
+                >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-full opacity-75"
+                      style={{
+                        background:
+                          "radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.28) 0%, rgba(0,0,0,0) 60%)",
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
 
-            return (
-              <Link
-                key={tab.id}
-                href={tab.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`relative z-10 flex shrink-0 items-center justify-center h-[42px] px-3 sm:px-0 sm:w-[140px] rounded-full text-[13px] sm:text-[15px] font-normal whitespace-nowrap transition-colors ${
-                  isActive
-                    ? `${APP_NAV_COLORS.activeBackground} ${APP_NAV_COLORS.activeText}`
-                    : `${APP_NAV_COLORS.inactiveText} ${APP_NAV_COLORS.inactiveHover}`
-                }`}
+          {/* Right: Mobile Hamburger (Desktop stays clean & balanced) */}
+          <div className="relative z-10 flex items-center">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label="Toggle app menu"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex items-center justify-center h-[42px] w-[42px] rounded-full bg-white/75 border border-black/10 text-[var(--color-secondary)] hover:bg-white transition-colors cursor-pointer"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
               >
-                {labels[tab.id]}
-              </Link>
-            );
-          })}
+                {mobileMenuOpen ? (
+                  <>
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M4 7h16" />
+                    <path d="M4 12h16" />
+                    <path d="M4 17h16" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
         </nav>
 
-        {/* Right: Language Switcher */}
-        <div className="flex shrink-0 justify-end pointer-events-auto">
-          <LanguageSwitcher locale={locale} onLocaleChange={onLocaleChange} />
+        {/* Desktop Glossy Language Switcher Pill */}
+        <div className="relative hidden sm:block w-[98px] shrink-0">
+          <button
+            type="button"
+            onClick={() => setLangMenuOpen((prev) => !prev)}
+            aria-haspopup="listbox"
+            aria-expanded={langMenuOpen}
+            className="glass-pill flex items-center justify-center gap-2 w-full h-[54px] sm:h-[60px] px-4 rounded-full text-[14px] font-medium text-[var(--color-secondary)] hover:scale-[1.02] transition-all cursor-pointer"
+          >
+            <img
+              src="/assets/landing/icon-globe.svg"
+              alt=""
+              width={19}
+              height={19}
+              className="block w-[19px] h-[19px] shrink-0"
+            />
+            <span>{locale}</span>
+            <img
+              src="/assets/landing/icon-chevron-down.svg"
+              alt=""
+              width={8}
+              height={8}
+              className={`block w-[8px] h-[8px] shrink-0 transition-transform duration-200 ${
+                langMenuOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {langMenuOpen && (
+            <div
+              role="listbox"
+              aria-label="Select language"
+              className="glass-navbar absolute right-0 mt-2.5 w-[132px] rounded-[20px] py-1.5 z-50 animate-fade-in-slide"
+            >
+              {(["EN", "TH"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  role="option"
+                  aria-selected={locale === code}
+                  onClick={() => handleSelectLocale(code)}
+                  className={`w-full px-4 py-2.5 text-left text-[14px] font-medium transition-colors cursor-pointer ${
+                    locale === code
+                      ? "text-[var(--color-action)] bg-[var(--color-action)]/10"
+                      : "text-[var(--color-secondary)] hover:bg-black/5"
+                  }`}
+                >
+                  {code === "EN" ? "EN — English" : "TH — ไทย"}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Mobile Frosted Glass Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden mx-auto max-w-[820px] mt-2.5 pointer-events-auto animate-fade-in-slide">
+          <div className="glass-navbar rounded-[28px] p-5 flex flex-col gap-2.5">
+            {navItems.map((item) => {
+              const isActive = item.id === activeRoute;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
+                    isActive
+                      ? "bg-gradient-to-r from-[#0f172a] to-[#1e293b] text-white shadow-sm"
+                      : "text-[var(--color-secondary)] hover:bg-white/60"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+
+            <div className="h-[1px] bg-black/10 my-1" />
+
+            <div className="flex items-center justify-between gap-3 px-2">
+              <span className="text-[13px] font-medium text-[var(--color-text-muted)]">
+                Language
+              </span>
+              <div className="flex items-center gap-1 rounded-full bg-black/5 p-1">
+                {(["EN", "TH"] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => handleSelectLocale(code)}
+                    className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
+                      locale === code
+                        ? "bg-white text-[var(--color-action)] shadow-sm"
+                        : "text-black/70"
+                    }`}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

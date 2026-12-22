@@ -8,6 +8,8 @@ interface ProfileTabsProps {
   onTabChange: (tab: ProfileTabId) => void;
   stats: ProfileStatsDto;
   labels: ProfileTranslations["tabs"];
+  /** Optional element shown at the right end of the tab row (e.g. Create New Project button) */
+  action?: React.ReactNode;
 }
 
 /**
@@ -19,6 +21,7 @@ export function ProfileTabs({
   onTabChange,
   stats,
   labels,
+  action,
 }: ProfileTabsProps) {
   const tabs: { id: ProfileTabId; label: string }[] = [
     {
@@ -40,10 +43,11 @@ export function ProfileTabs({
   ];
 
   return (
+    <div className="mt-8 sm:mt-10 w-full flex flex-col-reverse sm:flex-row sm:items-end gap-3 border-b border-[var(--color-border-subtle)]">
     <div
       role="tablist"
       aria-label="Profile sections"
-      className="mt-8 sm:mt-10 w-full border-b border-[var(--color-border-subtle)] overflow-x-auto overflow-y-hidden no-scrollbar"
+      className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden no-scrollbar"
     >
       <div className="flex items-center gap-6 sm:gap-10 min-w-max">
         {tabs.map((tab) => {
@@ -69,6 +73,8 @@ export function ProfileTabs({
           );
         })}
       </div>
+    </div>
+    {action && <div className="shrink-0 sm:pb-2.5">{action}</div>}
     </div>
   );
 }
