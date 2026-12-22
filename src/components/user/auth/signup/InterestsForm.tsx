@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/shared/Skeleton";
 import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { authService } from "@/services/user/auth.service";
+import { consentService } from "@/services/user/consent.service";
 import { getCategoryColor } from "@/styles/design-tokens";
 import type { CreatorDisciplineId } from "@/types/user/landing";
 import { VerifiedEmailPill } from "../shared/VerifiedEmailPill";
@@ -227,7 +228,11 @@ export function InterestsForm({
       } catch {
         // Ignore storage errors
       }
-      router.push("/#showcase");
+      if (!consentService.hasAcceptedCurrentPolicySync()) {
+        router.push("/consent?next=/explore");
+      } else {
+        router.push("/explore");
+      }
     } catch {
       setErrorMessage(shared.errors.genericFailed);
     } finally {
