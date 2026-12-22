@@ -22,7 +22,7 @@ export function ProjectSidebarCards({
   const isPendingApproval = project.status === "pending_approval";
 
   return (
-    <aside className="lg:col-span-4 lg:sticky lg:top-[92px] space-y-4">
+    <aside className="lg:col-span-4 lg:row-span-2 lg:sticky lg:top-[92px] space-y-4">
       {/* 1. Funding / Support Summary Card */}
       <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-3.5 shadow-xs">
         <div className="flex items-center justify-between gap-2">

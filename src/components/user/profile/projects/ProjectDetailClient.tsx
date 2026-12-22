@@ -754,8 +754,17 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                     </div>
                   )}
                 </section>
+              </div>
 
-                {/* Comments Section (Strict Own-Comment-Only Edit & Delete) */}
+              {/* Balanced Sticky Right Sidebar (Mobile: appears right BEFORE Comments; Desktop: sticky right column) */}
+              <ProjectSidebarCards
+                project={project}
+                locale={locale}
+                linksHeading={t.detailPage.linksHeading}
+              />
+
+              {/* Comments Section (Mobile: below Sidebar; Desktop: left column below Progress Feed) */}
+              <div className="lg:col-span-8">
                 <ProjectCommentsSection
                   comments={project.comments ?? []}
                   currentUserId={currentUser.id}
@@ -789,13 +798,6 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                   }}
                 />
               </div>
-
-              {/* Balanced Sticky Right Sidebar */}
-              <ProjectSidebarCards
-                project={project}
-                locale={locale}
-                linksHeading={t.detailPage.linksHeading}
-              />
             </div>
           </article>
         )}

@@ -354,6 +354,58 @@ html[lang="th"] li {
   }
 }
 
+@keyframes profileBannerWave {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes profileAuroraA {
+  0%,
+  100% {
+    transform: translate3d(-38%, -6%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(42%, 12%, 0) scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes profileAuroraB {
+  0%,
+  100% {
+    transform: translate3d(38%, 10%, 0) scale(1.12);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(-36%, -10%, 0) scale(0.95);
+    opacity: 0.92;
+  }
+}
+
+.animate-profile-banner-wave {
+  background-size: 240% 240%;
+  animation: profileBannerWave 6.5s ease-in-out infinite;
+  will-change: background-position;
+}
+
+.animate-profile-aurora-a {
+  animation: profileAuroraA 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-profile-aurora-b {
+  animation: profileAuroraB 7.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-float-delayed,
@@ -363,6 +415,8 @@ html[lang="th"] li {
   .animate-draw-ring,
   .animate-gradient-text,
   .animate-scroll-chevron,
+  .animate-profile-aurora-a,
+  .animate-profile-aurora-b,
   .skeleton-shimmer::after {
     animation: none !important;
   }
