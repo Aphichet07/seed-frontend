@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { AuthTranslations } from "@/i18n/user/auth.translations";
+import { USE_MOCK_DATA } from "@/lib/api-client";
 import { authService } from "@/services/user/auth.service";
 import { GoogleAuthButton } from "../shared/GoogleAuthButton";
 import { MicrosoftAuthButton } from "../shared/MicrosoftAuthButton";
@@ -19,6 +21,7 @@ type LoginChannel = "student" | "supporter";
  * - Investor / Supporter: Google OAuth (POST /auth/google) OR Email & Password (POST /auth/login)
  */
 export function LoginForm({ t }: LoginFormProps) {
+  const router = useRouter();
   const [channel, setChannel] = useState<LoginChannel>("student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,16 +38,26 @@ export function LoginForm({ t }: LoginFormProps) {
     setStatusMessage(null);
   };
 
+  const redirectAfterLogin = () => {
+    router.push("/explore");
+  };
+
   const handleMicrosoftLogin = () => {
     setErrorMessage(null);
     // Live mode: Obtain ID Token from Microsoft Entra ID (MSAL) -> authService.loginWithUniversitySso({ idToken })
     setStatusMessage(t.roles.student.mockMicrosoftNotice);
+    if (USE_MOCK_DATA) {
+      window.setTimeout(redirectAfterLogin, 450);
+    }
   };
 
   const handleGoogleLogin = () => {
     setErrorMessage(null);
     // Live mode: Obtain ID Token from Google Identity Services -> authService.loginWithGoogle({ idToken })
     setStatusMessage(t.roles.supporter.mockGoogleNotice);
+    if (USE_MOCK_DATA) {
+      window.setTimeout(redirectAfterLogin, 450);
+    }
   };
 
   const handleForgotPassword = async () => {
@@ -100,6 +113,7 @@ export function LoginForm({ t }: LoginFormProps) {
       setStatusMessage(
         `${t.mockSuccessPrefix} ${result.user.email} (${result.user.role})`
       );
+      window.setTimeout(redirectAfterLogin, 400);
     } catch {
       setErrorMessage(t.errors.genericFailed);
     } finally {

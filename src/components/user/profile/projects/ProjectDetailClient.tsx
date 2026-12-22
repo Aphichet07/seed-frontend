@@ -483,8 +483,6 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                       )}
                       <span>·</span>
                       <span>{project.university}</span>
-                      <span>·</span>
-                      <span>{project.academicYear}</span>
                     </div>
 
                     {/* Interactive Like & Comment Action Pills */}

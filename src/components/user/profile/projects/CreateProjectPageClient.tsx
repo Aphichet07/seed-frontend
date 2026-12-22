@@ -1744,8 +1744,6 @@ export function CreateProjectPageClient({
                           <span>·</span>
                           <span>{faculty}</span>
                           <span>·</span>
-                          <span>{academicYear}</span>
-                          <span>·</span>
                           <span>{t.step3.stages[stage]}</span>
                         </div>
                       </div>
