@@ -31,10 +31,11 @@ export function LandingNavbar({
         '[data-dark-surface="true"]'
       );
       let overDark = false;
-      const probeY = 44;
+      const navTop = 14;
+      const navBottom = 78;
       for (const el of darkSections) {
         const rect = el.getBoundingClientRect();
-        if (rect.top <= probeY && rect.bottom >= probeY) {
+        if (rect.top < navBottom && rect.bottom > navTop) {
           overDark = true;
           break;
         }
@@ -254,7 +255,9 @@ export function LandingNavbar({
             <div
               role="listbox"
               aria-label="Select language"
-              className="glass-navbar absolute right-0 mt-2.5 w-[132px] rounded-[20px] py-1.5 z-50 animate-fade-in-slide"
+              className={`${
+                isOverDark ? "glass-navbar-dark" : "glass-navbar"
+              } absolute right-0 mt-2.5 w-[132px] rounded-[20px] py-1.5 z-50 animate-fade-in-slide`}
             >
               {(["EN", "TH"] as const).map((code) => (
                 <button
@@ -263,10 +266,15 @@ export function LandingNavbar({
                   role="option"
                   aria-selected={locale === code}
                   onClick={() => handleSelectLocale(code)}
-                  className={`w-full px-4 py-2.5 text-left text-[14px] font-medium transition-colors cursor-pointer ${locale === code
-                      ? "text-[var(--color-action)] bg-[var(--color-action)]/10"
-                      : "text-[var(--color-secondary)] hover:bg-black/5"
-                    }`}
+                  className={`w-full px-4 py-2.5 text-left text-[14px] font-medium transition-colors cursor-pointer ${
+                    isOverDark
+                      ? locale === code
+                        ? "text-white bg-white/15"
+                        : "text-white/80 hover:bg-white/10 hover:text-white"
+                      : locale === code
+                        ? "text-[var(--color-action)] bg-[var(--color-action)]/10"
+                        : "text-[var(--color-secondary)] hover:bg-black/5"
+                  }`}
                 >
                   {code === "EN" ? "EN — English" : "TH — ไทย"}
                 </button>
@@ -276,52 +284,85 @@ export function LandingNavbar({
         </div>
       </div>
 
-      {/* Responsive Mobile Frosted Glass Drawer */}
+      {/* Responsive Mobile Frosted Glass Drawer (auto-adapts to dark surfaces) */}
       {mobileMenuOpen && (
         <div className="md:hidden mx-auto max-w-[820px] mt-2.5 pointer-events-auto animate-fade-in-slide">
-          <div className="glass-navbar rounded-[28px] p-5 flex flex-col gap-3">
+          <div
+            className={`${
+              isOverDark ? "glass-navbar-dark" : "glass-navbar"
+            } rounded-[28px] p-5 flex flex-col gap-3`}
+          >
             <a
               href="#impact"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-2xl text-[15px] font-medium text-[var(--color-secondary)] hover:bg-black/5 transition-colors"
+              className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
+                isOverDark
+                  ? "text-white/90 hover:bg-white/10 hover:text-white"
+                  : "text-[var(--color-secondary)] hover:bg-black/5"
+              }`}
             >
               {t.impact}
             </a>
             <a
               href="#showcase"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-2xl text-[15px] font-medium text-[var(--color-secondary)] hover:bg-black/5 transition-colors"
+              className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
+                isOverDark
+                  ? "text-white/90 hover:bg-white/10 hover:text-white"
+                  : "text-[var(--color-secondary)] hover:bg-black/5"
+              }`}
             >
               {t.showcase}
             </a>
             <a
               href="#features"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-2xl text-[15px] font-medium text-[var(--color-secondary)] hover:bg-black/5 transition-colors"
+              className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
+                isOverDark
+                  ? "text-white/90 hover:bg-white/10 hover:text-white"
+                  : "text-[var(--color-secondary)] hover:bg-black/5"
+              }`}
             >
               {t.features}
             </a>
 
-            <div className="h-[1px] bg-black/10 my-1" />
+            <div
+              className={`h-[1px] my-1 ${
+                isOverDark ? "bg-white/15" : "bg-black/10"
+              }`}
+            />
 
             <div className="flex items-center justify-between gap-3 px-2">
               <Link
                 href="/signup"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex-1 text-center py-2.5 rounded-full border border-black/15 bg-white/70 text-[14px] font-medium text-[var(--color-secondary)]"
+                className={`flex-1 text-center py-2.5 rounded-full border text-[14px] font-medium transition-colors ${
+                  isOverDark
+                    ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                    : "border-black/15 bg-white/70 text-[var(--color-secondary)]"
+                }`}
               >
                 {t.signUp}
               </Link>
-              <div className="flex items-center gap-1 rounded-full bg-black/5 p-1">
+              <div
+                className={`flex items-center gap-1 rounded-full p-1 ${
+                  isOverDark ? "bg-white/12" : "bg-black/5"
+                }`}
+              >
                 {(["EN", "TH"] as const).map((code) => (
                   <button
                     key={code}
                     type="button"
                     onClick={() => handleSelectLocale(code)}
-                    className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${locale === code
-                        ? "bg-white text-[var(--color-action)] shadow-sm"
-                        : "text-black/70"
-                      }`}
+                    className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
+                      isOverDark
+                        ? locale === code
+                          ? "bg-white text-[var(--color-secondary)] shadow-sm"
+                          : "text-white/85 hover:text-white"
+                        : locale === code
+                          ? "bg-white text-[var(--color-action)] shadow-sm"
+                          : "text-black/70"
+                    }`}
                   >
                     {code}
                   </button>
