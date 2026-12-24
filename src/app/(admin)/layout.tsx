@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import { AdminAuthGuard } from "@/components/admin/shell/AdminAuthGuard";
+import { AdminLocaleProvider } from "@/components/admin/shell/AdminLocaleProvider";
+import { AdminShell } from "@/components/admin/shell/AdminShell";
+import { ADMIN_SHELL_TRANSLATIONS } from "@/i18n/admin/admin-shell.translations";
+import { adminDashboardService } from "@/services/admin/admin-dashboard.service";
+import { getAdminLocale } from "@/services/admin/admin-locale.server";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard — SEEDS",
@@ -6,17 +12,27 @@ export const metadata: Metadata = {
 };
 
 /**
- * Dedicated Layout for the Admin Frontend team.
- * Add Admin Sidebar / Topbar / Auth Guard here without affecting the User side.
+ * Layout for every `/admin/*` route: EN/TH state → login gate → sidebar shell → page.
+ * Rendered on the server in the admin cookie's language.
  */
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [admin, locale] = await Promise.all([
+    adminDashboardService.getCurrentAdmin(),
+    getAdminLocale(),
+  ]);
+  const t = ADMIN_SHELL_TRANSLATIONS[locale];
+
   return (
-    <div className="min-h-screen w-full bg-[#f8f9fb] text-[var(--color-secondary)]">
-      {children}
-    </div>
+    <AdminLocaleProvider locale={locale}>
+      <AdminAuthGuard checkingLabel={t.session.checking} redirectingLabel={t.session.redirecting}>
+        <AdminShell admin={admin} locale={locale}>
+          {children}
+        </AdminShell>
+      </AdminAuthGuard>
+    </AdminLocaleProvider>
   );
 }

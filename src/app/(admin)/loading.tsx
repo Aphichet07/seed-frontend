@@ -1,27 +1,29 @@
 import { Skeleton } from "@/components/shared/Skeleton";
 
 /**
- * Route-level Skeleton Loader for Admin pages (/admin/*).
+ * Route-level skeleton for `/admin/*`. Renders inside AdminShell's content
+ * column, mirroring the dashboard grid.
  */
 export default function AdminLoading() {
   return (
-    <div
-      role="status"
-      aria-label="Loading Admin Dashboard"
-      className="min-h-screen w-full bg-[#f8f9fb] p-6 sm:p-10"
-    >
-      <div className="mx-auto max-w-[1200px] space-y-6">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-52" />
-          <Skeleton className="h-10 w-32 rounded-[10px]" />
+    <div role="status" aria-label="Loading admin page" className="space-y-6 lg:space-y-8">
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-80 max-w-full" />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Skeleton className="h-28 rounded-[18px]" />
-          <Skeleton className="h-28 rounded-[18px]" />
-          <Skeleton className="h-28 rounded-[18px]" />
-        </div>
-        <Skeleton className="h-[360px] w-full rounded-[20px]" />
+        <Skeleton className="h-10 w-[88px] rounded-full" />
       </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, i) => (
+          <Skeleton key={i} className="h-[128px] rounded-[16px]" />
+        ))}
+      </div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+        <Skeleton className="h-[300px] rounded-[16px] lg:col-span-5" />
+        <Skeleton className="h-[300px] rounded-[16px] lg:col-span-7" />
+      </div>
+      <Skeleton className="h-[320px] rounded-[16px]" />
     </div>
   );
 }
