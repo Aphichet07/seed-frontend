@@ -9,9 +9,9 @@ import type { SupportedLocale } from "@/types/shared";
 import type { ProfileTabId, StudentProfileDto } from "@/types/user/profile";
 import type { CreatedProjectDto } from "@/types/user/project-create";
 import { AppNavbar } from "../../shared/AppNavbar";
-import { MyProjectCard } from "../projects/MyProjectCard";
-import { ConfirmDeleteModal } from "../projects/ProjectProgressModals";
-import { EditProfileForm } from "./EditProfileForm";
+import { ConfirmDeleteModal } from "../projects/detail/ProjectProgressModals";
+import { EditProfileForm } from "../setting/EditProfileForm";
+import { MyProjectCard } from "./MyProjectCard";
 import { ProfileHeaderCard } from "./ProfileHeaderCard";
 import { ProfileTabs } from "./ProfileTabs";
 

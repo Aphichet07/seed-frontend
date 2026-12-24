@@ -42,21 +42,35 @@ export function LoginForm({ t }: LoginFormProps) {
     router.push("/explore");
   };
 
-  const handleMicrosoftLogin = () => {
+  const handleMicrosoftLogin = async () => {
     setErrorMessage(null);
-    // Live mode: Obtain ID Token from Microsoft Entra ID (MSAL) -> authService.loginWithUniversitySso({ idToken })
     setStatusMessage(t.roles.student.mockMicrosoftNotice);
     if (USE_MOCK_DATA) {
-      window.setTimeout(redirectAfterLogin, 450);
+      setIsSubmitting(true);
+      try {
+        await authService.loginWithUniversitySso({ idToken: "mock_kmutt_sso_id_token" });
+        redirectAfterLogin();
+      } catch {
+        setErrorMessage(t.errors.genericFailed);
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = async () => {
     setErrorMessage(null);
-    // Live mode: Obtain ID Token from Google Identity Services -> authService.loginWithGoogle({ idToken })
     setStatusMessage(t.roles.supporter.mockGoogleNotice);
     if (USE_MOCK_DATA) {
-      window.setTimeout(redirectAfterLogin, 450);
+      setIsSubmitting(true);
+      try {
+        await authService.loginWithGoogle({ idToken: "mock_google_id_token" });
+        redirectAfterLogin();
+      } catch {
+        setErrorMessage(t.errors.genericFailed);
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
 

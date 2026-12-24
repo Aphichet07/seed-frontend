@@ -2,16 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FullFrameImage } from "@/components/shared/FullFrameImage";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { CREATE_PROJECT_TRANSLATIONS } from "@/i18n/user/create-project.translations";
 import { projectService } from "@/services/user/project.service";
-import { getCategoryColor } from "@/styles/design-tokens";
 import type { SupportedLocale } from "@/types/shared";
 import type { CreatorDisciplineId } from "@/types/user/landing";
 import type { CreatedProjectDto } from "@/types/user/project-create";
 import { AppNavbar } from "../shared/AppNavbar";
 import { AuthGateModal, type AuthGateReason } from "../shared/AuthGateModal";
+import { ExploreHeroBanner } from "./ExploreHeroBanner";
+import { ExploreProjectCard } from "./ExploreProjectCard";
 
 const LOCALE_STORAGE_KEY = "seeds_locale";
 const ACCESS_TOKEN_KEY = "seeds_access_token";
@@ -20,7 +20,51 @@ const MOCK_TOTAL_PAGES = 20;
 
 type CategoryFilter = "all" | CreatorDisciplineId;
 type ModeFilter = "all" | "funding" | "showcase";
-type SortOption = "featured" | "most_liked" | "newest";
+type SortOption = "featured" | "most_liked" | "newest" | "oldest";
+
+function safeTimestamp(iso?: string): number {
+  if (!iso) return 0;
+  const ts = Date.parse(iso);
+  return Number.isFinite(ts) ? ts : 0;
+}
+
+/**
+ * Builds a single normalized lowercase search haystack covering all visible
+ * and metadata fields so multi-word queries work cleanly in both EN and TH.
+ */
+function buildProjectSearchHaystack(p: CreatedProjectDto): string {
+  const catEn = CREATE_PROJECT_TRANSLATIONS.EN.categories[p.category] ?? "";
+  const catTh = CREATE_PROJECT_TRANSLATIONS.TH.categories[p.category] ?? "";
+  const stageEn = CREATE_PROJECT_TRANSLATIONS.EN.step3.stages[p.stage] ?? "";
+  const stageTh = CREATE_PROJECT_TRANSLATIONS.TH.step3.stages[p.stage] ?? "";
+  const isFunding = Boolean(p.isFundingEnabled ?? p.fundingGoalThb);
+  const modeKeywords = isFunding
+    ? "funding micro-funding ระดมทุน สนับสนุน"
+    : "showcase โชว์เคส แสดงผลงาน";
+  const teammateText = (p.teammates ?? [])
+    .filter((tm) => tm.status !== "pending")
+    .map((tm) => `${tm.name ?? ""} ${tm.position}`)
+    .join(" ");
+
+  return [
+    p.title,
+    p.tagline,
+    p.creatorName,
+    p.teamName ?? "",
+    p.faculty ?? "",
+    p.university ?? "",
+    (p.tags ?? []).join(" "),
+    catEn,
+    catTh,
+    stageEn,
+    stageTh,
+    modeKeywords,
+    teammateText,
+    p.createdAt ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+}
 
 /**
  * Interleaves projects round-robin across the 4 disciplines so each 20-item set
@@ -174,24 +218,35 @@ export function ExplorePageClient() {
       );
     }
 
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      list = list.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.tagline.toLowerCase().includes(q) ||
-          p.creatorName.toLowerCase().includes(q) ||
-          (p.teamName ?? "").toLowerCase().includes(q) ||
-          p.tags.some((tag) => tag.toLowerCase().includes(q))
-      );
+    const tokens = searchQuery
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (tokens.length > 0) {
+      list = list.filter((p) => {
+        const haystack = buildProjectSearchHaystack(p);
+        return tokens.every((token) => haystack.includes(token));
+      });
     }
 
     if (sortBy === "most_liked") {
-      list.sort((a, b) => (b.likesCount ?? 0) - (a.likesCount ?? 0));
+      list.sort(
+        (a, b) =>
+          (b.likesCount ?? 0) - (a.likesCount ?? 0) ||
+          safeTimestamp(b.createdAt) - safeTimestamp(a.createdAt)
+      );
     } else if (sortBy === "newest") {
       list.sort(
         (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          safeTimestamp(b.createdAt) - safeTimestamp(a.createdAt) ||
+          a.publicId.localeCompare(b.publicId)
+      );
+    } else if (sortBy === "oldest") {
+      list.sort(
+        (a, b) =>
+          safeTimestamp(a.createdAt) - safeTimestamp(b.createdAt) ||
+          a.publicId.localeCompare(b.publicId)
       );
     } else {
       // Featured default: interleave across all categories so 1-20 are nicely mixed
@@ -257,48 +312,40 @@ export function ExplorePageClient() {
         onRequireAuth={() => openAuthGate("nav")}
       />
 
-      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-20">
-        {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[26px] sm:text-[34px] font-medium tracking-[-0.02em] text-[var(--color-secondary)] leading-tight">
-              {locale === "TH" ? "สำรวจผลงานนักศึกษา" : "Explore Projects"}
-            </h1>
-            <p className="mt-1.5 text-[14.5px] sm:text-[15.5px] text-[var(--color-text-muted)] max-w-[600px]">
-              {locale === "TH"
-                ? "รวมผลงานนักศึกษา มจธ. ที่ผ่านการยืนยันตัวตน พร้อมรูปภาพ วิดีโอนำเสนอ และรายละเอียดทีมพัฒนา"
-                : "Discover verified KMUTT student showcases and micro-funding projects with real prototypes, videos, and sprint plans."}
-            </p>
-          </div>
+      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20">
+        {/* Logged-in: Interactive 3D Gallery Sphere / Ring Hero; Guest: Compact Header */}
+        {isLoggedIn ? (
+          <ExploreHeroBanner locale={locale} projects={projects} />
+        ) : (
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h1 className="text-[26px] sm:text-[34px] font-medium tracking-[-0.02em] text-[var(--color-secondary)] leading-tight">
+                {locale === "TH" ? "สำรวจผลงานนักศึกษา" : "Explore Projects"}
+              </h1>
+              <p className="mt-1.5 text-[14.5px] sm:text-[15.5px] text-[var(--color-text-muted)] max-w-[600px]">
+                {locale === "TH"
+                  ? "รวมผลงานนักศึกษา มจธ. ที่ผ่านการยืนยันตัวตน พร้อมรูปภาพ วิดีโอนำเสนอ และรายละเอียดทีมพัฒนา"
+                  : "Discover verified KMUTT student showcases and micro-funding projects with real prototypes, videos, and sprint plans."}
+              </p>
+            </div>
 
-          {/* Guest Quick Sign-In / Member Create CTA */}
-          {!isLoggedIn ? (
+            {/* Guest Quick Sign-In / Sign-Up CTA */}
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 href="/login"
-                className="inline-flex items-center justify-center h-[38px] px-4 rounded-[9px] border border-[var(--color-border-subtle)] bg-white text-[13.5px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors"
+                className="inline-flex items-center justify-center h-[38px] px-4 rounded-[9px] bg-[var(--color-action)] text-[13.5px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors"
               >
                 {locale === "TH" ? "เข้าสู่ระบบ" : "Log In"}
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex items-center justify-center h-[38px] px-4 rounded-[9px] bg-[var(--color-action)] text-[13.5px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors"
+                className="inline-flex items-center justify-center h-[38px] px-4 rounded-[9px] border border-[var(--color-border-subtle)] bg-white text-[13.5px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors"
               >
                 {locale === "TH" ? "สมัครสมาชิก" : "Sign Up"}
               </Link>
             </div>
-          ) : (
-            <Link
-              href="/projects/create"
-              className="inline-flex items-center justify-center gap-1.5 h-[38px] px-4 rounded-[9px] bg-[var(--color-action)] text-[13.5px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors shrink-0 self-start md:self-auto"
-            >
-              <span>+</span>
-              <span>
-                {locale === "TH" ? "สร้างโปรเจกต์" : "Create Project"}
-              </span>
-            </Link>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Search, Mode Filter & Sort Bar */}
         <section
@@ -348,11 +395,24 @@ export function ExplorePageClient() {
                 }}
                 placeholder={
                   locale === "TH"
-                    ? "ค้นหาชื่อโปรเจกต์ เครื่องมือ หรือทีมพัฒนา..."
-                    : "Search projects, tools, or student teams..."
+                    ? "ค้นหาชื่อโปรเจกต์ คณะ หมวดหมู่ เครื่องมือ หรือทีมพัฒนา..."
+                    : "Search project name, faculty, category, tools, or team..."
                 }
-                className="w-full h-[44px] rounded-[11px] border border-[var(--color-border-subtle)] bg-white pl-10 pr-4 text-[14px] text-[var(--color-secondary)] placeholder:text-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
+                className="w-full h-[44px] rounded-[11px] border border-[var(--color-border-subtle)] bg-white pl-10 pr-9 text-[14px] text-[var(--color-secondary)] placeholder:text-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
               />
+              {isLoggedIn && searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setCurrentPage(1);
+                  }}
+                  aria-label={locale === "TH" ? "ล้างคำค้นหา" : "Clear search"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-black/45 hover:bg-black/5 hover:text-black transition-colors cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
             </div>
 
             {/* Funding / Showcase Filter */}
@@ -379,7 +439,7 @@ export function ExplorePageClient() {
                     setModeFilter(e.target.value as ModeFilter);
                     setCurrentPage(1);
                   }}
-                  className="w-full sm:w-[168px] h-[44px] rounded-[11px] border border-[var(--color-border-subtle)] bg-white px-3.5 text-[13.5px] font-medium text-[var(--color-secondary)] focus:outline-none focus:border-[var(--color-action)] cursor-pointer"
+                  className="w-full sm:w-[178px] h-[44px] appearance-none rounded-[11px] border border-[var(--color-border-subtle)] bg-white pl-3.5 pr-9 text-[13.5px] font-medium text-[var(--color-secondary)] focus:outline-none focus:border-[var(--color-action)] cursor-pointer"
                 >
                   <option value="all">
                     {locale === "TH" ? "ทุกประเภท" : "All Modes"}
@@ -391,6 +451,20 @@ export function ExplorePageClient() {
                     {locale === "TH" ? "แสดงผลงาน (Showcase)" : "Showcase Only"}
                   </option>
                 </select>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-black/55"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </div>
 
               {/* Sort Select */}
@@ -414,18 +488,35 @@ export function ExplorePageClient() {
                     setSortBy(e.target.value as SortOption);
                     setCurrentPage(1);
                   }}
-                  className="w-full sm:w-[154px] h-[44px] rounded-[11px] border border-[var(--color-border-subtle)] bg-white px-3.5 text-[13.5px] font-medium text-[var(--color-secondary)] focus:outline-none focus:border-[var(--color-action)] cursor-pointer"
+                  className="w-full sm:w-[168px] h-[44px] appearance-none rounded-[11px] border border-[var(--color-border-subtle)] bg-white pl-3.5 pr-9 text-[13.5px] font-medium text-[var(--color-secondary)] focus:outline-none focus:border-[var(--color-action)] cursor-pointer"
                 >
                   <option value="featured">
                     {locale === "TH" ? "แนะนำ" : "Featured"}
                   </option>
+                  <option value="newest">
+                    {locale === "TH" ? "ล่าสุด (วันที่)" : "Newest"}
+                  </option>
+                  <option value="oldest">
+                    {locale === "TH" ? "เก่าสุด (วันที่)" : "Oldest"}
+                  </option>
                   <option value="most_liked">
                     {locale === "TH" ? "ถูกใจสูงสุด" : "Most Liked"}
                   </option>
-                  <option value="newest">
-                    {locale === "TH" ? "ล่าสุด" : "Newest"}
-                  </option>
                 </select>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-black/55"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </div>
             </div>
           </div>
@@ -475,7 +566,7 @@ export function ExplorePageClient() {
             {[0, 1, 2, 3, 4, 5].map((idx) => (
               <div
                 key={idx}
-                className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white overflow-hidden"
+                className="rounded-[10px] border border-[var(--color-border-subtle)] bg-white overflow-hidden"
               >
                 <Skeleton className="aspect-[16/10] w-full rounded-none" />
                 <div className="p-4 space-y-3">
@@ -514,189 +605,16 @@ export function ExplorePageClient() {
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {displayedProjects.map((project) => {
-              const cover =
-                project.media.find((m) => m.isCover) ?? project.media[0];
-              const isFunding = Boolean(
-                project.isFundingEnabled ?? project.fundingGoalThb
-              );
-              const catColor = getCategoryColor(project.category);
-              const memberCount = 1 + (project.teammates ?? []).filter(
-                (tm) => tm.status !== "pending"
-              ).length;
-
-              return (
-                <Link
-                  key={project.publicId}
-                  href={`/projects/${project.slug}`}
-                  className="group flex flex-col rounded-[18px] border border-[var(--color-border-subtle)] bg-white overflow-hidden hover:border-black/30 hover:shadow-[0_14px_32px_-20px_rgba(15,23,42,0.22)] transition-all"
-                >
-                  {/* Full-frame Cover Image (uncropped + color-matched ambient fill) */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--color-border-subtle)]/60">
-                    {cover ? (
-                      <FullFrameImage
-                        src={cover.dataUrl}
-                        alt={project.title}
-                        imgClassName="transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-[#f4f5f7] text-[13px] text-[var(--color-text-muted)]">
-                        No preview
-                      </div>
-                    )}
-
-                    {/* Video Indicator Badge */}
-                    {project.videoUrl && (
-                      <span className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1 rounded-[6px] bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-[2px]">
-                        <svg
-                          width="10"
-                          height="10"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <polygon points="5 3 19 12 5 21 5 3" />
-                        </svg>
-                        <span>{locale === "TH" ? "วิดีโอ" : "Video"}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                    <div className="space-y-2.5">
-                      {/* Category + Stage / Funding Tag */}
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span
-                          className="rounded-[6px] px-2 py-0.5 text-[11.5px] font-medium text-white"
-                          style={{ backgroundColor: catColor }}
-                        >
-                          {t.categories[project.category]}
-                        </span>
-
-                        {isFunding ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-status-success)]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#008a00]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-status-success)]" />
-                            {locale === "TH" ? "ระดมทุน" : "Funding"}
-                          </span>
-                        ) : (
-                          <span className="rounded-[6px] bg-[#f2f4f8] px-2 py-0.5 text-[11px] font-medium text-black/65">
-                            {locale === "TH" ? "โชว์เคส" : "Showcase"}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Title & Tagline */}
-                      <div>
-                        <h2 className="text-[16.5px] font-medium leading-snug text-[var(--color-secondary)] group-hover:text-[var(--color-action)] transition-colors line-clamp-1">
-                          {project.title}
-                        </h2>
-                        <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-text-muted)] line-clamp-2">
-                          {project.tagline}
-                        </p>
-                      </div>
-
-                      {/* Funding Goal Bar (when funding enabled) */}
-                      {isFunding && project.fundingGoalThb ? (
-                        <div className="pt-1 space-y-1">
-                          <div className="flex items-center justify-between text-[12px] tabular-nums">
-                            <span className="font-medium text-[var(--color-secondary)]">
-                              {locale === "TH" ? "เป้าหมาย" : "Goal"} ฿
-                              {project.fundingGoalThb.toLocaleString()}
-                            </span>
-                            <span className="text-[var(--color-text-muted)]">
-                              {t.step3.stages[project.stage]}
-                            </span>
-                          </div>
-                          <div className="h-[5px] w-full rounded-full bg-[#eceef2] overflow-hidden">
-                            <div
-                              className="h-full rounded-full"
-                              style={{
-                                width: "35%",
-                                backgroundColor: catColor,
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="pt-1 flex items-center gap-1.5 text-[12px] text-[var(--color-text-muted)]">
-                          <span>{t.step3.stages[project.stage]}</span>
-                          <span>·</span>
-                          <span>
-                            {memberCount}{" "}
-                            {locale === "TH" ? "สมาชิก" : "members"}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Footer: Creator / Team + Like & Comment Counts */}
-                    <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]/70 flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[12.5px] font-medium text-[var(--color-secondary)] truncate">
-                          {project.creatorName}
-                        </p>
-                        {project.teamName && (
-                          <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
-                            {project.teamName}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => handleToggleLike(e, project)}
-                          aria-label={
-                            locale === "TH" ? "ถูกใจโปรเจกต์" : "Like project"
-                          }
-                          className={`inline-flex items-center gap-1 rounded-[7px] px-2 py-1 text-[12px] font-medium tabular-nums transition-colors cursor-pointer ${
-                            project.isLikedByMe
-                              ? "bg-[#e11d48]/10 text-[#e11d48]"
-                              : "text-black/60 hover:bg-black/5 hover:text-[var(--color-secondary)]"
-                          }`}
-                        >
-                          <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill={project.isLikedByMe ? "currentColor" : "none"}
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                          </svg>
-                          <span>{project.likesCount ?? 0}</span>
-                        </button>
-
-                        <span className="inline-flex items-center gap-1 text-[12px] text-black/55 tabular-nums">
-                          <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                          </svg>
-                          <span>
-                            {project.commentsCount ??
-                              (project.comments ?? []).length}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+            {displayedProjects.map((project) => (
+              <ExploreProjectCard
+                key={project.publicId}
+                project={project}
+                locale={locale}
+                categoryLabel={t.categories[project.category]}
+                stageLabel={t.step3.stages[project.stage]}
+                onToggleLike={handleToggleLike}
+              />
+            ))}
           </div>
         )}
 
