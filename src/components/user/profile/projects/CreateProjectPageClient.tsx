@@ -2144,56 +2144,102 @@ export function CreateProjectPageClient({
                           <div
                             role="listbox"
                             aria-label="Teammate role suggestions"
-                            className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-[220px] overflow-y-auto rounded-[12px] border border-[var(--color-border-subtle)] bg-white p-1.5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.18)] space-y-0.5 animate-fade-in-slide"
+                            className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-[240px] overflow-y-auto rounded-[12px] border border-[var(--color-border-subtle)] bg-white p-1.5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.18)] space-y-1 animate-fade-in-slide"
                           >
                             {filteredSortedRoles.length > 0 ? (
-                              filteredSortedRoles.map((roleOption) => {
-                                const isCurrentCat =
-                                  ROLE_SUGGESTIONS_BY_CATEGORY[
-                                    category
-                                  ].includes(roleOption);
-                                return (
-                                  <button
-                                    key={roleOption}
-                                    type="button"
-                                    role="option"
-                                    aria-selected={
-                                      teammatePosition.toLowerCase() ===
-                                      roleOption.toLowerCase()
-                                    }
-                                    onMouseDown={(e) => {
-                                      e.preventDefault();
-                                      setTeammatePosition(roleOption);
-                                      setRoleMenuOpen(false);
-                                    }}
-                                    className="flex items-center justify-between w-full rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.05] transition-colors cursor-pointer"
-                                  >
-                                    <span className="truncate">
-                                      {roleOption}
-                                    </span>
-                                    {isCurrentCat && (
-                                      <span
-                                        title={
-                                          locale === "TH"
-                                            ? "แนะนำสำหรับหมวดหมู่นี้"
-                                            : "Recommended for this category"
-                                        }
-                                        className="ml-2 inline-flex items-center text-[var(--color-action)] shrink-0"
-                                      >
-                                        <svg
-                                          width="13"
-                                          height="13"
-                                          viewBox="0 0 24 24"
-                                          fill="currentColor"
-                                          aria-hidden="true"
-                                        >
-                                          <path d="M12 2l2.35 7.16L22 12l-7.65 2.84L12 22l-2.35-7.16L2 12l7.65-2.84L12 2z" />
-                                        </svg>
-                                      </span>
-                                    )}
-                                  </button>
+                              (() => {
+                                const catRoles = filteredSortedRoles.filter(
+                                  (r) =>
+                                    ROLE_SUGGESTIONS_BY_CATEGORY[
+                                      category
+                                    ].includes(r)
                                 );
-                              })
+                                const otherRoles = filteredSortedRoles.filter(
+                                  (r) =>
+                                    !ROLE_SUGGESTIONS_BY_CATEGORY[
+                                      category
+                                    ].includes(r)
+                                );
+
+                                return (
+                                  <>
+                                    {catRoles.length > 0 && (
+                                      <div className="space-y-0.5">
+                                        <div className="flex items-center gap-1.5 px-2.5 pt-1 pb-1 text-[11px] font-medium text-[var(--color-text-muted)]">
+                                          <span
+                                            className="h-2 w-2 rounded-full shrink-0"
+                                            style={{
+                                              backgroundColor:
+                                                getCategoryColor(category),
+                                            }}
+                                          />
+                                          <span className="truncate">
+                                            {t.categories[category]}
+                                          </span>
+                                        </div>
+                                        {catRoles.map((roleOption) => (
+                                          <button
+                                            key={roleOption}
+                                            type="button"
+                                            role="option"
+                                            aria-selected={
+                                              teammatePosition.toLowerCase() ===
+                                              roleOption.toLowerCase()
+                                            }
+                                            onMouseDown={(e) => {
+                                              e.preventDefault();
+                                              setTeammatePosition(roleOption);
+                                              setRoleMenuOpen(false);
+                                            }}
+                                            className="flex items-center justify-between w-full rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.05] transition-colors cursor-pointer"
+                                          >
+                                            <span className="truncate">
+                                              {roleOption}
+                                            </span>
+                                          </button>
+                                        ))}
+                                      </div>
+                                    )}
+
+                                    {otherRoles.length > 0 && (
+                                      <div
+                                        className={`space-y-0.5 ${
+                                          catRoles.length > 0
+                                            ? "pt-1.5 mt-1 border-t border-[var(--color-border-subtle)]/70"
+                                            : ""
+                                        }`}
+                                      >
+                                        <div className="px-2.5 pt-1 pb-1 text-[11px] font-medium text-[var(--color-text-muted)]">
+                                          {locale === "TH"
+                                            ? "ตำแหน่งอื่นๆ"
+                                            : "Other Roles"}
+                                        </div>
+                                        {otherRoles.map((roleOption) => (
+                                          <button
+                                            key={roleOption}
+                                            type="button"
+                                            role="option"
+                                            aria-selected={
+                                              teammatePosition.toLowerCase() ===
+                                              roleOption.toLowerCase()
+                                            }
+                                            onMouseDown={(e) => {
+                                              e.preventDefault();
+                                              setTeammatePosition(roleOption);
+                                              setRoleMenuOpen(false);
+                                            }}
+                                            className="flex items-center justify-between w-full rounded-[8px] px-3 py-2 text-left text-[13px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.05] transition-colors cursor-pointer"
+                                          >
+                                            <span className="truncate">
+                                              {roleOption}
+                                            </span>
+                                          </button>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </>
+                                );
+                              })()
                             ) : (
                               <div className="px-3 py-2 text-[12.5px] text-[var(--color-text-muted)]">
                                 {locale === "TH"

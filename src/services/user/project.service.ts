@@ -3,6 +3,10 @@ import {
   invalidateApiCache,
   USE_MOCK_DATA,
 } from "@/lib/api-client";
+import {
+  PUBLIC_PROJECTS_MOCK,
+  type PublicProjectCatalogItemDto,
+} from "@/mocks/user/projects-public.mock";
 import type {
   CreatedProjectDto,
   CreateProjectRequestDto,
@@ -476,6 +480,22 @@ export const projectService = {
     return updated;
   },
 
+  async getPublicProjects(): Promise<PublicProjectCatalogItemDto[]> {
+    if (USE_MOCK_DATA) {
+      const localCreated = readMockProjects().map((p) => ({
+        ...p,
+        raisedThb: 0,
+        creatorAvatarUrl: "/assets/landing/avatar-yosapart.jpg",
+      }));
+      return [...localCreated, ...PUBLIC_PROJECTS_MOCK];
+    }
+
+    return apiRequest<PublicProjectCatalogItemDto[]>("/projects", {
+      method: "GET",
+      cacheTtlMs: 30_000,
+    });
+  },
+
   async getProjectBySlug(slug: string): Promise<CreatedProjectDto | null> {
     const cached = projectSlugCache.get(slug);
     if (cached && cached.expiresAt > Date.now()) {
@@ -484,7 +504,10 @@ export const projectService = {
 
     if (USE_MOCK_DATA) {
       const list = readMockProjects();
-      const found = list.find((item) => item.slug === slug) ?? null;
+      const found =
+        list.find((item) => item.slug === slug) ??
+        PUBLIC_PROJECTS_MOCK.find((item) => item.slug === slug) ??
+        null;
       projectSlugCache.set(slug, {
         data: found,
         expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,

@@ -14,6 +14,9 @@ interface AppNavbarProps {
     profile: string;
     createProject?: string;
   };
+  /** When true, clicking Progress or Profile invokes `onRequireAuth` instead of navigating */
+  isGuest?: boolean;
+  onRequireAuth?: (route: "progress" | "profile") => void;
 }
 
 /**
@@ -26,6 +29,8 @@ export function AppNavbar({
   locale,
   onLocaleChange,
   labels,
+  isGuest = false,
+  onRequireAuth,
 }: AppNavbarProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,6 +80,19 @@ export function AppNavbar({
   const handleSelectLocale = (nextLocale: SupportedLocale) => {
     onLocaleChange(nextLocale);
     setLangMenuOpen(false);
+  };
+
+  const handleNavItemClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    itemId: "explore" | "progress" | "profile"
+  ) => {
+    if (isGuest && (itemId === "progress" || itemId === "profile")) {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      onRequireAuth?.(itemId);
+      return;
+    }
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -134,6 +152,7 @@ export function AppNavbar({
                 <Link
                   key={item.id}
                   href={item.href}
+                  onClick={(e) => handleNavItemClick(e, item.id)}
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
@@ -284,7 +303,7 @@ export function AppNavbar({
                 <Link
                   key={item.id}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleNavItemClick(e, item.id)}
                   className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
                     isActive
                       ? "bg-[var(--color-secondary)] text-white shadow-sm ring-1 ring-white/15"
