@@ -99,6 +99,23 @@ export const authService = {
   async loginWithUniversitySso(
     payload: IdTokenLoginDto
   ): Promise<AuthResponseDto> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const mockResponse: AuthResponseDto = {
+        accessToken: "mock_jwt_access_token_seeds_student",
+        user: {
+          id: "usr_yosapart_01",
+          email: "yosapart.r@mail.kmutt.ac.th",
+          fullName: "Yosapart Raul",
+          role: "STUDENT_CREATOR",
+          isUniversityVerified: true,
+          avatarUrl: "/assets/landing/avatar-yosapart.jpg",
+        },
+      };
+      saveAccessToken(mockResponse.accessToken);
+      return mockResponse;
+    }
+
     const result = await apiRequest<AuthResponseDto>("/auth/university-sso", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -109,6 +126,22 @@ export const authService = {
   },
 
   async loginWithGoogle(payload: IdTokenLoginDto): Promise<AuthResponseDto> {
+    if (USE_MOCK_DATA) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const mockResponse: AuthResponseDto = {
+        accessToken: "mock_jwt_access_token_seeds_supporter",
+        user: {
+          id: "usr_supporter_01",
+          email: "supporter@gmail.com",
+          fullName: "SEEDs Supporter",
+          role: "SUPPORTER",
+          isUniversityVerified: false,
+        },
+      };
+      saveAccessToken(mockResponse.accessToken);
+      return mockResponse;
+    }
+
     const result = await apiRequest<AuthResponseDto>("/auth/google", {
       method: "POST",
       body: JSON.stringify(payload),
