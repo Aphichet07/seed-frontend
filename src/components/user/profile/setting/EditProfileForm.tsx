@@ -27,6 +27,24 @@ interface EditProfileFormProps {
 const MAX_DISPLAY_NAME_CHARS = 100; // Matches DB `users.display_name` (1–100 chars)
 const MAX_BIO_CHARS = 300;
 const MAX_SKILLS = 12;
+const DEFAULT_BANNER_COLOR = "#1D6CE2";
+
+const BANNER_COLOR_PRESETS = [
+  { name: "SEEDS Blue", hex: "#1D6CE2" },
+  { name: "Royal Indigo", hex: "#4F46E5" },
+  { name: "Violet Pulse", hex: "#7C3AED" },
+  { name: "Ocean Teal", hex: "#0891B2" },
+  { name: "Emerald", hex: "#059669" },
+  { name: "Amber Gold", hex: "#D97706" },
+  { name: "Sunset Orange", hex: "#EA580C" },
+  { name: "Crimson Rose", hex: "#E11D48" },
+  { name: "Magenta Pink", hex: "#DB2777" },
+  { name: "Midnight Slate", hex: "#334155" },
+];
+
+function isValidHexColor(value: string): boolean {
+  return /^#[0-9A-Fa-f]{6}$/.test(value.trim());
+}
 
 function isValidOptionalUrl(value: string): boolean {
   const trimmed = value.trim();
@@ -53,6 +71,12 @@ export function EditProfileForm({
   // Editable portfolio states (aligned with DB `users` + Jira PS-02)
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [bio, setBio] = useState(profile.bio);
+  const [bannerColor, setBannerColor] = useState(
+    profile.bannerColor ?? DEFAULT_BANNER_COLOR
+  );
+  const [bannerColorInput, setBannerColorInput] = useState(
+    profile.bannerColor ?? DEFAULT_BANNER_COLOR
+  );
   const [skills, setSkills] = useState<string[]>(profile.skills);
   const [skillDraft, setSkillDraft] = useState("");
   const [contactLinks, setContactLinks] = useState<ProfileContactLinksDto>(
@@ -70,6 +94,8 @@ export function EditProfileForm({
   const hasChanges =
     displayName !== profile.displayName ||
     bio !== profile.bio ||
+    bannerColor.toLowerCase() !==
+      (profile.bannerColor ?? DEFAULT_BANNER_COLOR).toLowerCase() ||
     JSON.stringify(skills) !== JSON.stringify(profile.skills) ||
     JSON.stringify(contactLinks) !== JSON.stringify(profile.contactLinks);
 
@@ -133,6 +159,9 @@ export function EditProfileForm({
   const handleReset = () => {
     setDisplayName(profile.displayName);
     setBio(profile.bio);
+    const savedColor = profile.bannerColor ?? DEFAULT_BANNER_COLOR;
+    setBannerColor(savedColor);
+    setBannerColorInput(savedColor);
     setSkills(profile.skills);
     setContactLinks(profile.contactLinks);
     setFormError(null);
@@ -171,6 +200,9 @@ export function EditProfileForm({
       const updated = await profileService.updateMyProfile({
         displayName: displayName.trim(),
         bio: bio.trim(),
+        bannerColor: isValidHexColor(bannerColor)
+          ? bannerColor.toUpperCase()
+          : DEFAULT_BANNER_COLOR,
         skills,
         contactLinks: {
           githubUrl: contactLinks.githubUrl.trim(),
@@ -312,6 +344,117 @@ export function EditProfileForm({
                   {avatarSuccess}
                 </p>
               )}
+            </div>
+          </div>
+
+          {/* Banner Theme Color Customizer (Presets + Color Picker + Hex Code Input + Live Preview) */}
+          <div className="mt-6 pt-6 border-t border-[var(--color-border-subtle)]/60">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-[14.5px] sm:text-[15.5px] font-medium text-[var(--color-secondary)]">
+                  Profile Banner Color
+                </h3>
+                <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
+                  Pick a recommended accent or enter a custom hex color code for
+                  your animated profile banner.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              {/* Left: Balanced 2-Row Presets Grid + Hex Input */}
+              <div className="lg:col-span-7 space-y-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                  {BANNER_COLOR_PRESETS.map((preset) => {
+                    const isSelected =
+                      bannerColor.toLowerCase() === preset.hex.toLowerCase();
+                    return (
+                      <button
+                        key={preset.hex}
+                        type="button"
+                        title={`${preset.name} (${preset.hex})`}
+                        onClick={() => {
+                          setBannerColor(preset.hex);
+                          setBannerColorInput(preset.hex);
+                        }}
+                        className={`inline-flex items-center justify-center gap-1.5 h-[34px] px-2.5 rounded-[9px] border text-[11.5px] font-medium transition-all cursor-pointer truncate ${
+                          isSelected
+                            ? "border-[var(--color-secondary)] bg-black/[0.04] text-[var(--color-secondary)]"
+                            : "border-[var(--color-border-subtle)] bg-white text-[var(--color-text-muted)] hover:border-black/35"
+                        }`}
+                      >
+                        <span
+                          className="h-3 w-3 rounded-full shrink-0 ring-1 ring-black/10"
+                          style={{ backgroundColor: preset.hex }}
+                        />
+                        <span className="truncate">{preset.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Custom Color Picker + Hex Code Input */}
+                <div className="flex items-center gap-2.5">
+                  <label className="relative flex h-[40px] w-[44px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)] bg-white">
+                    <input
+                      type="color"
+                      value={
+                        isValidHexColor(bannerColor)
+                          ? bannerColor
+                          : DEFAULT_BANNER_COLOR
+                      }
+                      onChange={(e) => {
+                        const next = e.target.value.toUpperCase();
+                        setBannerColor(next);
+                        setBannerColorInput(next);
+                      }}
+                      aria-label="Pick custom banner color"
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    />
+                    <span
+                      className="h-6 w-6 rounded-[6px] ring-1 ring-black/15"
+                      style={{ backgroundColor: bannerColor }}
+                    />
+                  </label>
+
+                  <input
+                    type="text"
+                    maxLength={7}
+                    value={bannerColorInput}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setBannerColorInput(raw);
+                      const normalized = raw.startsWith("#") ? raw : `#${raw}`;
+                      if (isValidHexColor(normalized)) {
+                        setBannerColor(normalized.toUpperCase());
+                      }
+                    }}
+                    placeholder="#1D6CE2"
+                    aria-label="Custom banner hex color code"
+                    className="w-[140px] h-[40px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3 text-[13.5px] font-mono text-[var(--color-secondary)] uppercase focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15"
+                  />
+
+                  <span className="text-[12px] text-[var(--color-text-muted)]">
+                    Hex code (e.g. #1D6CE2)
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: Live Animated Mini Banner Preview */}
+              <div className="lg:col-span-5">
+                <div className="relative overflow-hidden rounded-[14px] bg-[#06080f] h-[68px] flex items-center justify-end px-5 border border-black/10">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 animate-profile-banner-wave"
+                    style={{
+                      backgroundImage: `linear-gradient(110deg, #05060a 0%, ${bannerColor}66 28%, ${bannerColor} 52%, ${bannerColor}55 76%, #05060a 100%)`,
+                    }}
+                  />
+                  <span className="relative z-10 text-[13px] font-semibold text-white tracking-tight">
+                    Live Banner Preview
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

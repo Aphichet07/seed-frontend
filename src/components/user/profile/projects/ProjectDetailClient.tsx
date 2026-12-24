@@ -411,11 +411,11 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
             {/* Hero Cover + Gallery Strip */}
             <div className="rounded-[24px] border border-[var(--color-border-subtle)] overflow-hidden bg-white shadow-xs">
               {activeImage && (
-                <div className="aspect-[16/8.5] bg-neutral-100 overflow-hidden">
+                <div className="aspect-[16/8.5] bg-[#f4f5f7] overflow-hidden">
                   <img
                     src={activeImage.dataUrl}
                     alt={project.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </div>
               )}
@@ -427,7 +427,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                       key={img.id}
                       type="button"
                       onClick={() => setActiveImageId(img.id)}
-                      className={`relative h-[64px] w-[92px] shrink-0 overflow-hidden rounded-[10px] border-2 transition-all cursor-pointer ${
+                      className={`relative h-[64px] w-[92px] shrink-0 overflow-hidden rounded-[10px] border-2 bg-[#f4f5f7] transition-all cursor-pointer ${
                         activeImage?.id === img.id
                           ? "border-[var(--color-action)]"
                           : "border-transparent opacity-75 hover:opacity-100"
@@ -436,7 +436,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                       <img
                         src={img.dataUrl}
                         alt={img.fileName}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain"
                       />
                     </button>
                   ))}
@@ -626,11 +626,11 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                           >
                             {isSinglePhoto ? (
                               <div className="flex flex-col sm:flex-row gap-4 items-start">
-                                <div className="w-full sm:w-[230px] aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-border-subtle)] bg-neutral-100">
+                                <div className="w-full sm:w-[230px] aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-border-subtle)] bg-[#f4f5f7]">
                                   <img
                                     src={upd.images[0].dataUrl}
                                     alt={upd.images[0].fileName}
-                                    className="h-full w-full object-cover"
+                                    className="h-full w-full object-contain"
                                   />
                                 </div>
                                 <div className="flex-1 min-w-0 space-y-1.5">
@@ -735,12 +735,12 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                                     {upd.images.map((img) => (
                                       <div
                                         key={img.id}
-                                        className="aspect-[16/10] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)] bg-neutral-100"
+                                        className="aspect-[16/10] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)] bg-[#f4f5f7]"
                                       >
                                         <img
                                           src={img.dataUrl}
                                           alt={img.fileName}
-                                          className="h-full w-full object-cover"
+                                          className="h-full w-full object-contain"
                                         />
                                       </div>
                                     ))}

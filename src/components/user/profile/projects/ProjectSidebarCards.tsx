@@ -30,18 +30,16 @@ export function ProjectSidebarCards({
             {locale === "TH" ? "สถานะการระดมทุน" : "Funding Status"}
           </span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-              isPendingApproval
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${isPendingApproval
                 ? "bg-[var(--color-status-pending)]/15 text-[#9a5800]"
                 : "bg-[var(--color-status-success)]/12 text-[#008a00]"
-            }`}
+              }`}
           >
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isPendingApproval
+              className={`h-1.5 w-1.5 rounded-full ${isPendingApproval
                   ? "bg-[var(--color-status-pending)]"
                   : "bg-[var(--color-status-success)]"
-              }`}
+                }`}
             />
             {isPendingApproval
               ? locale === "TH"
@@ -74,7 +72,7 @@ export function ProjectSidebarCards({
             </div>
             {project.fundingDeadline && (
               <p className="mt-2 text-[12px] text-[var(--color-text-muted)]">
-                {locale === "TH" ? "ปิดรับทุนวันที่ " : "Closes on "}
+                {locale === "TH" ? "วันสิ้นสุดแคมเปญ " : "Campaign ends on "}
                 <span className="font-medium text-[var(--color-secondary)] tabular-nums">
                   {project.fundingDeadline}
                 </span>
@@ -117,9 +115,16 @@ export function ProjectSidebarCards({
                 className="rounded-[10px] border border-[var(--color-border-subtle)]/80 bg-[#fafbfd] p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-[5px] bg-[var(--color-action)]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--color-action)]">
-                    Sprint {idx + 1}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded-[5px] bg-[var(--color-action)]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--color-action)]">
+                      Sprint {idx + 1}
+                    </span>
+                    {spr.budgetThb && (
+                      <span className="text-[11.5px] font-medium text-[var(--color-secondary)] tabular-nums">
+                        ฿{spr.budgetThb.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
                   {spr.targetDate && (
                     <span className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
                       {spr.targetDate}
@@ -141,45 +146,45 @@ export function ProjectSidebarCards({
       {/* 3. Team Members Card */}
       {(project.teamName ||
         (project.teammates && project.teammates.length > 0)) && (
-        <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-2.5 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
-              {project.teamName
-                ? project.teamName
-                : locale === "TH"
-                  ? "สมาชิกทีม"
-                  : "Project Team"}
-            </h2>
-            {project.teamName && (
-              <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
-                {locale === "TH" ? "ทีม" : "Team"}
-              </span>
-            )}
-          </div>
-          <div className="space-y-2">
-            {(project.teammates ?? []).map((tm) => (
-              <div
-                key={tm.email}
-                className="flex items-center justify-between gap-2 text-[12.5px]"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-[var(--color-secondary)] truncate">
-                    {tm.name ?? tm.email}
-                  </p>
-                  <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
-                    {tm.position}
-                  </p>
+          <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-2.5 shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
+                {project.teamName
+                  ? project.teamName
+                  : locale === "TH"
+                    ? "สมาชิกทีม"
+                    : "Project Team"}
+              </h2>
+              {project.teamName && (
+                <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
+                  {locale === "TH" ? "ทีม" : "Team"}
+                </span>
+              )}
+            </div>
+            <div className="space-y-2">
+              {(project.teammates ?? []).map((tm) => (
+                <div
+                  key={tm.email}
+                  className="flex items-center justify-between gap-2 text-[12.5px]"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-[var(--color-secondary)] truncate">
+                      {tm.name ?? tm.email}
+                    </p>
+                    <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
+                      {tm.position}
+                    </p>
+                  </div>
+                  {tm.status === "pending" && (
+                    <span className="rounded-[5px] px-2 py-0.5 text-[10.5px] font-medium shrink-0 bg-[var(--color-status-pending)]/15 text-[#9a5800]">
+                      {locale === "TH" ? "รอยืนยัน" : "Pending"}
+                    </span>
+                  )}
                 </div>
-                {tm.status === "pending" && (
-                  <span className="rounded-[5px] px-2 py-0.5 text-[10.5px] font-medium shrink-0 bg-[var(--color-status-pending)]/15 text-[#9a5800]">
-                    {locale === "TH" ? "รอยืนยัน" : "Pending"}
-                  </span>
-                )}
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* 4. Links & Evidence Card */}
       {(project.githubUrl || project.figmaUrl || project.videoUrl) && (

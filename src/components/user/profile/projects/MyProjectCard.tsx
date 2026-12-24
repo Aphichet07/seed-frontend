@@ -42,9 +42,14 @@ export function MyProjectCard({
             ? "การพัฒนาเกม"
             : "Game Development";
 
-  const goalThb = proj.fundingGoalThb ?? 3000;
+  const hasFunding =
+    proj.isFundingEnabled ?? Boolean(proj.fundingGoalThb && proj.fundingGoalThb > 0);
+  const goalThb = proj.fundingGoalThb ?? 0;
   const raisedThb = 0;
-  const pct = Math.min(100, Math.round((raisedThb / goalThb) * 100));
+  const pct =
+    hasFunding && goalThb > 0
+      ? Math.min(100, Math.round((raisedThb / goalThb) * 100))
+      : 0;
   const isPendingApproval = proj.status === "pending_approval";
 
   return (
@@ -170,32 +175,40 @@ export function MyProjectCard({
           </p>
         </div>
 
-        {/* Funding Progress + Action Buttons */}
+        {/* Funding Progress (or Showcase-only indicator) + Action Buttons */}
         <div className="space-y-2.5">
-          <div>
-            <div className="flex items-baseline justify-between gap-2 text-[11.5px] tabular-nums">
-              <span>
-                <strong className="font-medium text-[var(--color-secondary)]">
-                  ฿{raisedThb.toLocaleString()}
-                </strong>{" "}
-                <span className="text-[var(--color-text-muted)]">
-                  / ฿{goalThb.toLocaleString()}
+          {hasFunding && goalThb > 0 ? (
+            <div>
+              <div className="flex items-baseline justify-between gap-2 text-[11.5px] tabular-nums">
+                <span>
+                  <strong className="font-medium text-[var(--color-secondary)]">
+                    ฿{raisedThb.toLocaleString()}
+                  </strong>{" "}
+                  <span className="text-[var(--color-text-muted)]">
+                    / ฿{goalThb.toLocaleString()}
+                  </span>
                 </span>
-              </span>
-              <span className="font-medium" style={{ color: catColor }}>
-                {locale === "TH" ? "ระดมทุน" : "Funding"} {pct}%
-              </span>
+                <span className="font-medium" style={{ color: catColor }}>
+                  {locale === "TH" ? "ระดมทุน" : "Funding"} {pct}%
+                </span>
+              </div>
+              <div className="mt-1 h-[5px] w-full rounded-full bg-[#eceef2] overflow-hidden">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${Math.max(4, pct)}%`,
+                    backgroundColor: catColor,
+                  }}
+                />
+              </div>
             </div>
-            <div className="mt-1 h-[5px] w-full rounded-full bg-[#eceef2] overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${Math.max(4, pct)}%`,
-                  backgroundColor: catColor,
-                }}
-              />
+          ) : (
+            <div className="text-[11.5px] text-[var(--color-text-muted)]">
+              {locale === "TH"
+                ? "โหมดแสดงผลงาน (Showcase เท่านั้น)"
+                : "Showcase Only · No Funding Goal"}
             </div>
-          </div>
+          )}
 
           <div
             className="pt-2 border-t border-[var(--color-border-subtle)]/60 flex flex-wrap items-center justify-between gap-1.5"

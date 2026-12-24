@@ -60,6 +60,8 @@ export interface StudentProfileDto {
   bio: string;
   /** `users.avatar_url` */
   avatarUrl: string;
+  /** Custom profile banner accent hex color (default: #1D6CE2) */
+  bannerColor?: string;
   /** Jira PS-02 — pending `skills` column/table in DB */
   skills: string[];
   /** Jira PS-02 — pending contact links column/table in DB */
@@ -75,6 +77,7 @@ export interface StudentProfileDto {
 export interface UpdateStudentProfileRequestDto {
   displayName: string;
   bio: string;
+  bannerColor?: string;
   skills: string[];
   contactLinks: ProfileContactLinksDto;
 }

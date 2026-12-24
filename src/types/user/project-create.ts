@@ -74,6 +74,8 @@ export interface CreateProjectRequestDto {
   tags: string[];
   /** Step 3 — Teammates, Funding Plan & Sprint Plan */
   stage: ProjectStage;
+  /** Explicit flag so Admin & Explore can separate Micro-Funding vs Showcase-only projects */
+  isFundingEnabled?: boolean;
   fundingGoalThb: number | null;
   fundingDeadline: string;
   teamName?: string;
