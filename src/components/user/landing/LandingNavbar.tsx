@@ -257,7 +257,7 @@ export function LandingNavbar({
               aria-label="Select language"
               className={`${
                 isOverDark ? "glass-navbar-dark" : "glass-navbar"
-              } absolute right-0 mt-2.5 w-[132px] rounded-[20px] py-1.5 z-50 animate-fade-in-slide`}
+              } absolute right-0 mt-2.5 w-[140px] rounded-[20px] p-1.5 space-y-0.5 overflow-hidden z-50 animate-fade-in-slide`}
             >
               {(["EN", "TH"] as const).map((code) => (
                 <button
@@ -266,7 +266,7 @@ export function LandingNavbar({
                   role="option"
                   aria-selected={locale === code}
                   onClick={() => handleSelectLocale(code)}
-                  className={`w-full px-4 py-2.5 text-left text-[14px] font-medium transition-colors cursor-pointer ${
+                  className={`w-full px-3.5 py-2 rounded-[13px] text-left text-[14px] font-medium transition-colors cursor-pointer ${
                     isOverDark
                       ? locale === code
                         ? "text-white bg-white/15"

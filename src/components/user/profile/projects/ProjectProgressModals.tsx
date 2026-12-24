@@ -183,12 +183,12 @@ export function ProgressComposerModal({
             {images.map((img) => (
               <div
                 key={img.id}
-                className="relative aspect-[4/3] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)] bg-neutral-100 group"
+                className="relative aspect-[4/3] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)] bg-[#f4f5f7] group"
               >
                 <img
                   src={img.dataUrl}
                   alt={img.fileName}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-contain"
                 />
                 <button
                   type="button"

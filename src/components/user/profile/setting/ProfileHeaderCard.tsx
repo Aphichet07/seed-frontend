@@ -11,10 +11,22 @@ interface ProfileHeaderCardProps {
   isUploadingAvatar: boolean;
 }
 
+function hexToRgb(hex?: string): { r: number; g: number; b: number } {
+  const clean = (hex ?? "").trim();
+  const match = /^#([0-9a-fA-F]{6})$/.exec(clean);
+  if (!match) return { r: 29, g: 108, b: 226 }; // Default SEEDS Blue #1D6CE2
+  const intVal = parseInt(match[1], 16);
+  return {
+    r: (intVal >> 16) & 255,
+    g: (intVal >> 8) & 255,
+    b: intVal & 255,
+  };
+}
+
 /**
  * Student Profile Header Banner + Overlapping Avatar + Identity & Stats Card.
- * Matches Figma Mockup - Profile (node 256:142) and updates live when edited.
- * Avatar editing is strictly enabled only when the user is on the Settings tab.
+ * Supports custom accent banner colors (`profile.bannerColor`) with ambient wave motion
+ * on both Mobile and Desktop.
  */
 export function ProfileHeaderCard({
   profile,
@@ -23,6 +35,9 @@ export function ProfileHeaderCard({
   onTriggerAvatarUpload,
   isUploadingAvatar,
 }: ProfileHeaderCardProps) {
+  const { r, g, b } = hexToRgb(profile.bannerColor);
+  const rgba = (alpha: number) => `rgba(${r}, ${g}, ${b}, ${alpha})`;
+
   return (
     <section className="w-full animate-fade-in-slide">
       {/* ==================== MOBILE PROFILE HEADER (< sm, clean dark-banner layout) ==================== */}
@@ -36,24 +51,21 @@ export function ProfileHeaderCard({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 animate-profile-banner-wave"
             style={{
-              backgroundImage:
-                "linear-gradient(115deg, #06080f 0%, #0b265c 28%, #1d6ce2 52%, #0e357d 74%, #06080f 100%)",
+              backgroundImage: `linear-gradient(115deg, #06080f 0%, ${rgba(0.38)} 28%, ${rgba(0.95)} 52%, ${rgba(0.45)} 74%, #06080f 100%)`,
             }}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-10 right-[5%] h-[160px] w-[220px] rounded-full blur-[34px] animate-profile-aurora-a"
             style={{
-              background:
-                "radial-gradient(circle, rgba(56,148,255,0.92) 0%, rgba(29,108,226,0.45) 52%, rgba(8,9,12,0) 76%)",
+              background: `radial-gradient(circle, ${rgba(0.92)} 0%, ${rgba(0.45)} 52%, rgba(8,9,12,0) 76%)`,
             }}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-8 left-[4%] h-[145px] w-[200px] rounded-full blur-[36px] animate-profile-aurora-b"
             style={{
-              background:
-                "radial-gradient(circle, rgba(96,170,255,0.68) 0%, rgba(20,60,145,0.35) 52%, rgba(8,9,12,0) 76%)",
+              background: `radial-gradient(circle, ${rgba(0.68)} 0%, ${rgba(0.35)} 52%, rgba(8,9,12,0) 76%)`,
             }}
           />
           <div
@@ -226,17 +238,30 @@ export function ProfileHeaderCard({
 
       {/* ==================== DESKTOP PROFILE HEADER (sm+ unchanged) ==================== */}
       <div className="hidden sm:block">
-        {/* Dark-to-Action-Blue Gradient Banner (Static clean banner on desktop) */}
+        {/* Dark-to-Custom-Color Ambient Motion Banner (Desktop) */}
         <div
           data-dark-surface="true"
           className="relative overflow-hidden rounded-[24px] sm:rounded-[30px] bg-black h-[116px] sm:h-[136px] flex items-center justify-end px-6 sm:px-12 shadow-[0_10px_26px_-18px_rgba(15,23,42,0.18)]"
         >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 animate-profile-banner-wave"
           style={{
-            background:
-              "linear-gradient(90deg, rgba(29,108,226,0) 0%, rgba(29,108,226,0.72) 50%, rgba(29,108,226,0) 100%)",
+            backgroundImage: `linear-gradient(110deg, #000000 0%, ${rgba(0.32)} 25%, ${rgba(0.88)} 50%, ${rgba(0.36)} 75%, #000000 100%)`,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-14 left-[22%] h-[200px] w-[380px] rounded-full blur-[44px] animate-profile-aurora-a"
+          style={{
+            background: `radial-gradient(circle, ${rgba(0.85)} 0%, ${rgba(0.4)} 55%, rgba(0,0,0,0) 78%)`,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-14 right-[14%] h-[180px] w-[320px] rounded-full blur-[44px] animate-profile-aurora-b"
+          style={{
+            background: `radial-gradient(circle, ${rgba(0.62)} 0%, ${rgba(0.28)} 55%, rgba(0,0,0,0) 78%)`,
           }}
         />
         {/* Specular top hairline */}

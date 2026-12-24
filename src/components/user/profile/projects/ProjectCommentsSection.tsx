@@ -9,6 +9,8 @@ interface ProjectCommentsSectionProps {
   currentUserId: string;
   currentUserName: string;
   locale: SupportedLocale;
+  isLoggedIn?: boolean;
+  onRequireAuth?: () => void;
   onAddComment: (content: string) => Promise<void>;
   onUpdateComment: (commentId: string, content: string) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
@@ -18,12 +20,15 @@ interface ProjectCommentsSectionProps {
  * Interactive project comments section.
  * Enforces strict authorship ownership: users (including the project owner)
  * can ONLY edit or delete their own comments, never another user's comment.
+ * Guests can read all comments; attempting to write triggers `onRequireAuth`.
  */
 export function ProjectCommentsSection({
   comments,
   currentUserId,
   currentUserName,
   locale,
+  isLoggedIn = true,
+  onRequireAuth,
   onAddComment,
   onUpdateComment,
   onDeleteComment,
@@ -36,6 +41,10 @@ export function ProjectCommentsSection({
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const handleSubmit = async () => {
+    if (!isLoggedIn) {
+      onRequireAuth?.();
+      return;
+    }
     const trimmed = commentDraft.trim();
     if (!trimmed || isSubmitting) return;
     setIsSubmitting(true);
@@ -74,11 +83,29 @@ export function ProjectCommentsSection({
       </div>
 
       {/* Comment Composer */}
-      <div className="flex flex-col sm:flex-row gap-2.5">
+      <div
+        className="flex flex-col sm:flex-row gap-2.5"
+        onClick={() => {
+          if (!isLoggedIn) onRequireAuth?.();
+        }}
+      >
         <input
           type="text"
           value={commentDraft}
-          onChange={(e) => setCommentDraft(e.target.value)}
+          readOnly={!isLoggedIn}
+          onChange={(e) => {
+            if (!isLoggedIn) {
+              onRequireAuth?.();
+              return;
+            }
+            setCommentDraft(e.target.value);
+          }}
+          onFocus={(e) => {
+            if (!isLoggedIn) {
+              e.currentTarget.blur();
+              onRequireAuth?.();
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -86,16 +113,20 @@ export function ProjectCommentsSection({
             }
           }}
           placeholder={
-            locale === "TH"
-              ? "แสดงความคิดเห็นหรือให้กำลังใจทีมพัฒนา..."
-              : "Write a comment or ask the team a question..."
+            !isLoggedIn
+              ? locale === "TH"
+                ? "เข้าสู่ระบบเพื่อแสดงความคิดเห็น..."
+                : "Log in to post a comment..."
+              : locale === "TH"
+                ? "แสดงความคิดเห็นหรือให้กำลังใจทีมพัฒนา..."
+                : "Write a comment or ask the team a question..."
           }
           className="w-full sm:flex-1 h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white px-3.5 text-[14px] text-[var(--color-secondary)] placeholder:text-black/40 focus:outline-none focus:border-[var(--color-action)] focus:ring-2 focus:ring-[var(--color-action)]/15 transition-all"
         />
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={!commentDraft.trim() || isSubmitting}
+          disabled={isLoggedIn && (!commentDraft.trim() || isSubmitting)}
           className="w-full sm:w-auto h-[42px] px-5 rounded-[10px] bg-black/[0.07] border border-black/10 text-[13.5px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.12] transition-colors cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
         >
           {locale === "TH" ? "ส่งความคิดเห็น" : "Post Comment"}
@@ -112,10 +143,12 @@ export function ProjectCommentsSection({
       ) : (
         <div className="space-y-2.5">
           {comments.map((cmt) => {
-            // Strict own-comment check: project owner CANNOT edit or delete another user's comment
-            const isOwnComment = cmt.authorId
-              ? cmt.authorId === currentUserId
-              : cmt.authorName === currentUserName;
+            // Strict own-comment check: guests and project owners CANNOT edit or delete another user's comment
+            const isOwnComment =
+              isLoggedIn &&
+              (cmt.authorId
+                ? cmt.authorId === currentUserId
+                : cmt.authorName === currentUserName);
             const isEditing = editingCommentId === cmt.id;
 
             return (

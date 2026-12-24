@@ -8,7 +8,9 @@ import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { authService } from "@/services/user/auth.service";
 import { consentService } from "@/services/user/consent.service";
 import { getCategoryColor } from "@/styles/design-tokens";
+import type { SupportedLocale } from "@/types/shared";
 import type { CreatorDisciplineId } from "@/types/user/landing";
+import { PdpaConsentModal } from "../consent/PdpaConsentModal";
 import { VerifiedEmailPill } from "../shared/VerifiedEmailPill";
 
 interface InterestsFormProps {
@@ -158,6 +160,8 @@ export function InterestsForm({
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showPdpaModal, setShowPdpaModal] = useState(false);
+  const [activeLocale, setActiveLocale] = useState<SupportedLocale>("EN");
 
   // In-memory cache of already-loaded category previews so revisits are instant
   const cachedCategoriesRef = useRef<Set<CreatorDisciplineId>>(
@@ -229,7 +233,17 @@ export function InterestsForm({
         // Ignore storage errors
       }
       if (!consentService.hasAcceptedCurrentPolicySync()) {
-        router.push("/consent?next=/explore");
+        try {
+          const savedLocale = window.localStorage.getItem("seeds_locale");
+          if (savedLocale === "TH" || savedLocale === "EN") {
+            setActiveLocale(savedLocale);
+          } else if (document.documentElement.lang === "th") {
+            setActiveLocale("TH");
+          }
+        } catch {
+          // Ignore storage errors
+        }
+        setShowPdpaModal(true);
       } else {
         router.push("/explore");
       }
@@ -493,6 +507,20 @@ export function InterestsForm({
           .
         </p>
       </div>
+
+      {/* First-Time PDPA Privacy Policy Center Pop-up Modal (PS-15) */}
+      <PdpaConsentModal
+        open={showPdpaModal}
+        locale={activeLocale}
+        onAccepted={() => {
+          setShowPdpaModal(false);
+          router.push("/explore");
+        }}
+        onDeclined={() => {
+          setShowPdpaModal(false);
+          router.push("/");
+        }}
+      />
     </div>
   );
 }
