@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { ExplorePageClient } from "@/components/user/explore/ExplorePageClient";
-import { exploreService } from "@/services/user/explore.service";
 
 export const metadata: Metadata = {
-  title: "Explore — SEEDS",
+  title: "Explore Student Projects | SEEDS",
   description:
-    "Discover and back verified student innovations from Thai universities.",
+    "Discover verified KMUTT student projects across Science & Tech, Art & Design, Film & Animation, and Game Development.",
 };
 
-export default async function ExplorePage() {
-  const exploreData = await exploreService.getExplorePageData();
-
-  return <ExplorePageClient initialData={exploreData} />;
+/**
+ * Public Explore page (`/explore`).
+ * Accessible without logging in: visitors can browse 20 curated projects and
+ * inspect any project detail page, while search/filter/interaction actions
+ * prompt guests to log in or sign up.
+ */
+export default function ExplorePage() {
+  return <ExplorePageClient />;
 }

@@ -1,51 +1,67 @@
 import { Skeleton } from "@/components/shared/Skeleton";
 
 /**
- * Route-level Skeleton Loader for /explore (matches AppNavbar + Explore layout).
+ * Responsive Skeleton Loading UI for `/explore`.
  */
 export default function ExploreLoading() {
   return (
-    <div
-      role="status"
-      aria-label="Loading Explore"
-      className="min-h-screen w-full bg-[var(--color-primary)]"
-    >
-      {/* Navbar Skeleton */}
-      <div className="w-full mt-3 lg:mt-[24px] px-5 sm:px-8 lg:px-[60px] pt-3 sm:pt-4 pb-2">
-        <div className="mx-auto max-w-[1320px] flex items-center justify-between gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]">
-          <div className="hidden sm:block" />
-          <Skeleton className="h-[50px] w-[300px] sm:w-[520px] rounded-full" />
-          <div className="flex justify-end">
-            <Skeleton className="h-[43px] w-[96px] rounded-full" />
-          </div>
+    <div className="min-h-screen w-full bg-[var(--color-primary)]">
+      {/* Top Navbar Placeholder */}
+      <div className="w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2">
+        <div className="mx-auto max-w-[740px]">
+          <Skeleton className="h-[58px] sm:h-[64px] w-full rounded-full" />
         </div>
       </div>
 
-      <div className="w-full px-5 sm:px-8 lg:px-[60px] pt-[24px] pb-20">
-        <div className="mx-auto max-w-[1320px]">
-          {/* Hero Banner Skeleton */}
-          <Skeleton className="h-[340px] sm:h-[310px] w-full rounded-[28px]" />
+      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-6">
+        {/* Header */}
+        <div className="space-y-2.5">
+          <Skeleton className="h-9 w-64 sm:w-80 rounded-[10px]" />
+          <Skeleton className="h-5 w-full max-w-[480px] rounded-[8px]" />
+        </div>
 
-          {/* Search + Filters Skeleton */}
-          <div className="mt-[24px] flex gap-[10px]">
-            <Skeleton className="h-[52px] flex-1" />
-            <Skeleton className="h-[52px] w-[120px] sm:w-[220px]" />
+        {/* Search & Filters Bar */}
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Skeleton className="h-[44px] flex-1 rounded-[12px]" />
+            <Skeleton className="h-[44px] w-full sm:w-[170px] rounded-[12px]" />
+            <Skeleton className="h-[44px] w-full sm:w-[150px] rounded-[12px]" />
           </div>
-          <div className="mt-[16px] flex flex-wrap gap-[10px]">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-[40px] w-[150px] sm:w-[175px] rounded-[8px]" />
-            ))}
-          </div>
-
-          {/* Project Grid Skeleton */}
-          <Skeleton className="mt-[48px] h-[20px] w-[160px]" />
-          <div className="mt-[16px] grid grid-cols-1 lg:grid-cols-2 gap-[24px] lg:gap-[32px]">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-[240px] rounded-[12px]" />
+          <div className="flex items-center gap-2 overflow-hidden">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <Skeleton
+                key={idx}
+                className="h-[36px] w-[112px] shrink-0 rounded-[9px]"
+              />
             ))}
           </div>
         </div>
-      </div>
+
+        {/* 6-Card Grid Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <div
+              key={idx}
+              className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white overflow-hidden"
+            >
+              <Skeleton className="aspect-[16/10] w-full rounded-none" />
+              <div className="p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-5 w-20 rounded-[6px]" />
+                  <Skeleton className="h-5 w-16 rounded-[6px]" />
+                </div>
+                <Skeleton className="h-5 w-4/5 rounded-[6px]" />
+                <Skeleton className="h-4 w-full rounded-[6px]" />
+                <Skeleton className="h-2 w-full rounded-full" />
+                <div className="flex items-center justify-between pt-2">
+                  <Skeleton className="h-4 w-28 rounded-[6px]" />
+                  <Skeleton className="h-4 w-16 rounded-[6px]" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
     </div>
   );
 }

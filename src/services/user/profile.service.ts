@@ -100,6 +100,7 @@ export const profileService = {
         ...current,
         displayName: payload.displayName,
         bio: payload.bio,
+        bannerColor: payload.bannerColor ?? current.bannerColor ?? "#1D6CE2",
         skills: payload.skills,
         contactLinks: payload.contactLinks,
       };

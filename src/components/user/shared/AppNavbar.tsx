@@ -14,6 +14,9 @@ interface AppNavbarProps {
     profile: string;
     createProject?: string;
   };
+  /** When true, clicking Progress or Profile invokes `onRequireAuth` instead of navigating */
+  isGuest?: boolean;
+  onRequireAuth?: (route: "progress" | "profile") => void;
 }
 
 /**
@@ -26,6 +29,8 @@ export function AppNavbar({
   locale,
   onLocaleChange,
   labels,
+  isGuest = false,
+  onRequireAuth,
 }: AppNavbarProps) {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -75,6 +80,19 @@ export function AppNavbar({
   const handleSelectLocale = (nextLocale: SupportedLocale) => {
     onLocaleChange(nextLocale);
     setLangMenuOpen(false);
+  };
+
+  const handleNavItemClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    itemId: "explore" | "progress" | "profile"
+  ) => {
+    if (isGuest && (itemId === "progress" || itemId === "profile")) {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      onRequireAuth?.(itemId);
+      return;
+    }
+    setMobileMenuOpen(false);
   };
 
   return (
@@ -134,6 +152,7 @@ export function AppNavbar({
                 <Link
                   key={item.id}
                   href={item.href}
+                  onClick={(e) => handleNavItemClick(e, item.id)}
                   aria-current={isActive ? "page" : undefined}
                   className={
                     isActive
@@ -243,7 +262,7 @@ export function AppNavbar({
               aria-label="Select language"
               className={`${
                 isOverDark ? "glass-navbar-dark" : "glass-navbar"
-              } absolute right-0 mt-2.5 w-[132px] rounded-[20px] py-1.5 z-50 animate-fade-in-slide`}
+              } absolute right-0 mt-2.5 w-[140px] rounded-[20px] p-1.5 space-y-0.5 overflow-hidden z-50 animate-fade-in-slide`}
             >
               {(["EN", "TH"] as const).map((code) => (
                 <button
@@ -252,7 +271,7 @@ export function AppNavbar({
                   role="option"
                   aria-selected={locale === code}
                   onClick={() => handleSelectLocale(code)}
-                  className={`w-full px-4 py-2.5 text-left text-[14px] font-medium transition-colors cursor-pointer ${
+                  className={`w-full px-3.5 py-2 rounded-[13px] text-left text-[14px] font-medium transition-colors cursor-pointer ${
                     isOverDark
                       ? locale === code
                         ? "text-white bg-white/15"
@@ -284,7 +303,7 @@ export function AppNavbar({
                 <Link
                   key={item.id}
                   href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={(e) => handleNavItemClick(e, item.id)}
                   className={`px-4 py-2.5 rounded-2xl text-[15px] font-medium transition-colors ${
                     isActive
                       ? "bg-[var(--color-secondary)] text-white shadow-sm ring-1 ring-white/15"

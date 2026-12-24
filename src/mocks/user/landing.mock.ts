@@ -471,7 +471,7 @@ export const LANDING_PAGE_MOCK_DATA: LandingPageDataDto = {
         },
       ],
       ctaLabel: "Create Your Project",
-      ctaHref: "/create",
+      ctaHref: "/projects/create",
       theme: "dark",
     },
     {

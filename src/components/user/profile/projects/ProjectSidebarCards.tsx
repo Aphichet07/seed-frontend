@@ -8,18 +8,37 @@ interface ProjectSidebarCardsProps {
   project: CreatedProjectDto;
   locale: SupportedLocale;
   linksHeading: string;
+  isOwner?: boolean;
+  onSupportClick?: () => void;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "S";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 /**
  * Sticky right sidebar for `/projects/[slug]`:
- * Funding Status, Sprint Plan, Project Team, and Evidence Links.
+ * Funding Status (with Support CTA for visitors), Sprint Plan,
+ * Project Team (always showing Owner + approved teammates), and Evidence Links.
  */
 export function ProjectSidebarCards({
   project,
   locale,
   linksHeading,
+  isOwner = false,
+  onSupportClick,
 }: ProjectSidebarCardsProps) {
   const isPendingApproval = project.status === "pending_approval";
+  const isFunding = Boolean(
+    project.isFundingEnabled ?? project.fundingGoalThb
+  );
+  const visibleTeammates = (project.teammates ?? []).filter(
+    (tm) => isOwner || tm.status !== "pending"
+  );
+  const totalTeamCount = 1 + visibleTeammates.length;
 
   return (
     <aside className="lg:col-span-4 lg:row-span-2 lg:sticky lg:top-[92px] space-y-4">
@@ -33,27 +52,35 @@ export function ProjectSidebarCards({
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
               isPendingApproval
                 ? "bg-[var(--color-status-pending)]/15 text-[#9a5800]"
-                : "bg-[var(--color-status-success)]/12 text-[#008a00]"
+                : isFunding
+                  ? "bg-[var(--color-status-success)]/12 text-[#008a00]"
+                  : "bg-[#f2f4f8] text-black/70"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 isPendingApproval
                   ? "bg-[var(--color-status-pending)]"
-                  : "bg-[var(--color-status-success)]"
+                  : isFunding
+                    ? "bg-[var(--color-status-success)]"
+                    : "bg-black/40"
               }`}
             />
             {isPendingApproval
               ? locale === "TH"
                 ? "รอแอดมินอนุมัติ"
                 : "Pending Review"
-              : locale === "TH"
-                ? "เปิดรับการสนับสนุน"
-                : "Open for Funding"}
+              : isFunding
+                ? locale === "TH"
+                  ? "เปิดรับการสนับสนุน"
+                  : "Open for Funding"
+                : locale === "TH"
+                  ? "โหมดแสดงผลงาน"
+                  : "Showcase"}
           </span>
         </div>
 
-        {project.fundingGoalThb ? (
+        {isFunding && project.fundingGoalThb ? (
           <div>
             <div className="flex items-baseline justify-between gap-2 tabular-nums">
               <span className="text-[24px] font-semibold text-[var(--color-secondary)]">
@@ -74,11 +101,23 @@ export function ProjectSidebarCards({
             </div>
             {project.fundingDeadline && (
               <p className="mt-2 text-[12px] text-[var(--color-text-muted)]">
-                {locale === "TH" ? "ปิดรับทุนวันที่ " : "Closes on "}
+                {locale === "TH" ? "วันสิ้นสุดแคมเปญ " : "Campaign ends on "}
                 <span className="font-medium text-[var(--color-secondary)] tabular-nums">
                   {project.fundingDeadline}
                 </span>
               </p>
+            )}
+
+            {!isOwner && !isPendingApproval && onSupportClick && (
+              <button
+                type="button"
+                onClick={onSupportClick}
+                className="mt-4 inline-flex w-full items-center justify-center h-[42px] px-4 rounded-[10px] bg-[var(--color-action)] text-[14px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors cursor-pointer"
+              >
+                {locale === "TH"
+                  ? "สนับสนุนโปรเจกต์นี้ (เริ่มต้น ฿20)"
+                  : "Support This Project (From ฿20)"}
+              </button>
             )}
           </div>
         ) : (
@@ -117,9 +156,16 @@ export function ProjectSidebarCards({
                 className="rounded-[10px] border border-[var(--color-border-subtle)]/80 bg-[#fafbfd] p-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-[5px] bg-[var(--color-action)]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--color-action)]">
-                    Sprint {idx + 1}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="rounded-[5px] bg-[var(--color-action)]/10 px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--color-action)]">
+                      Sprint {idx + 1}
+                    </span>
+                    {isFunding && spr.budgetThb && (
+                      <span className="text-[11.5px] font-medium text-[var(--color-secondary)] tabular-nums">
+                        ฿{spr.budgetThb.toLocaleString()}
+                      </span>
+                    )}
+                  </div>
                   {spr.targetDate && (
                     <span className="text-[11px] text-[var(--color-text-muted)] tabular-nums">
                       {spr.targetDate}
@@ -138,85 +184,137 @@ export function ProjectSidebarCards({
         </div>
       )}
 
-      {/* 3. Team Members Card */}
-      {(project.teamName ||
-        (project.teammates && project.teammates.length > 0)) && (
-        <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-2.5 shadow-xs">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
-              {project.teamName
-                ? project.teamName
-                : locale === "TH"
-                  ? "สมาชิกทีม"
-                  : "Project Team"}
-            </h2>
-            {project.teamName && (
-              <span className="text-[11px] font-medium text-[var(--color-text-muted)]">
-                {locale === "TH" ? "ทีม" : "Team"}
-              </span>
-            )}
+      {/* 3. Project Team Card (Always displays Owner + Approved Teammates for PS-11) */}
+      <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-3 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
+            {project.teamName
+              ? project.teamName
+              : locale === "TH"
+                ? "สมาชิกทีม"
+                : "Project Team"}
+          </h2>
+          <span className="text-[11.5px] text-[var(--color-text-muted)] tabular-nums">
+            {totalTeamCount} {locale === "TH" ? "คน" : totalTeamCount === 1 ? "member" : "members"}
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          {/* Owner / Project Lead */}
+          <div className="flex items-center justify-between gap-2.5 text-[12.5px]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] text-[11px] font-semibold text-white">
+                {getInitials(project.creatorName)}
+              </div>
+              <div className="min-w-0">
+                <p className="font-medium text-[var(--color-secondary)] truncate">
+                  {project.creatorName}
+                </p>
+                <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
+                  {locale === "TH" ? "หัวหน้าโปรเจกต์" : "Project Owner"}
+                  {project.faculty ? ` · ${project.faculty}` : ""}
+                </p>
+              </div>
+            </div>
+            <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[10.5px] font-medium text-[var(--color-action)] shrink-0">
+              {locale === "TH" ? "ผู้สร้าง" : "Lead"}
+            </span>
           </div>
-          <div className="space-y-2">
-            {(project.teammates ?? []).map((tm) => (
+
+          {/* Teammates */}
+          {visibleTeammates.map((tm) => {
+            const displayName = tm.name ?? tm.email;
+            return (
               <div
                 key={tm.email}
-                className="flex items-center justify-between gap-2 text-[12.5px]"
+                className="flex items-center justify-between gap-2.5 text-[12.5px]"
               >
-                <div className="min-w-0">
-                  <p className="font-medium text-[var(--color-secondary)] truncate">
-                    {tm.name ?? tm.email}
-                  </p>
-                  <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
-                    {tm.position}
-                  </p>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[#eef1f6] text-[11px] font-semibold text-[var(--color-secondary)]">
+                    {getInitials(displayName)}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-[var(--color-secondary)] truncate">
+                      {displayName}
+                    </p>
+                    <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
+                      {tm.position}
+                    </p>
+                  </div>
                 </div>
-                {tm.status === "pending" && (
+                {tm.status === "pending" && isOwner && (
                   <span className="rounded-[5px] px-2 py-0.5 text-[10.5px] font-medium shrink-0 bg-[var(--color-status-pending)]/15 text-[#9a5800]">
                     {locale === "TH" ? "รอยืนยัน" : "Pending"}
                   </span>
                 )}
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      )}
+      </div>
 
       {/* 4. Links & Evidence Card */}
       {(project.githubUrl || project.figmaUrl || project.videoUrl) && (
-        <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-2 shadow-xs">
+        <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-2.5 shadow-xs">
           <h2 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
             {linksHeading}
           </h2>
-          {project.githubUrl && (
-            <a
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-[13px] text-[var(--color-action)] hover:underline truncate"
-            >
-              GitHub ↗ {project.githubUrl}
-            </a>
-          )}
-          {project.figmaUrl && (
-            <a
-              href={project.figmaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-[13px] text-[var(--color-action)] hover:underline truncate"
-            >
-              Figma ↗ {project.figmaUrl}
-            </a>
-          )}
-          {project.videoUrl && (
-            <a
-              href={project.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block text-[13px] text-[var(--color-action)] hover:underline truncate"
-            >
-              Video ↗ {project.videoUrl}
-            </a>
-          )}
+          <div className="space-y-2">
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-3 rounded-[10px] border border-[var(--color-border-subtle)]/75 bg-[#fafbfd] px-3 py-2 hover:border-black/25 hover:bg-white transition-colors"
+              >
+                <span className="text-[12.5px] font-semibold text-[var(--color-secondary)] shrink-0">
+                  GitHub
+                </span>
+                <span className="flex items-center gap-1 min-w-0 text-[12.5px] text-[var(--color-action)] group-hover:underline">
+                  <span className="truncate">
+                    {project.githubUrl.replace(/^https?:\/\/(www\.)?/, "")}
+                  </span>
+                  <span className="shrink-0">↗</span>
+                </span>
+              </a>
+            )}
+            {project.figmaUrl && (
+              <a
+                href={project.figmaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-3 rounded-[10px] border border-[var(--color-border-subtle)]/75 bg-[#fafbfd] px-3 py-2 hover:border-black/25 hover:bg-white transition-colors"
+              >
+                <span className="text-[12.5px] font-semibold text-[var(--color-secondary)] shrink-0">
+                  Figma
+                </span>
+                <span className="flex items-center gap-1 min-w-0 text-[12.5px] text-[var(--color-action)] group-hover:underline">
+                  <span className="truncate">
+                    {project.figmaUrl.replace(/^https?:\/\/(www\.)?/, "")}
+                  </span>
+                  <span className="shrink-0">↗</span>
+                </span>
+              </a>
+            )}
+            {project.videoUrl && (
+              <a
+                href={project.videoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center justify-between gap-3 rounded-[10px] border border-[var(--color-border-subtle)]/75 bg-[#fafbfd] px-3 py-2 hover:border-black/25 hover:bg-white transition-colors"
+              >
+                <span className="text-[12.5px] font-semibold text-[var(--color-secondary)] shrink-0">
+                  Video
+                </span>
+                <span className="flex items-center gap-1 min-w-0 text-[12.5px] text-[var(--color-action)] group-hover:underline">
+                  <span className="truncate">
+                    {project.videoUrl.replace(/^https?:\/\/(www\.)?/, "")}
+                  </span>
+                  <span className="shrink-0">↗</span>
+                </span>
+              </a>
+            )}
+          </div>
         </div>
       )}
     </aside>
