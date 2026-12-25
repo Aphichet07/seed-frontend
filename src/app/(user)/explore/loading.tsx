@@ -42,7 +42,7 @@ export default function ExploreLoading() {
           {[0, 1, 2, 3, 4, 5].map((idx) => (
             <div
               key={idx}
-              className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white overflow-hidden"
+              className="rounded-[10px] border border-[var(--color-border-subtle)] bg-white overflow-hidden"
             >
               <Skeleton className="aspect-[16/10] w-full rounded-none" />
               <div className="p-4 space-y-3">

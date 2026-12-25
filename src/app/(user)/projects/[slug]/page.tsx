@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { ProjectDetailClient } from "@/components/user/profile/projects/ProjectDetailClient";
+import { ProjectDetailClient } from "@/components/user/profile/projects/detail/ProjectDetailClient";
 
 export const metadata: Metadata = {
   title: "Student Project | SEEDS",

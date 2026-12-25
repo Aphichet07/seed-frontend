@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { CREATE_PROJECT_TRANSLATIONS } from "@/i18n/user/create-project.translations";
 import {
   formatFileSize,
@@ -10,6 +11,7 @@ import {
   ProjectImageError,
   validateAndAutoResizeImage,
 } from "@/lib/image-resize";
+import { sanitizeRichTextHtml, stripHtmlToText } from "@/lib/sanitize-html";
 import { profileService } from "@/services/user/profile.service";
 import { projectService } from "@/services/user/project.service";
 import { getCategoryColor } from "@/styles/design-tokens";
@@ -22,105 +24,25 @@ import type {
   ProjectStage,
   ProjectTeammateInviteDto,
 } from "@/types/user/project-create";
-import { AppNavbar } from "../../shared/AppNavbar";
+import { AppNavbar } from "../../../shared/AppNavbar";
 import { CreateProjectStepper } from "./CreateProjectStepper";
+import {
+  CATEGORIES,
+  LOCALE_STORAGE_KEY,
+  MAX_FULL_DESC_CHARS,
+  MAX_SHORT_DESC_CHARS,
+  MAX_TEAM_MEMBERS,
+  MAX_TITLE_CHARS,
+  ROLE_SUGGESTIONS_BY_CATEGORY,
+  SHARED_TEAM_ROLES,
+  STAGES,
+} from "./constants";
+import { IpProtectionAdvisor } from "./IpProtectionAdvisor";
+import { Step4PreviewSection } from "./Step4PreviewSection";
 
 interface CreateProjectPageClientProps {
   initialProfile: StudentProfileDto;
 }
-
-const LOCALE_STORAGE_KEY = "seeds_locale";
-const MAX_TITLE_CHARS = 150;
-const MAX_SHORT_DESC_CHARS = 200; // Jira PS-03 AC
-const MAX_FULL_DESC_CHARS = 500;
-const MAX_TEAM_MEMBERS = 5; // Including Project Owner (1 owner + up to 4 invited)
-
-const CATEGORIES: CreatorDisciplineId[] = [
-  "science-tech",
-  "art-design",
-  "film-animation",
-  "game-development",
-];
-
-const STAGES: ProjectStage[] = [
-  "idea",
-  "prototype",
-  "mvp",
-  "early_traction",
-  "growth",
-];
-
-const ROLE_SUGGESTIONS_BY_CATEGORY: Record<CreatorDisciplineId, string[]> = {
-  "science-tech": [
-    "Frontend Developer",
-    "Backend Developer",
-    "Full-Stack Developer",
-    "Mobile Developer",
-    "AI / ML Engineer",
-    "Data Scientist",
-    "Hardware / IoT Engineer",
-    "Robotics Engineer",
-    "Embedded Systems Engineer",
-    "DevOps / Cloud Engineer",
-    "QA / Test Engineer",
-    "UI/UX Designer",
-    "System Architect",
-  ],
-  "art-design": [
-    "UI/UX Designer",
-    "Graphic Designer",
-    "Illustrator",
-    "Product Designer",
-    "Industrial Designer",
-    "Brand Designer",
-    "3D Artist",
-    "Motion Designer",
-    "Visual Designer",
-    "Creative Director",
-    "Art Director",
-    "Print / Packaging Designer",
-  ],
-  "film-animation": [
-    "Director",
-    "Producer",
-    "Screenwriter",
-    "Cinematographer",
-    "Video Editor",
-    "Colorist",
-    "2D Animator",
-    "3D Animator",
-    "Character Designer",
-    "Storyboard Artist",
-    "VFX Artist",
-    "Sound Designer",
-    "Music Composer",
-  ],
-  "game-development": [
-    "Game Designer",
-    "Gameplay Programmer",
-    "Unity Developer",
-    "Unreal Developer",
-    "3D Modeler",
-    "2D Game Artist",
-    "Pixel Artist",
-    "Level Designer",
-    "Narrative Designer",
-    "Technical Artist",
-    "Game Audio / SFX",
-    "Game QA Tester",
-  ],
-};
-
-const SHARED_TEAM_ROLES: string[] = [
-  "Project Manager",
-  "Product Manager",
-  "Researcher",
-  "Business Analyst",
-  "Marketing & PR",
-  "Content Writer",
-  "Presenter / Pitcher",
-  "Finance & Operations",
-];
 
 function isValidOptionalUrl(value: string): boolean {
   const trimmed = value.trim();
@@ -546,11 +468,18 @@ export function CreateProjectPageClient({
       errors.figmaUrl = t.step2.errors.invalidUrl;
       firstInvalidId ??= "create-figma";
     }
-    if (!description.trim()) {
+    const plainDesc = stripHtmlToText(description);
+    if (!plainDesc) {
       errors.description =
         locale === "TH"
           ? "กรุณากรอกรายละเอียดผลงานโดยย่อ"
           : "Please enter a brief project description.";
+      firstInvalidId ??= "create-desc";
+    } else if (plainDesc.length > MAX_FULL_DESC_CHARS) {
+      errors.description =
+        locale === "TH"
+          ? `รายละเอียดผลงานต้องไม่เกิน ${MAX_FULL_DESC_CHARS.toLocaleString()} ตัวอักษร`
+          : `Project description must be ${MAX_FULL_DESC_CHARS.toLocaleString()} characters or fewer.`;
       firstInvalidId ??= "create-desc";
     }
 
@@ -723,7 +652,7 @@ export function CreateProjectPageClient({
       videoUrl: videoUrl.trim(),
       githubUrl: githubUrl.trim(),
       figmaUrl: figmaUrl.trim(),
-      description: description.trim(),
+      description: sanitizeRichTextHtml(description),
       tags: parsedTags,
       stage,
       isFundingEnabled,
@@ -1472,7 +1401,7 @@ export function CreateProjectPageClient({
                     </div>
                   </div>
 
-                  {/* Brief Project Description * (REQUIRED, Max 500 chars) */}
+                  {/* Project Description * (REQUIRED, Rich Text Editor — PS-09) */}
                   <div>
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
                       <label htmlFor="create-desc" className={labelClass}>
@@ -1482,29 +1411,18 @@ export function CreateProjectPageClient({
                           *
                         </span>
                       </label>
-                      <span className="text-[11.5px] sm:text-[12px] text-[var(--color-text-muted)] tabular-nums whitespace-nowrap shrink-0">
-                        {description.length}/{MAX_FULL_DESC_CHARS}
-                        <span className="hidden sm:inline">
-                          {" "}
-                          · {t.step2.descriptionMaxHint}
-                        </span>
-                      </span>
                     </div>
-                    <textarea
+                    <RichTextEditor
                       id="create-desc"
-                      rows={4}
-                      maxLength={MAX_FULL_DESC_CHARS}
                       value={description}
-                      onChange={(e) => {
-                        setDescription(e.target.value);
+                      onChange={(sanitizedHtml) => {
+                        setDescription(sanitizedHtml);
                         clearFieldError("description");
                       }}
                       placeholder={t.step2.descriptionPlaceholder}
-                      className={`mt-1.5 w-full rounded-[10px] border bg-white px-4 py-3 text-[14px] text-[var(--color-secondary)] placeholder:text-black/40 focus:outline-none focus:ring-2 transition-all resize-none ${
-                        fieldErrors.description
-                          ? "border-[var(--color-status-error)] focus:border-[var(--color-status-error)] focus:ring-[var(--color-status-error)]/15"
-                          : "border-[var(--color-border-subtle)] focus:border-[var(--color-action)] focus:ring-[var(--color-action)]/15"
-                      }`}
+                      locale={locale}
+                      maxChars={MAX_FULL_DESC_CHARS}
+                      hasError={Boolean(fieldErrors.description)}
                     />
                     {fieldErrors.description && (
                       <p
@@ -1514,6 +1432,17 @@ export function CreateProjectPageClient({
                         {fieldErrors.description}
                       </p>
                     )}
+
+                    {/* AI IP-Protection Advisor (triggers 10s after user finishes typing) */}
+                    <IpProtectionAdvisor
+                      descriptionHtml={description}
+                      locale={locale}
+                      idleDelaySeconds={10}
+                      onApplySafeVersion={(safeHtml) => {
+                        setDescription(safeHtml);
+                        clearFieldError("description");
+                      }}
+                    />
                   </div>
 
                   {/* Tools & Technologies Used */}
@@ -2300,250 +2229,31 @@ export function CreateProjectPageClient({
 
               {/* ==================== STEP 4: VERIFY & SUBMIT ==================== */}
               {step === 4 && (
-                <div key="step-4" className="space-y-6 animate-fade-in-slide">
-                  <div>
-                    <h2 className="text-[20px] sm:text-[22px] font-medium text-[var(--color-secondary)]">
-                      {t.step4.heading}
-                    </h2>
-                    <p className="mt-1 text-[13.5px] text-[var(--color-text-muted)]">
-                      {t.step4.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                    {/* Left: Live Project Preview Card */}
-                    <div className="lg:col-span-7 flex flex-col rounded-[20px] border border-[var(--color-border-subtle)] overflow-hidden bg-white shadow-xs">
-                      <div className="aspect-[16/9] bg-[#f4f5f7] relative overflow-hidden border-b border-[var(--color-border-subtle)]/50">
-                        {bannerImage ? (
-                          <img
-                            src={bannerImage.dataUrl}
-                            alt={title}
-                            className="h-full w-full object-contain bg-[#f4f5f7]"
-                          />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center text-[13px] text-[var(--color-text-muted)]">
-                            {t.step4.noCoverFallback}
-                          </div>
-                        )}
-                        <span
-                          className="absolute top-3 left-3 rounded-[6px] px-2.5 py-1 text-[11.5px] font-medium text-white shadow-xs"
-                          style={{
-                            backgroundColor: getCategoryColor(category),
-                          }}
-                        >
-                          {t.categories[category]}
-                        </span>
-                      </div>
-
-                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                        <div className="space-y-2">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-[5px] bg-[#f2f4f8] px-2 py-0.5 text-[11.5px] font-medium text-black/70">
-                              {t.step3.stages[stage]}
-                            </span>
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                                isFundingEnabled
-                                  ? "bg-[var(--color-action)]/10 text-[var(--color-action)]"
-                                  : "bg-black/[0.06] text-[var(--color-text-muted)]"
-                              }`}
-                            >
-                              {isFundingEnabled
-                                ? locale === "TH"
-                                  ? `เปิดระดมทุน ฿${Number(totalSprintBudget || fundingGoal || 0).toLocaleString()}`
-                                  : `Funding ฿${Number(totalSprintBudget || fundingGoal || 0).toLocaleString()}`
-                                : locale === "TH"
-                                  ? "โหมด Showcase"
-                                  : "Showcase Only"}
-                            </span>
-                          </div>
-
-                          <h3 className="text-[20px] font-medium text-[var(--color-secondary)] leading-snug">
-                            {title}
-                          </h3>
-                          <p className="text-[13.5px] text-[var(--color-text-muted)] leading-relaxed">
-                            {tagline}
-                          </p>
-                          {description.trim() && (
-                            <p className="text-[13px] text-black/70 leading-relaxed line-clamp-3 pt-1">
-                              {description.trim()}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="pt-3 border-t border-[var(--color-border-subtle)]/60 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-text-muted)]">
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={profile.avatarUrl}
-                              alt={profile.displayName}
-                              className="h-6 w-6 rounded-full object-cover"
-                            />
-                            <span className="font-medium text-[var(--color-secondary)]">
-                              {profile.displayName}
-                            </span>
-                            {teamName.trim() && <span>· {teamName.trim()}</span>}
-                          </div>
-                          <span>{faculty}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right: Equal-Height Stacked Project Summary + Submission Checklist */}
-                    <div className="lg:col-span-5 flex flex-col gap-4">
-                      {/* Project Overview Summary */}
-                      <div className="rounded-[18px] border border-[var(--color-border-subtle)] bg-white p-5 space-y-3">
-                        <h3 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
-                          {locale === "TH" ? "สรุปข้อมูลโปรเจกต์" : "Project Summary"}
-                        </h3>
-                        <dl className="space-y-2 text-[13px]">
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[var(--color-text-muted)]">
-                              {locale === "TH" ? "ประเภท" : "Mode"}
-                            </dt>
-                            <dd className="font-medium text-[var(--color-secondary)]">
-                              {isFundingEnabled
-                                ? locale === "TH"
-                                  ? "เปิดระดมทุน (Micro-Funding)"
-                                  : "Micro-Funding"
-                                : locale === "TH"
-                                  ? "แสดงผลงาน (Showcase)"
-                                  : "Showcase Only"}
-                            </dd>
-                          </div>
-                          {isFundingEnabled && (
-                            <>
-                              <div className="flex items-center justify-between gap-2">
-                                <dt className="text-[var(--color-text-muted)]">
-                                  {locale === "TH" ? "เป้าหมายทุน" : "Funding Goal"}
-                                </dt>
-                                <dd className="font-medium text-[var(--color-action)] tabular-nums">
-                                  ฿
-                                  {Number(
-                                    totalSprintBudget || fundingGoal || 0
-                                  ).toLocaleString()}
-                                </dd>
-                              </div>
-                              {fundingDeadline && (
-                                <div className="flex items-center justify-between gap-2">
-                                  <dt className="text-[var(--color-text-muted)]">
-                                    {t.step3.fundingDeadlineLabel}
-                                  </dt>
-                                  <dd className="font-medium text-[var(--color-secondary)] tabular-nums">
-                                    {fundingDeadline}
-                                  </dd>
-                                </div>
-                              )}
-                            </>
-                          )}
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[var(--color-text-muted)]">
-                              {locale === "TH" ? "แผน Sprint" : "Sprint Plan"}
-                            </dt>
-                            <dd className="font-medium text-[var(--color-secondary)] tabular-nums">
-                              {sprints.length}{" "}
-                              {locale === "TH" ? "รอบ" : "sprints"}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[var(--color-text-muted)]">
-                              {locale === "TH" ? "สมาชิกทีม" : "Team Size"}
-                            </dt>
-                            <dd className="font-medium text-[var(--color-secondary)] tabular-nums">
-                              {totalTeamMembers}{" "}
-                              {locale === "TH" ? "คน" : "members"}
-                            </dd>
-                          </div>
-                          <div className="flex items-center justify-between gap-2">
-                            <dt className="text-[var(--color-text-muted)]">
-                              {locale === "TH" ? "รูปแกลเลอรี" : "Gallery"}
-                            </dt>
-                            <dd className="font-medium text-[var(--color-secondary)] tabular-nums">
-                              {media.length}/10
-                            </dd>
-                          </div>
-                        </dl>
-                      </div>
-
-                      {/* Readiness Checklist (Stretches cleanly to match left card bottom) */}
-                      <div className="flex-1 rounded-[18px] border border-[var(--color-border-subtle)] bg-[#fafbfd] p-5 space-y-3">
-                        <h3 className="text-[14.5px] font-medium text-[var(--color-secondary)]">
-                          {t.step4.checklistTitle}
-                        </h3>
-                        {[
-                          {
-                            done: Boolean(title.trim() && tagline.trim()),
-                            label: t.step4.checklistItems.basicInfo,
-                          },
-                          {
-                            done: Boolean(bannerImage),
-                            label: t.step4.checklistItems.coverSelected,
-                          },
-                          {
-                            done: media.length > 0,
-                            label: `${t.step4.checklistItems.mediaUploaded} (${media.length}/10)`,
-                          },
-                          {
-                            done: sprints.length > 0,
-                            label:
-                              locale === "TH"
-                                ? `วางแผน Sprint Plan แล้ว (${sprints.length} รอบ)`
-                                : `Sprint Plan configured (${sprints.length} sprints)`,
-                          },
-                          {
-                            done: isVerifiedStudent,
-                            label: t.step4.checklistItems.verifiedCreator,
-                          },
-                        ].map((row) => (
-                          <div
-                            key={row.label}
-                            className="flex items-start gap-2.5 text-[13px]"
-                          >
-                            <span
-                              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                                row.done
-                                  ? "bg-[var(--color-status-success)]/15 text-[#008a00]"
-                                  : "bg-black/8 text-[var(--color-text-muted)]"
-                              }`}
-                            >
-                              {row.done ? "✓" : "•"}
-                            </span>
-                            <span className="text-[var(--color-secondary)]/85 leading-snug">
-                              {row.label}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Step 4 Navigation (Responsive mobile stacking) */}
-                  <div className="pt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setStep(3)}
-                      disabled={isSubmitting}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2.5 px-5 rounded-[10px] border border-[var(--color-border-subtle)] bg-white text-[14px] font-medium text-[var(--color-secondary)] hover:border-black/40 transition-colors cursor-pointer"
-                    >
-                      <span>←</span>
-                      <span>{t.step4.backButton}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handlePublish}
-                      disabled={isSubmitting}
-                      className="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] py-2.5 px-8 rounded-[10px] bg-[var(--color-action)] text-[15px] font-medium text-white hover:bg-[var(--color-action-hover)] active:scale-[0.99] transition-colors cursor-pointer disabled:opacity-60"
-                    >
-                      {isSubmitting
-                        ? t.step4.submittingButton
-                        : isEditMode
-                          ? locale === "TH"
-                            ? "บันทึกการแก้ไข"
-                            : "Save Changes"
-                          : t.step4.submitButton}
-                    </button>
-                  </div>
-                </div>
+                <Step4PreviewSection
+                  locale={locale}
+                  t={t}
+                  profile={profile}
+                  isEditMode={isEditMode}
+                  isSubmitting={isSubmitting}
+                  isVerifiedStudent={isVerifiedStudent}
+                  title={title}
+                  tagline={tagline}
+                  description={description}
+                  category={category}
+                  stage={stage}
+                  faculty={faculty}
+                  teamName={teamName}
+                  bannerImage={bannerImage}
+                  mediaCount={media.length}
+                  isFundingEnabled={isFundingEnabled}
+                  totalSprintBudget={totalSprintBudget}
+                  fundingGoal={fundingGoal}
+                  fundingDeadline={fundingDeadline}
+                  sprints={sprints}
+                  totalTeamMembers={totalTeamMembers}
+                  onBack={() => setStep(3)}
+                  onPublish={handlePublish}
+                />
               )}
             </div>
           </>

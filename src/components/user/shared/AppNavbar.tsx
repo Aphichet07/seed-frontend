@@ -36,6 +36,17 @@ export function AppNavbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOverDark, setIsOverDark] = useState(false);
+  const [hasStoredToken, setHasStoredToken] = useState(false);
+
+  useEffect(() => {
+    try {
+      setHasStoredToken(Boolean(window.localStorage.getItem("seeds_access_token")));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const logoHref = !isGuest && hasStoredToken ? "/explore" : "/";
 
   useEffect(() => {
     let rafId = 0;
@@ -124,9 +135,9 @@ export function AppNavbar({
 
           {/* Left: Brand Logo + SEEDs */}
           <Link
-            href="/"
+            href={logoHref}
             className="relative z-10 flex items-center gap-2.5 shrink-0 group focus:outline-none"
-            aria-label="SEEDS Home"
+            aria-label={logoHref === "/explore" ? "SEEDS Explore" : "SEEDS Home"}
           >
             <img
               src="/assets/landing/logo-seeds.svg"
@@ -261,8 +272,10 @@ export function AppNavbar({
               role="listbox"
               aria-label="Select language"
               className={`${
-                isOverDark ? "glass-navbar-dark" : "glass-navbar"
-              } absolute right-0 mt-2.5 w-[140px] rounded-[20px] p-1.5 space-y-0.5 overflow-hidden z-50 animate-fade-in-slide`}
+                isOverDark
+                  ? "bg-[#121622]/95 border border-white/18 shadow-[0_16px_38px_-10px_rgba(0,0,0,0.55)]"
+                  : "bg-white/95 border border-black/10 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.22)]"
+              } backdrop-blur-xl absolute right-0 mt-2.5 w-[144px] rounded-[20px] p-1.5 space-y-0.5 overflow-hidden z-50 animate-fade-in-slide`}
             >
               {(["EN", "TH"] as const).map((code) => (
                 <button

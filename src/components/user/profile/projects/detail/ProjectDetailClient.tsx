@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FullFrameImage } from "@/components/shared/FullFrameImage";
+import { RichTextContent } from "@/components/shared/RichTextContent";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { CREATE_PROJECT_TRANSLATIONS } from "@/i18n/user/create-project.translations";
 import {
   ProjectImageError,
   validateAndAutoResizeImage,
 } from "@/lib/image-resize";
-import { parseVideoEmbedUrl } from "@/lib/video-embed";
 import { STUDENT_PROFILE_MOCK } from "@/mocks/user/profile.mock";
 import { profileService } from "@/services/user/profile.service";
 import { projectService } from "@/services/user/project.service";
@@ -21,9 +20,14 @@ import type {
   ProjectMediaItemDto,
   ProjectProgressUpdateDto,
 } from "@/types/user/project-create";
-import { AppNavbar } from "../../shared/AppNavbar";
-import { AuthGateModal, type AuthGateReason } from "../../shared/AuthGateModal";
+import { AppNavbar } from "../../../shared/AppNavbar";
+import {
+  AuthGateModal,
+  type AuthGateReason,
+} from "../../../shared/AuthGateModal";
 import { ProjectCommentsSection } from "./ProjectCommentsSection";
+import { ProjectMediaGallery } from "./ProjectMediaGallery";
+import { ProjectProgressFeed } from "./ProjectProgressFeed";
 import {
   ConfirmDeleteModal,
   ProgressComposerModal,
@@ -52,6 +56,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   const justCreated = searchParams.get("created") === "1";
   const justUpdated = searchParams.get("updated") === "1";
   const openUpdateOnLoad = searchParams.get("update") === "1";
+  const fromExplore = searchParams.get("from") === "explore";
 
   const [locale, setLocale] = useState<SupportedLocale>("EN");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -61,14 +66,6 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   });
   const [project, setProject] = useState<CreatedProjectDto | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeImageId, setActiveImageId] = useState<string | null>(null);
-  const [activeMediaMode, setActiveMediaMode] = useState<"image" | "video">(
-    "image"
-  );
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [lightboxImage, setLightboxImage] = useState<ProjectMediaItemDto | null>(
-    null
-  );
   const [copiedLink, setCopiedLink] = useState(false);
   const [supportNotice, setSupportNotice] = useState(false);
 
@@ -134,10 +131,6 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
       .then((found) => {
         if (!cancelled) {
           setProject(found);
-          const cover = found?.media.find((m) => m.isCover) ?? found?.media[0];
-          setActiveImageId(cover?.id ?? null);
-          setActiveMediaMode("image");
-          setIsVideoPlaying(false);
           if (found?.sprints?.[0]) {
             setProgressSprintId(found.sprints[0].id);
           }
@@ -160,16 +153,15 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   }, [openUpdateOnLoad]);
 
   useEffect(() => {
-    if (!selectedUpdate && !lightboxImage) return;
+    if (!selectedUpdate) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSelectedUpdate(null);
-        setLightboxImage(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedUpdate, lightboxImage]);
+  }, [selectedUpdate]);
 
   const handleLocaleChange = (nextLocale: SupportedLocale) => {
     setLocale(nextLocale);
@@ -352,14 +344,18 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   };
 
   const t = CREATE_PROJECT_TRANSLATIONS[locale];
-  const isOwner = Boolean(
-    isLoggedIn && project && !project.publicId.startsWith("pub_proj_")
+  const isPublicCatalogItem = Boolean(
+    project &&
+      (project.publicId.startsWith("prj_pub_") ||
+        project.publicId.startsWith("pub_proj_"))
   );
-  const videoEmbed = parseVideoEmbedUrl(project?.videoUrl);
-  const activeImage =
-    project?.media.find((m) => m.id === activeImageId) ??
-    project?.media[0] ??
-    null;
+  const isOwner = Boolean(
+    isLoggedIn &&
+      project &&
+      !isPublicCatalogItem &&
+      project.creatorName.trim().toLowerCase() ===
+        currentUser.name.trim().toLowerCase()
+  );
   const isPendingApproval = project?.status === "pending_approval";
   const progressUpdates = project?.progressUpdates ?? [];
 
@@ -435,16 +431,16 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
         {/* Top Action Bar: Back Link + Share / Owner Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
-            href={isOwner ? "/profile" : "/explore"}
+            href={fromExplore || !isOwner ? "/explore" : "/profile"}
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-black/75 hover:text-[var(--color-action)] transition-colors"
           >
             <span>←</span>
             <span>
-              {isOwner
-                ? t.detailPage.backToProfile
-                : locale === "TH"
+              {fromExplore || !isOwner
+                ? locale === "TH"
                   ? "กลับไปหน้า Explore"
-                  : "Back to Explore"}
+                  : "Back to Explore"
+                : t.detailPage.backToProfile}
             </span>
           </Link>
 
@@ -511,144 +507,12 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
         ) : (
           <article className="mt-5 space-y-8">
             {/* Hero Media Gallery + Embedded Presentation Video (PS-11) */}
-            <div className="rounded-[24px] border border-[var(--color-border-subtle)] overflow-hidden bg-white shadow-xs">
-              {activeMediaMode === "video" && videoEmbed ? (
-                <div className="relative w-full h-0 pb-[56.25%] bg-black overflow-hidden">
-                  {isVideoPlaying || !videoEmbed.thumbnailUrl ? (
-                    <iframe
-                      key={videoEmbed.autoplayEmbedUrl}
-                      src={
-                        isVideoPlaying
-                          ? videoEmbed.autoplayEmbedUrl
-                          : videoEmbed.embedUrl
-                      }
-                      title={`${project.title} presentation video`}
-                      width="100%"
-                      height="100%"
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: "100%",
-                        height: "100%",
-                        border: 0,
-                      }}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      allowFullScreen
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setIsVideoPlaying(true)}
-                      aria-label={
-                        locale === "TH"
-                          ? "เล่นวิดีโอนำเสนอ"
-                          : "Play presentation video"
-                      }
-                      className="group absolute inset-0 h-full w-full cursor-pointer overflow-hidden bg-black"
-                    >
-                      <img
-                        src={videoEmbed.thumbnailUrl}
-                        alt={`${project.title} video thumbnail`}
-                        className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-[1.02]"
-                      />
-                      <span className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/35 transition-colors">
-                        <span className="flex h-[60px] w-[60px] sm:h-[68px] sm:w-[68px] items-center justify-center rounded-full bg-white/95 text-[var(--color-secondary)] shadow-md transition-transform duration-200 group-hover:scale-105">
-                          <svg
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            className="ml-1"
-                            aria-hidden="true"
-                          >
-                            <polygon points="5 3 19 12 5 21 5 3" />
-                          </svg>
-                        </span>
-                      </span>
-                    </button>
-                  )}
-                </div>
-              ) : (
-                activeImage && (
-                  <button
-                    type="button"
-                    onClick={() => setLightboxImage(activeImage)}
-                    aria-label={
-                      locale === "TH" ? "ขยายรูปภาพเต็มจอ" : "Expand image"
-                    }
-                    className="group relative block w-full aspect-[16/9] sm:aspect-[16/8.5] overflow-hidden cursor-zoom-in"
-                  >
-                    <FullFrameImage
-                      src={activeImage.dataUrl}
-                      alt={project.title}
-                    />
-                    <span className="pointer-events-none absolute bottom-3 right-3 z-20 rounded-[8px] bg-black/65 px-2.5 py-1 text-[11.5px] font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity">
-                      {locale === "TH" ? "คลิกเพื่อขยาย" : "Click to expand"}
-                    </span>
-                  </button>
-                )
-              )}
-
-              {(project.media.length > 1 || videoEmbed) && (
-                <div className="p-3 sm:p-4 border-t border-[var(--color-border-subtle)]/70 flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar">
-                  {project.media.map((img) => {
-                    const isSelected =
-                      activeMediaMode === "image" && activeImage?.id === img.id;
-                    return (
-                      <button
-                        key={img.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveMediaMode("image");
-                          setIsVideoPlaying(false);
-                          setActiveImageId(img.id);
-                        }}
-                        className={`relative h-[54px] sm:h-[64px] w-[78px] sm:w-[92px] shrink-0 overflow-hidden rounded-[10px] border-2 bg-[#f4f5f7] transition-all cursor-pointer ${
-                          isSelected
-                            ? "border-[var(--color-action)]"
-                            : "border-transparent opacity-75 hover:opacity-100"
-                        }`}
-                      >
-                        <FullFrameImage
-                          src={img.dataUrl}
-                          alt={img.fileName}
-                        />
-                      </button>
-                    );
-                  })}
-
-                  {videoEmbed && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveMediaMode("video");
-                        setIsVideoPlaying(false);
-                      }}
-                      className={`relative h-[54px] sm:h-[64px] min-w-[94px] sm:min-w-[114px] px-3 shrink-0 overflow-hidden rounded-[10px] border-2 bg-[#111827] text-white flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                        activeMediaMode === "video"
-                          ? "border-[var(--color-action)]"
-                          : "border-transparent opacity-85 hover:opacity-100"
-                      }`}
-                    >
-                      <svg
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <polygon points="5 3 19 12 5 21 5 3" />
-                      </svg>
-                      <span className="text-[11px] font-medium leading-none whitespace-nowrap">
-                        {locale === "TH" ? "วิดีโอนำเสนอ" : "Demo Video"}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+            <ProjectMediaGallery
+              title={project.title}
+              media={project.media}
+              videoUrl={project.videoUrl}
+              locale={locale}
+            />
 
             {/* Two-Column Body: Main Content (Left) + Balanced Sticky Sidebar (Right) */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -827,9 +691,10 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                             <h2 className="text-[17px] font-medium text-[var(--color-secondary)]">
                               {t.detailPage.aboutHeading}
                             </h2>
-                            <p className="mt-2 text-[14.5px] leading-relaxed text-black/75 whitespace-pre-line">
-                              {project.description}
-                            </p>
+                            <RichTextContent
+                              html={project.description}
+                              className="mt-2.5 text-[14.5px] text-black/80"
+                            />
                           </div>
                         )}
 
@@ -856,246 +721,19 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                 )}
 
                 {/* Project Progress Feed Section (Protected for Guests) */}
-                <section className="pt-5 border-t border-[var(--color-border-subtle)]/70">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2 className="text-[17px] font-medium text-[var(--color-secondary)]">
-                        {locale === "TH"
-                          ? `ความคืบหน้าโปรเจกต์ (${progressUpdates.length})`
-                          : `Progress Feed (${progressUpdates.length})`}
-                      </h2>
-                      <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
-                        {locale === "TH"
-                          ? "อัปเดตพัฒนาการล่าสุดพร้อมรูปภาพประกอบให้ผู้สนับสนุนติดตาม"
-                          : "Photo-backed development updates shared with supporters."}
-                      </p>
-                    </div>
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={openCreateProgressModal}
-                        className="inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-[8px] border border-[var(--color-action)]/40 bg-white text-[13px] font-medium text-[var(--color-action)] hover:bg-[var(--color-action)]/8 transition-colors cursor-pointer"
-                      >
-                        <span>+</span>
-                        <span>
-                          {locale === "TH" ? "โพสต์ความคืบหน้า" : "Post Update"}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-
-                  {!isLoggedIn ? (
-                    <div className="mt-4 rounded-[16px] border border-[var(--color-border-subtle)] bg-[#fafbfd] px-5 py-7 text-center">
-                      <div className="mx-auto flex h-[38px] w-[38px] items-center justify-center rounded-[10px] bg-[var(--color-action)]/10 text-[var(--color-action)]">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <rect
-                            width="18"
-                            height="11"
-                            x="3"
-                            y="11"
-                            rx="2"
-                            ry="2"
-                          />
-                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                        </svg>
-                      </div>
-                      <p className="mt-2.5 text-[14.5px] font-medium text-[var(--color-secondary)]">
-                        {locale === "TH"
-                          ? "เข้าสู่ระบบเพื่อติดตาม Progress Feed ของโปรเจกต์นี้"
-                          : "Sign in to view this project's Progress Feed"}
-                      </p>
-                      <p className="mt-1 text-[12.5px] text-[var(--color-text-muted)] max-w-[380px] mx-auto">
-                        {locale === "TH"
-                          ? "ดูภาพอัปเดตความคืบหน้า รายละเอียดแต่ละ Sprint และหลักฐานการทำงานจริงของทีม"
-                          : "Protect team devlogs & milestone evidence — log in to follow every update."}
-                      </p>
-                      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
-                        <Link
-                          href="/login"
-                          className="inline-flex items-center justify-center h-[36px] px-4 rounded-[9px] bg-[var(--color-action)] text-[13px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors"
-                        >
-                          {locale === "TH" ? "เข้าสู่ระบบ" : "Log In"}
-                        </Link>
-                        <Link
-                          href="/signup"
-                          className="inline-flex items-center justify-center h-[36px] px-4 rounded-[9px] border border-[var(--color-border-subtle)] bg-white text-[13px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors"
-                        >
-                          {locale === "TH" ? "สมัครสมาชิก" : "Sign Up"}
-                        </Link>
-                      </div>
-                    </div>
-                  ) : progressUpdates.length === 0 ? (
-                    <div className="mt-4 rounded-[16px] border border-dashed border-[var(--color-border-subtle)] bg-[#fafbfd] px-5 py-9 text-center">
-                      <p className="text-[14px] text-[var(--color-text-muted)]">
-                        {locale === "TH"
-                          ? "ยังไม่มีการอัปเดตความคืบหน้า กดปุ่มด้านบนเพื่อแชร์รูปและสรุปงานรอบล่าสุด"
-                          : "No progress updates yet. Share your first milestone photo update with supporters."}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="mt-4 space-y-4">
-                      {progressUpdates.map((upd) => {
-                        const isSinglePhoto = upd.images.length === 1;
-                        return (
-                          <div
-                            key={upd.id}
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => {
-                              setSelectedUpdate(upd);
-                              setSelectedUpdatePhotoIdx(0);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setSelectedUpdate(upd);
-                                setSelectedUpdatePhotoIdx(0);
-                              }
-                            }}
-                            className="group rounded-[16px] border border-[var(--color-border-subtle)] bg-white p-4 sm:p-5 hover:border-black/30 hover:shadow-[0_10px_28px_-16px_rgba(15,23,42,0.18)] transition-all cursor-pointer text-left"
-                          >
-                            {isSinglePhoto ? (
-                              <div className="flex flex-col sm:flex-row gap-4 items-start">
-                                <div className="w-full sm:w-[230px] aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-border-subtle)]">
-                                  <FullFrameImage
-                                    src={upd.images[0].dataUrl}
-                                    alt={upd.images[0].fileName}
-                                  />
-                                </div>
-                                <div className="flex-1 min-w-0 space-y-1.5">
-                                  <div className="flex items-start justify-between gap-2">
-                                    <div className="flex flex-wrap items-center gap-2 min-w-0">
-                                      {upd.sprintTitle && (
-                                        <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--color-action)]">
-                                          {upd.sprintTitle}
-                                        </span>
-                                      )}
-                                      <span className="text-[12px] text-[var(--color-text-muted)]">
-                                        {upd.authorName} ·{" "}
-                                        {new Date(
-                                          upd.createdAt
-                                        ).toLocaleDateString()}
-                                      </span>
-                                    </div>
-                                    {isOwner && (
-                                      <div
-                                        className="flex items-center gap-1.5 shrink-0"
-                                        onClick={(e) => e.stopPropagation()}
-                                      >
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            openEditProgressModal(upd)
-                                          }
-                                          className="inline-flex items-center h-[28px] rounded-[7px] border border-[var(--color-border-subtle)] bg-white px-2.5 text-[11.5px] font-medium text-[var(--color-secondary)] hover:border-black/35 hover:bg-neutral-50 transition-colors cursor-pointer"
-                                        >
-                                          {locale === "TH" ? "แก้ไข" : "Edit"}
-                                        </button>
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setDeleteUpdateTarget(upd)
-                                          }
-                                          className="inline-flex items-center h-[28px] rounded-[7px] border border-[var(--color-status-error)]/25 bg-white px-2.5 text-[11.5px] font-medium text-[var(--color-status-error)] hover:bg-[var(--color-status-error)]/10 transition-colors cursor-pointer"
-                                        >
-                                          {locale === "TH" ? "ลบ" : "Delete"}
-                                        </button>
-                                      </div>
-                                    )}
-                                  </div>
-                                  <h3 className="text-[16px] font-medium text-[var(--color-secondary)]">
-                                    {upd.title}
-                                  </h3>
-                                  <p className="text-[13.5px] text-black/75 leading-relaxed whitespace-pre-line">
-                                    {upd.summary}
-                                  </p>
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="space-y-3">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="flex flex-wrap items-center gap-2 min-w-0">
-                                    {upd.sprintTitle && (
-                                      <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--color-action)]">
-                                        {upd.sprintTitle}
-                                      </span>
-                                    )}
-                                    <span className="text-[12px] text-[var(--color-text-muted)]">
-                                      {upd.authorName} ·{" "}
-                                      {new Date(
-                                        upd.createdAt
-                                      ).toLocaleDateString()}
-                                    </span>
-                                  </div>
-                                  {isOwner && (
-                                    <div
-                                      className="flex items-center gap-1.5 shrink-0"
-                                      onClick={(e) => e.stopPropagation()}
-                                    >
-                                      <button
-                                        type="button"
-                                        onClick={() => openEditProgressModal(upd)}
-                                        className="inline-flex items-center h-[28px] rounded-[7px] border border-[var(--color-border-subtle)] bg-white px-2.5 text-[11.5px] font-medium text-[var(--color-secondary)] hover:border-black/35 hover:bg-neutral-50 transition-colors cursor-pointer"
-                                      >
-                                        {locale === "TH" ? "แก้ไข" : "Edit"}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => setDeleteUpdateTarget(upd)}
-                                        className="inline-flex items-center h-[28px] rounded-[7px] border border-[var(--color-status-error)]/25 bg-white px-2.5 text-[11.5px] font-medium text-[var(--color-status-error)] hover:bg-[var(--color-status-error)]/10 transition-colors cursor-pointer"
-                                      >
-                                        {locale === "TH" ? "ลบ" : "Delete"}
-                                      </button>
-                                    </div>
-                                  )}
-                                </div>
-                                <div>
-                                  <h3 className="text-[16px] font-medium text-[var(--color-secondary)]">
-                                    {upd.title}
-                                  </h3>
-                                  <p className="mt-1 text-[13.5px] text-black/75 leading-relaxed whitespace-pre-line">
-                                    {upd.summary}
-                                  </p>
-                                </div>
-                                {upd.images.length > 0 && (
-                                  <div
-                                    className={`grid gap-2.5 pt-1 ${
-                                      upd.images.length === 2
-                                        ? "grid-cols-2"
-                                        : "grid-cols-2 sm:grid-cols-3"
-                                    }`}
-                                  >
-                                    {upd.images.map((img) => (
-                                      <div
-                                        key={img.id}
-                                        className="aspect-[16/10] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)]"
-                                      >
-                                        <FullFrameImage
-                                          src={img.dataUrl}
-                                          alt={img.fileName}
-                                        />
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
+                <ProjectProgressFeed
+                  updates={progressUpdates}
+                  locale={locale}
+                  isLoggedIn={isLoggedIn}
+                  isOwner={isOwner}
+                  onCreateUpdate={openCreateProgressModal}
+                  onEditUpdate={openEditProgressModal}
+                  onDeleteUpdate={setDeleteUpdateTarget}
+                  onSelectUpdate={(upd) => {
+                    setSelectedUpdate(upd);
+                    setSelectedUpdatePhotoIdx(0);
+                  }}
+                />
               </div>
 
               {/* Balanced Sticky Right Sidebar (Mobile: appears right BEFORE Comments; Desktop: sticky right column) */}
@@ -1240,31 +878,6 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
           setDeleteUpdateTarget(null);
         }}
       />
-      {/* Full-Screen Gallery Image Lightbox */}
-      {lightboxImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[85] flex items-center justify-center bg-black/85 p-4 animate-fade-in-slide"
-          onClick={() => setLightboxImage(null)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxImage(null)}
-            aria-label={locale === "TH" ? "ปิดรูปภาพ" : "Close image preview"}
-            className="absolute top-4 right-4 inline-flex h-[40px] w-[40px] items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
-          >
-            ✕
-          </button>
-          <img
-            src={lightboxImage.dataUrl}
-            alt={lightboxImage.fileName}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] max-w-[92vw] rounded-[14px] object-contain"
-          />
-        </div>
-      )}
-
       {/* Guest Auth Gate Modal */}
       <AuthGateModal
         open={authGateOpen}
