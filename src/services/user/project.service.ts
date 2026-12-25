@@ -482,16 +482,9 @@ export const projectService = {
 
   async getPublicProjects(): Promise<PublicProjectCatalogItemDto[]> {
     if (USE_MOCK_DATA) {
-      // Only admin-approved (`published`) projects appear on public Explore.
-      // `pending_approval` and `draft` projects stay private to the owner's Profile.
-      const localPublished = readMockProjects()
-        .filter((p) => p.status === "published")
-        .map((p) => ({
-          ...p,
-          raisedThb: 0,
-          creatorAvatarUrl: "/assets/landing/avatar-yosapart.jpg",
-        }));
-      return [...localPublished, ...PUBLIC_PROJECTS_MOCK];
+      // Only admin-approved public catalog projects appear on Explore.
+      // Locally created mock projects remain pending admin approval in Profile > My Projects.
+      return [...PUBLIC_PROJECTS_MOCK];
     }
 
     return apiRequest<PublicProjectCatalogItemDto[]>("/projects", {

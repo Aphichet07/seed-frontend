@@ -312,7 +312,7 @@ export function ExplorePageClient() {
         onRequireAuth={() => openAuthGate("nav")}
       />
 
-      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20">
+      <main className="mx-auto max-w-[1324px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20">
         {/* Logged-in: Interactive 3D Gallery Sphere / Ring Hero; Guest: Compact Header */}
         {isLoggedIn ? (
           <ExploreHeroBanner locale={locale} projects={projects} />

@@ -50,7 +50,7 @@ const IP_RISK_RULES: RiskRule[] = [
     id: "proprietary-formula",
     severity: "medium",
     pattern:
-      /(สูตรลับ|สมการเฉพาะ|อัลกอริทึมลับ|น้ำหนักโมเดล|ชุดข้อมูลลับ|สิทธิบัตร|patent pending|proprietary algorithm|secret formula|exact weights|raw dataset|source code ลับ|architecture blueprint)/i,
+      /(สูตรลับ|สมการเฉพาะ|อัลกอริทึมลับ|ความลับ|น้ำหนักโมเดล|ชุดข้อมูลลับ|สิทธิบัตร|patent pending|proprietary algorithm|secret formula|exact weights|raw dataset|source code ลับ|architecture blueprint|\bsecret\b|\bconfidential\b)/i,
     copy: {
       en: {
         title: "Core IP / proprietary formula details may be over-exposed",

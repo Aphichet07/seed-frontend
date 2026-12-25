@@ -5,27 +5,28 @@ import { Skeleton } from "@/components/shared/Skeleton";
  */
 export default function ExploreLoading() {
   return (
-    <div className="min-h-screen w-full bg-[var(--color-primary)]">
+    <div
+      role="status"
+      aria-label="Loading Explore"
+      className="min-h-screen w-full bg-[var(--color-primary)] overflow-x-clip"
+    >
       {/* Top Navbar Placeholder */}
-      <div className="w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2">
-        <div className="mx-auto max-w-[740px]">
-          <Skeleton className="h-[58px] sm:h-[64px] w-full rounded-full" />
-        </div>
+      <div className="w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 flex items-center justify-center gap-3">
+        <div className="hidden sm:block w-[98px] shrink-0" />
+        <Skeleton className="h-[58px] sm:h-[64px] w-full max-w-[740px] rounded-full" />
+        <Skeleton className="hidden sm:block h-[54px] sm:h-[60px] w-[98px] rounded-full shrink-0" />
       </div>
 
-      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-6">
-        {/* Header */}
-        <div className="space-y-2.5">
-          <Skeleton className="h-9 w-64 sm:w-80 rounded-[10px]" />
-          <Skeleton className="h-5 w-full max-w-[480px] rounded-[8px]" />
-        </div>
+      <main className="mx-auto max-w-[1324px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20 space-y-6">
+        {/* Hero Banner Skeleton */}
+        <Skeleton className="h-[320px] sm:h-[390px] w-full rounded-[14px]" />
 
         {/* Search & Filters Bar */}
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
-            <Skeleton className="h-[44px] flex-1 rounded-[12px]" />
-            <Skeleton className="h-[44px] w-full sm:w-[170px] rounded-[12px]" />
-            <Skeleton className="h-[44px] w-full sm:w-[150px] rounded-[12px]" />
+            <Skeleton className="h-[44px] flex-1 rounded-[11px]" />
+            <Skeleton className="h-[44px] w-full sm:w-[178px] rounded-[11px]" />
+            <Skeleton className="h-[44px] w-full sm:w-[168px] rounded-[11px]" />
           </div>
           <div className="flex items-center gap-2 overflow-hidden">
             {[0, 1, 2, 3, 4].map((idx) => (
