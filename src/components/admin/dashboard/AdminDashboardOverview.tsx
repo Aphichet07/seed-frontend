@@ -14,7 +14,10 @@ import { StatCardsGrid } from "./StatCardsGrid";
  *
  *   ┌ Header ──────────────────────────────── [EN] ┐
  *   ├ Stat │ Stat │ Stat │ Stat                    ┤  1 → 2 (sm) → 4 (xl) cols
- *   ├ Radar (5/12) │ Activity log (7/12)          ┤  stacked below lg
+ *   ├ Radar │ Activity log                         ┤  from 1280px: the radar column is as wide
+ *   │                                              │  as its content (just enough for the 3
+ *   │                                              │  series pills in one row, ≈ 508px), the
+ *   │                                              │  activity log takes the rest; stacked below
  *   └ Priority Action Queue (full width)           ┘  table xl+, cards below
  */
 export function AdminDashboardOverview({
@@ -32,19 +35,16 @@ export function AdminDashboardOverview({
 
       <StatCardsGrid stats={overview.stats} t={t.stats} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 lg:gap-6 min-[1280px]:grid-cols-[auto_minmax(0,1fr)]">
         <CategoryRadarCard
           categories={overview.categories}
           t={t.radar}
           locale={locale}
-          className="lg:col-span-5"
         />
         <ActivityLogCard
           activities={overview.recentActivity}
-          generatedAt={overview.generatedAt}
           t={t.activity}
           locale={locale}
-          className="lg:col-span-7"
         />
       </div>
 

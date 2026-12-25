@@ -4,11 +4,12 @@ import {
   type AdminFundingRequestsDto,
 } from "@/types/admin/funding-requests";
 import type { SupportedLocale } from "@/types/shared";
-import { AdminMasterDetail } from "../AdminMasterDetail";
-import { AdminPageHeader } from "../AdminPageHeader";
-import { AdminReviewProvider } from "../AdminReviewProvider";
-import { ApprovalRequestRow } from "../project-approvals/ApprovalRequestList";
-import { categoryFilterOptions } from "../project-approvals/CategoryFilterChips";
+import { AdminMasterDetail } from "../shared/review/AdminMasterDetail";
+import { AdminQueueOverview } from "../shared/review/AdminQueueOverview";
+import { AdminPageHeader } from "../shared/ui/AdminPageHeader";
+import { AdminReviewProvider } from "../shared/review/AdminReviewProvider";
+import { ApprovalRequestRow } from "../shared/review/ApprovalRequestRow";
+import { categoryFilterOptions } from "../shared/review/category-filter";
 import { FundingRequestDetail } from "./FundingRequestDetail";
 
 /**
@@ -28,9 +29,12 @@ import { FundingRequestDetail } from "./FundingRequestDetail";
 export function FundingRequestsView({
   queue,
   locale,
+  initialId = null,
 }: {
   queue: AdminFundingRequestsDto;
   locale: SupportedLocale;
+  /** Review to open on arrival (`?id=`), e.g. from the Overview's Review button. */
+  initialId?: string | null;
 }) {
   const t = ADMIN_FUNDING_REQUESTS_TRANSLATIONS[locale];
 
@@ -43,14 +47,25 @@ export function FundingRequestsView({
       }))}
     >
       <AdminMasterDetail
-        header={<AdminPageHeader title={t.title} description={t.description} />}
+        header={<AdminPageHeader title={t.title} />}
         filterLabel={t.filterLabel}
         filterOptions={categoryFilterOptions(queue.categories, t.allRequests, locale)}
         sectionLabel={t.queueLabel}
         listLabel={t.listLabel}
         emptyText={t.empty}
         emptyFilterText={t.emptyFilter}
-        selectPrompt={t.selectPrompt}
+        initialSelectedId={initialId}
+        placeholder={
+          <AdminQueueOverview
+            requests={queue.requests}
+            categories={queue.categories}
+            generatedAt={queue.generatedAt}
+            locale={locale}
+            icon="fundingRequests"
+            emptyText={t.empty}
+            t={t.overview}
+          />
+        }
         items={queue.requests.map((request) => ({
           id: request.projectPublicId,
           group: request.categorySlug,

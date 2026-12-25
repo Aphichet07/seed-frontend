@@ -5,7 +5,7 @@ import type { AdminShellTranslations } from "@/i18n/admin/admin-shell.translatio
 import { AdminIcon } from "./AdminIcons";
 
 /** Same width as the desktop rail. */
-const SIDEBAR_WIDTH = "w-[248px]";
+const SIDEBAR_WIDTH = "w-[224px]";
 
 /**
  * Below lg: sticky 56px top bar with a menu button; the sidebar opens as a

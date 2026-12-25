@@ -6,9 +6,9 @@ import type { AdminIconName } from "./AdminIcons";
  */
 export const ADMIN_ROUTES = {
   dashboard: "/admin",
+  logs: "/admin/log",
   projectApprovals: "/admin/project-approvals",
   fundingRequests: "/admin/funding-requests",
-  users: "/admin/users",
 } as const;
 
 export interface AdminNavItem {
@@ -29,6 +29,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
     headingKey: "operations",
     items: [
       { labelKey: "dashboard", href: ADMIN_ROUTES.dashboard, icon: "dashboard" },
+      { labelKey: "logs", href: ADMIN_ROUTES.logs, icon: "logs" },
     ],
   },
   {
@@ -45,10 +46,6 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
         icon: "fundingRequests",
       },
     ],
-  },
-  {
-    headingKey: "management",
-    items: [{ labelKey: "users", href: ADMIN_ROUTES.users, icon: "users" }],
   },
 ];
 

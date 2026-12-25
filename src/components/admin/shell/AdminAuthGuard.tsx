@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { USE_MOCK_DATA } from "@/lib/api-client";
 import {
   buildAdminLoginHref,
   readAdminAccessToken,
@@ -15,6 +16,12 @@ const getServerToken = () => null;
 /**
  * Lets `/admin/*` show only after login.
  * Without a token it redirects to `/login?next=<current admin path>`.
+ *
+ * Mock mode (`NEXT_PUBLIC_USE_MOCK_DATA=true`, the default while the backend
+ * is in development): the gate is skipped and `/admin` opens without a token,
+ * because the mock login page does not return to `?next=`. With the real
+ * backend (`=false`) the gate is on again. The flag is inlined at build time,
+ * so the server and the browser always agree (no hydration mismatch).
  *
  * The page itself is still rendered on the server and sent as HTML; it just
  * stays hidden until the browser has confirmed the token. So once the check
@@ -37,8 +44,10 @@ export function AdminAuthGuard({
   const token = useSyncExternalStore(subscribeToAdminSession, getClientToken, getServerToken);
 
   useEffect(() => {
-    if (token === "") router.replace(buildAdminLoginHref(pathname));
+    if (!USE_MOCK_DATA && token === "") router.replace(buildAdminLoginHref(pathname));
   }, [token, pathname, router]);
+
+  if (USE_MOCK_DATA) return <>{children}</>;
 
   return (
     <>

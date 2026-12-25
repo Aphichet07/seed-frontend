@@ -18,9 +18,9 @@ const KMUTT = {
 
 /** `categories` table — official order. */
 export const MOCK_ADMIN_CATEGORIES: AdminCategoryDto[] = [
-  { slug: "science-tech", nameEn: "Science & Tech", nameTh: "วิทยาศาสตร์และเทคโนโลยี" },
+  { slug: "science-tech", nameEn: "Science / Tech", nameTh: "วิทยาศาสตร์และเทคโนโลยี" },
   { slug: "art-design", nameEn: "Art / Design", nameTh: "ศิลปะและการออกแบบ" },
-  { slug: "film-animation", nameEn: "Film & Animation", nameTh: "ภาพยนตร์และแอนิเมชัน" },
+  { slug: "film-animation", nameEn: "Film / Animation", nameTh: "ภาพยนตร์และแอนิเมชัน" },
   { slug: "game-development", nameEn: "Game Development", nameTh: "พัฒนาเกม" },
 ];
 

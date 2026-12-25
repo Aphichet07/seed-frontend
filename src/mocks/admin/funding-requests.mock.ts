@@ -72,6 +72,11 @@ export const MOCK_ADMIN_FUNDING_REQUESTS_LIST: AdminFundingRequestDto[] = [
     universitySlug: "mahidol",
     submittedAt: "2026-12-22T06:10:00.000Z", // 13:10 — 20 min after its credibility approval
     tools: ["ESP32-CAM", "TensorFlow Lite", "KiCad", "3D Printing (PETG)", "Flutter"],
+    links: [
+      { linkType: "video", url: "https://www.youtube.com/watch?v=Pd4nLv8OpQk" },
+      { linkType: "github", url: "https://github.com/pimchanok-s/dengue-larvae-detector" },
+      { linkType: "demo", url: "https://larvae-detector.vercel.app" },
+    ],
     media: {
       banner: image("med_101", "/assets/admin/mock/collage-iot.png", "Detector prototype on a lab bench"),
       videos: [video("med_102", "/assets/admin/mock/collage-board.png", 134, "Field test walkthrough")],
@@ -87,7 +92,7 @@ export const MOCK_ADMIN_FUNDING_REQUESTS_LIST: AdminFundingRequestDto[] = [
       roundPublicId: "f1b2c3d4-0000-4000-8000-000000000011",
       targetMinor: 1_200_000,
       currency: "THB",
-      durationDays: 30,
+      closesAt: "2027-01-21T16:59:00.000Z", // 21 Jan 2027, 23:59
       minPledgeMinor: 2_000,
     },
     milestones: [
@@ -128,6 +133,10 @@ export const MOCK_ADMIN_FUNDING_REQUESTS_LIST: AdminFundingRequestDto[] = [
     universitySlug: "kku",
     submittedAt: "2026-12-22T03:15:00.000Z", // 10:15
     tools: ["p5.js", "Figma", "Python", "Adobe Illustrator"],
+    links: [
+      { linkType: "website", url: "https://isan-silk-patterns.vercel.app" },
+      { linkType: "figma", url: "https://www.figma.com/design/Is4nS1lK7p/Isan-Silk-Pattern-Generator" },
+    ],
     media: {
       banner: image("med_201", "/assets/admin/mock/portfolio-wave.png", "Generated mudmee pattern"),
       videos: [video("med_202", "/assets/admin/mock/portfolio-character.png", 96, "Weaving a generated pattern")],
@@ -143,7 +152,7 @@ export const MOCK_ADMIN_FUNDING_REQUESTS_LIST: AdminFundingRequestDto[] = [
       roundPublicId: "f1b2c3d4-0000-4000-8000-000000000012",
       targetMinor: 600_000,
       currency: "THB",
-      durationDays: 30,
+      closesAt: "2027-01-23T16:59:00.000Z", // 23 Jan 2027, 23:59
       minPledgeMinor: 2_000,
     },
     milestones: [
@@ -184,6 +193,9 @@ export const MOCK_ADMIN_FUNDING_REQUESTS_LIST: AdminFundingRequestDto[] = [
     universitySlug: "chula",
     submittedAt: "2026-12-21T02:00:00.000Z", // yesterday 09:00
     tools: ["Dragonframe", "Sony A7 III", "DaVinci Resolve", "Plasticine & Armatures", "Reaper"],
+    links: [
+      { linkType: "video", url: "https://vimeo.com/918204551" },
+    ],
     media: {
       banner: image("med_301", "/assets/admin/mock/portfolio-cat-burger.png", "Clay kitchen set"),
       videos: [video("med_302", "/assets/admin/mock/portfolio-boardgame.png", 72, "Animation test reel")],
@@ -199,7 +211,7 @@ export const MOCK_ADMIN_FUNDING_REQUESTS_LIST: AdminFundingRequestDto[] = [
       roundPublicId: "f1b2c3d4-0000-4000-8000-000000000013",
       targetMinor: 800_000,
       currency: "THB",
-      durationDays: 45,
+      closesAt: "2027-02-05T16:59:00.000Z", // 5 Feb 2027, 23:59
       minPledgeMinor: 2_000,
     },
     milestones: [

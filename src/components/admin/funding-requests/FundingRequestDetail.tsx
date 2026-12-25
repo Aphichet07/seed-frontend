@@ -3,12 +3,18 @@ import type { AdminFundingRequestsTranslations } from "@/i18n/admin/admin-fundin
 import type { AdminCategoryDto } from "@/types/admin/project-approvals";
 import type { AdminFundingRequestDto } from "@/types/admin/funding-requests";
 import type { SupportedLocale } from "@/types/shared";
-import { AdminBackButton } from "../AdminMasterDetail";
-import { getAdminCategoryColor, getAdminCategoryName } from "../admin-category";
-import { fillTemplate, formatMinorAmount, formatRelativeTime } from "../dashboard/dashboard-format";
+import { AdminBackButton } from "../shared/review/AdminMasterDetail";
+import { getAdminCategoryColor, getAdminCategoryName } from "../shared/utils/admin-category";
+import {
+  fillTemplate,
+  formatCalendarDate,
+  formatMinorAmount,
+  formatRelativeTime,
+} from "../shared/utils/admin-format";
 import { AdminIcon } from "../shell/AdminIcons";
 import { FundingDecisionPanel } from "./FundingDecisionPanel";
-import { MediaInspector } from "./MediaInspector";
+import { EvidenceLinks } from "../shared/review/EvidenceLinks";
+import { MediaInspector } from "../shared/review/MediaInspector";
 
 interface FundingRequestDetailProps {
   request: AdminFundingRequestDto;
@@ -38,9 +44,9 @@ function SectionHeading({
 /**
  * Review pane for one funding request: one scrollable column that ends with
  * the action footer.
- * Body order: header → media → description → tools → creator → plan (goal
- * card also checks the milestone total) → milestones → micro-funding switch →
- * Reject / Publish.
+ * Body order: header → media → description → tools → evidence links → creator → funding plan
+ * (goal + campaign end date) → milestones, with their total checked against
+ * the goal underneath → micro-funding switch → Reject / Publish.
  *
  * Rendered on the server; the Back link, the media inspector and the
  * micro-funding + Reject / Publish panel are the only browser-side parts.
@@ -115,6 +121,8 @@ export function FundingRequestDetail({
           </ul>
         </section>
 
+        <EvidenceLinks links={request.links} t={t.links} />
+
         <section className="space-y-2">
           <SectionHeading>{t.team.heading}</SectionHeading>
           <div className="rounded-[12px] border border-[var(--color-border-subtle)] p-3">
@@ -167,28 +175,16 @@ export function FundingRequestDetail({
                   amount: money(request.funding.minPledgeMinor),
                 })}
               </p>
-              {/* Milestone budgets checked against the goal, right where the goal is shown */}
-              <p
-                className={`mt-3 border-t border-[var(--color-border-subtle)] pt-3 text-[11px] ${
-                  totalsMatch ? "text-[var(--color-text-muted)]" : "text-[var(--color-status-error)]"
-                }`}
-              >
-                {fillTemplate(t.milestones.total, {
-                  total: money(milestonesTotal),
-                  goal: money(request.funding.targetMinor),
-                })}
-                {!totalsMatch && ` — ${t.milestones.mismatch}`}
-              </p>
             </div>
             <div className="rounded-[12px] border border-[var(--color-border-subtle)] p-4">
-              <p className="text-[12px] text-[var(--color-text-muted)]">{t.plan.duration}</p>
+              <p className="text-[12px] text-[var(--color-text-muted)]">{t.plan.endDate}</p>
               <p className="mt-1 text-[24px] font-medium leading-none text-[var(--color-action)] tabular-nums">
-                {fillTemplate(t.plan.days, {
-                  count: request.funding.durationDays,
-                })}
+                <time dateTime={request.funding.closesAt}>
+                  {formatCalendarDate(request.funding.closesAt, locale).replace(",", "")}
+                </time>
               </p>
               <p className="mt-2 text-[11px] text-[var(--color-text-muted)]">
-                {t.plan.durationCaption}
+                {t.plan.endDateCaption}
               </p>
             </div>
           </div>
@@ -221,6 +217,23 @@ export function FundingRequestDetail({
               </li>
             ))}
           </ol>
+          {/* Sum of every milestone budget, checked against the goal (red when they differ) */}
+          <div
+            className={`flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-[12px] px-4 py-3 text-[13px] ${
+              totalsMatch
+                ? "bg-[var(--color-action)]/[0.06]"
+                : "bg-[var(--color-status-error)]/[0.06] text-[var(--color-status-error)]"
+            }`}
+          >
+            <span className="font-medium">{t.milestones.total}</span>
+            <span className="tabular-nums">
+              <span className="font-medium">{money(milestonesTotal)}</span>{" "}
+              <span className={totalsMatch ? "text-[var(--color-text-muted)]" : undefined}>
+                {fillTemplate(t.milestones.ofGoal, { goal: money(request.funding.targetMinor) })}
+              </span>
+            </span>
+            {!totalsMatch && <p className="w-full text-[12px]">{t.milestones.mismatch}</p>}
+          </div>
         </section>
 
         {/* Micro-funding switch, then Reject / Publish at the very end of the content */}

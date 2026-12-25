@@ -7,7 +7,7 @@ import type { SupportedLocale } from "@/types/shared";
 
 /** `/admin` Dashboard Overview copy. Data (titles, names) comes from the API. */
 export interface AdminDashboardTranslations {
-  header: { title: string; description: string };
+  header: { title: string };
   stats: {
     pendingCredibility: { label: string; caption: string; link: string };
     pendingFunding: { label: string; caption: string; link: string };
@@ -21,15 +21,18 @@ export interface AdminDashboardTranslations {
     empty: string;
     /** `{count}` = number of projects. */
     projects: string;
+    /** Names of the three radar series (legend + tooltip). */
+    series: { submitted: string; credibility: string; funding: string };
+    /** Accessible name of the per-category summary list. */
+    legendLabel: string;
+    /** Accessible name of the series switch above the radar. */
+    switchLabel: string;
   };
   activity: {
     title: string;
     subtitle: string;
+    /** Link to the full log page (`/admin/log`). */
     viewAll: string;
-    /** "View All" dialog. `{count}` = number of entries. */
-    allTitle: string;
-    allSubtitle: string;
-    close: string;
     empty: string;
     scrollAreaLabel: string;
     actions: Record<AdminModerationAction, string>;
@@ -51,14 +54,12 @@ export interface AdminDashboardTranslations {
 export const ADMIN_DASHBOARD_TRANSLATIONS: Record<SupportedLocale, AdminDashboardTranslations> = {
   EN: {
     header: {
-      title: "Dashboard Overview",
-      description:
-        "Real-time moderation queues, university project verification, and simulated micro-funding metrics.",
+      title: "Overview",
     },
     stats: {
       pendingCredibility: {
         label: "Pending Credibility Reviews",
-        caption: "Awaiting evidence & authenticity check",
+        caption: "Awaiting evidence",
         link: "Inspect",
       },
       pendingFunding: {
@@ -74,14 +75,18 @@ export const ADMIN_DASHBOARD_TRANSLATIONS: Record<SupportedLocale, AdminDashboar
       subtitle: "All submitted projects across {count} categories",
       empty: "No category data yet.",
       projects: "{count} projects",
+      series: {
+        submitted: "Submitted projects",
+        credibility: "Pending credibility",
+        funding: "Pending funding",
+      },
+      legendLabel: "Counts per category",
+      switchLabel: "Choose what the radar shows",
     },
     activity: {
       title: "Recent Moderation Activity Log",
       subtitle: "Live audit trail of approvals, funding activations, and rejections",
       viewAll: "View All",
-      allTitle: "Moderation Activity Log",
-      allSubtitle: "All {count} recorded approvals, funding activations, and rejections",
-      close: "Close",
       empty: "No moderation activity yet.",
       scrollAreaLabel: "Moderation activity",
       actions: {
@@ -112,19 +117,17 @@ export const ADMIN_DASHBOARD_TRANSLATIONS: Record<SupportedLocale, AdminDashboar
         action: "Action",
       },
       stages: { credibility: "Credibility", funding: "Funding" },
-      inspect: "Inspect & Review",
+      inspect: "Review",
     },
   },
   TH: {
     header: {
-      title: "ภาพรวมแดชบอร์ด",
-      description:
-        "คิวตรวจสอบแบบเรียลไทม์ การยืนยันโปรเจกต์ของมหาวิทยาลัย และสถิติการระดมทุนขนาดเล็ก (จำลอง)",
+      title: "ภาพรวม",
     },
     stats: {
       pendingCredibility: {
         label: "รอตรวจความน่าเชื่อถือ",
-        caption: "รอตรวจหลักฐานและยืนยันตัวตนนักศึกษา",
+        caption: "รอตรวจหลักฐาน",
         link: "ตรวจสอบ",
       },
       pendingFunding: {
@@ -140,14 +143,18 @@ export const ADMIN_DASHBOARD_TRANSLATIONS: Record<SupportedLocale, AdminDashboar
       subtitle: "โปรเจกต์ที่ส่งเข้ามาทั้งหมดใน {count} หมวดหมู่",
       empty: "ยังไม่มีข้อมูลหมวดหมู่",
       projects: "{count} โปรเจกต์",
+      series: {
+        submitted: "โปรเจกต์ที่ส่งเข้ามา",
+        credibility: "รอตรวจความน่าเชื่อถือ",
+        funding: "รอตรวจแผนระดมทุน",
+      },
+      legendLabel: "จำนวนในแต่ละหมวดหมู่",
+      switchLabel: "เลือกข้อมูลที่จะแสดงในกราฟ",
     },
     activity: {
       title: "บันทึกการตรวจสอบล่าสุด",
       subtitle: "ประวัติการอนุมัติ การเปิดระดมทุน และการปฏิเสธ",
       viewAll: "ดูทั้งหมด",
-      allTitle: "บันทึกการตรวจสอบทั้งหมด",
-      allSubtitle: "การอนุมัติ การเปิดระดมทุน และการปฏิเสธทั้งหมด {count} รายการ",
-      close: "ปิด",
       empty: "ยังไม่มีบันทึกการตรวจสอบ",
       scrollAreaLabel: "บันทึกการตรวจสอบ",
       actions: {
@@ -178,7 +185,7 @@ export const ADMIN_DASHBOARD_TRANSLATIONS: Record<SupportedLocale, AdminDashboar
         action: "ดำเนินการ",
       },
       stages: { credibility: "ความน่าเชื่อถือ", funding: "ระดมทุน" },
-      inspect: "ตรวจสอบและรีวิว",
+      inspect: "รีวิว",
     },
   },
 };

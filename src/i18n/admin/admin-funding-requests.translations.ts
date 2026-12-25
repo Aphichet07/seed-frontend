@@ -1,17 +1,19 @@
+import type { AdminEvidenceLinksCopy } from "@/components/admin/shared/review/EvidenceLinks";
+import type { AdminQueueOverviewCopy } from "@/components/admin/shared/review/AdminQueueOverview";
 import type { AdminFundingRejectionReason } from "@/types/admin/funding-requests";
 import type { SupportedLocale } from "@/types/shared";
 
 /** `/admin/funding-requests` copy. Project content itself comes from the API. */
 export interface AdminFundingRequestsTranslations {
   title: string;
-  description: string;
   filterLabel: string;
   allRequests: string;
   queueLabel: string;
   listLabel: string;
   empty: string;
   emptyFilter: string;
-  selectPrompt: string;
+  /** Empty review pane (before a request is chosen). */
+  overview: AdminQueueOverviewCopy;
   backToQueue: string;
   /** `{date}` = submitted time. */
   submitted: string;
@@ -30,9 +32,20 @@ export interface AdminFundingRequestsTranslations {
     /** `{name}` = image alt text. */
     expand: string;
     closeViewer: string;
+    /** Gallery carousel. */
+    previous: string;
+    next: string;
+    /** `{index}` / `{count}` — the badge on the large image. */
+    position: string;
+    /** `{index}` / `{count}` — spoken version of the badge. */
+    positionLabel: string;
+    thumbnailsLabel: string;
+    /** `{index}` / `{name}` (image alt text). */
+    showImage: string;
   };
   details: { heading: string; /** `{count}` */ characters: string };
   tools: { heading: string };
+  links: AdminEvidenceLinksCopy;
   team: { heading: string; owner: string };
   microFunding: { title: string; /** `{amount}` */ caption: string };
   plan: {
@@ -40,17 +53,18 @@ export interface AdminFundingRequestsTranslations {
     goal: string;
     /** `{amount}` */
     goalCaption: string;
-    duration: string;
-    /** `{count}` */
-    days: string;
-    durationCaption: string;
+    /** `funding_rounds.closes_at` */
+    endDate: string;
+    endDateCaption: string;
   };
   milestones: {
     heading: string;
     /** `{index}` */
     label: string;
-    /** `{total}` / `{goal}` */
+    /** Label of the sum row under the milestones. */
     total: string;
+    /** `{goal}` */
+    ofGoal: string;
     mismatch: string;
   };
   actions: {
@@ -81,19 +95,30 @@ export const ADMIN_FUNDING_REQUESTS_TRANSLATIONS: Record<
 > = {
   EN: {
     title: "Funding Requests (Plans & Milestones)",
-    description:
-      "Review funding goals, campaign length, and milestone budgets before opening a project to micro-funding.",
     filterLabel: "Filter requests by category",
     allRequests: "All Requests",
     queueLabel: "Funding queue",
     listLabel: "Funding requests",
     empty: "No funding requests are waiting.",
     emptyFilter: "No funding requests in this category.",
-    selectPrompt: "Select a funding request to review its plan.",
+    overview: {
+      title: "Select a funding request to start reviewing",
+      description: "Pick one from the list, or start with the request that has waited longest.",
+      waiting: "Waiting",
+      oldest: "Oldest request",
+      byCategory: "By category",
+      checklistHeading: "What to check",
+      checklist: [
+        "The funding goal and minimum pledge are realistic",
+        "Milestones show how the money will be used",
+        "Media and description match the funding plan",
+      ],
+      start: "Review oldest request",
+    },
     backToQueue: "Back to queue",
     submitted: "Submitted {date}",
     media: {
-      heading: "Media & Visual Evidence Inspector",
+      heading: "Media",
       tabsLabel: "Media type",
       banner: "Banner Preview",
       video: "Video ({count})",
@@ -103,31 +128,48 @@ export const ADMIN_FUNDING_REQUESTS_TRANSLATIONS: Record<
       size: "{width}×{height}px",
       expand: "View full image: {name}",
       closeViewer: "Close full image",
+      previous: "Previous image",
+      next: "Next image",
+      position: "{index} / {count}",
+      positionLabel: "Image {index} of {count}",
+      thumbnailsLabel: "Gallery images",
+      showImage: "Show image {index}: {name}",
     },
-    details: { heading: "Project Description & Details", characters: "{count} characters" },
-    tools: { heading: "Tools & Technologies" },
+    details: { heading: "Project Description", characters: "{count} characters" },
+    tools: { heading: "Tools" },
+    links: {
+      heading: "Evidence Links",
+      video: "Presentation Video URL",
+      videoHint: "YouTube / Vimeo",
+      evidence: "Evidence Link",
+      evidenceHint: "GitHub Repo / Deployed URL",
+      design: "Design / Prototype Link",
+      designHint: "Figma",
+      missing: "Not provided",
+      open: "Open {label} in a new tab",
+    },
     team: { heading: "Creator", owner: "Project owner" },
     microFunding: {
       title: "Enable Micro-Funding (Open for Donation)",
       caption: "Allow supporters to back this project starting at {amount}",
     },
     plan: {
-      heading: "Funding Plan & Milestones",
+      heading: "Funding plan",
       goal: "Target Funding Goal",
       goalCaption: "Min. pledge {amount} · Simulated payment",
-      duration: "Campaign Duration",
-      days: "{count} Days",
-      durationCaption: "Auto-closes when the deadline is reached",
+      endDate: "Campaign End Date",
+      endDateCaption: "Auto-closes when the deadline is reached",
     },
     milestones: {
-      heading: "Funding Utilization Plan & Milestones",
+      heading: "Milestones",
       label: "Milestone {index}",
-      total: "Milestones total {total} of {goal} goal",
+      total: "Milestones total",
+      ofGoal: "of {goal} goal",
       mismatch: "Milestone budgets do not add up to the goal.",
     },
     actions: {
       reject: "Reject & Comments",
-      publish: "Publish Project",
+      publish: "Approve",
       published: "Published",
       publishedWithFunding: "Published and opened for micro-funding.",
       rejected: "Rejected",
@@ -155,19 +197,30 @@ export const ADMIN_FUNDING_REQUESTS_TRANSLATIONS: Record<
   },
   TH: {
     title: "คำขอระดมทุน (แผนและเป้าหมายย่อย)",
-    description:
-      "ตรวจเป้าหมายการระดมทุน ระยะเวลาแคมเปญ และงบของแต่ละเป้าหมายย่อยก่อนเปิดรับการสนับสนุน",
     filterLabel: "กรองคำขอตามหมวดหมู่",
     allRequests: "คำขอทั้งหมด",
     queueLabel: "คิวคำขอระดมทุน",
     listLabel: "รายการคำขอระดมทุน",
     empty: "ไม่มีคำขอระดมทุนที่รออยู่",
     emptyFilter: "ไม่มีคำขอระดมทุนในหมวดหมู่นี้",
-    selectPrompt: "เลือกคำขอระดมทุนเพื่อตรวจแผน",
+    overview: {
+      title: "เลือกคำขอระดมทุนเพื่อเริ่มตรวจ",
+      description: "เลือกจากรายการด้านซ้าย หรือเริ่มจากคำขอที่รอนานที่สุด",
+      waiting: "รอตรวจ",
+      oldest: "รอนานที่สุด",
+      byCategory: "แยกตามหมวดหมู่",
+      checklistHeading: "สิ่งที่ต้องตรวจ",
+      checklist: [
+        "เป้าหมายระดมทุนและยอดสนับสนุนขั้นต่ำสมเหตุสมผล",
+        "ไมล์สโตนบอกได้ว่าจะใช้เงินอย่างไร",
+        "สื่อและรายละเอียดตรงกับแผนระดมทุน",
+      ],
+      start: "ตรวจคำขอที่รอนานที่สุด",
+    },
     backToQueue: "กลับไปที่คิว",
     submitted: "ส่งเมื่อ {date}",
     media: {
-      heading: "ตรวจสื่อและหลักฐานภาพ",
+      heading: "สื่อ",
       tabsLabel: "ประเภทสื่อ",
       banner: "ภาพแบนเนอร์",
       video: "วิดีโอ ({count})",
@@ -177,31 +230,48 @@ export const ADMIN_FUNDING_REQUESTS_TRANSLATIONS: Record<
       size: "{width}×{height}px",
       expand: "ดูภาพเต็ม: {name}",
       closeViewer: "ปิดภาพเต็ม",
+      previous: "ภาพก่อนหน้า",
+      next: "ภาพถัดไป",
+      position: "{index} / {count}",
+      positionLabel: "ภาพที่ {index} จาก {count}",
+      thumbnailsLabel: "ภาพในแกลเลอรี",
+      showImage: "แสดงภาพที่ {index}: {name}",
     },
     details: { heading: "รายละเอียดโปรเจกต์", characters: "{count} ตัวอักษร" },
-    tools: { heading: "เครื่องมือและเทคโนโลยี" },
+    tools: { heading: "เครื่องมือ" },
+    links: {
+      heading: "ลิงก์หลักฐาน",
+      video: "ลิงก์วิดีโอนำเสนอ",
+      videoHint: "YouTube / Vimeo",
+      evidence: "ลิงก์หลักฐาน",
+      evidenceHint: "GitHub Repo / เว็บที่ deploy แล้ว",
+      design: "ลิงก์งานออกแบบ / ต้นแบบ",
+      designHint: "Figma",
+      missing: "ไม่ได้ระบุ",
+      open: "เปิด {label} ในแท็บใหม่",
+    },
     team: { heading: "ผู้สร้าง", owner: "เจ้าของโปรเจกต์" },
     microFunding: {
       title: "เปิดระดมทุนขนาดเล็ก (รับการสนับสนุน)",
       caption: "ให้ผู้สนับสนุนร่วมสนับสนุนโปรเจกต์นี้ได้ตั้งแต่ {amount}",
     },
     plan: {
-      heading: "แผนการระดมทุนและเป้าหมายย่อย",
+      heading: "แผนการระดมทุน",
       goal: "เป้าหมายการระดมทุน",
       goalCaption: "สนับสนุนขั้นต่ำ {amount} · ระบบชำระเงินจำลอง",
-      duration: "ระยะเวลาแคมเปญ",
-      days: "{count} วัน",
-      durationCaption: "ปิดรับอัตโนมัติเมื่อครบกำหนด",
+      endDate: "วันปิดแคมเปญ",
+      endDateCaption: "ปิดรับอัตโนมัติเมื่อครบกำหนด",
     },
     milestones: {
-      heading: "แผนการใช้เงินและเป้าหมายย่อย",
+      heading: "เป้าหมายย่อย",
       label: "เป้าหมายย่อยที่ {index}",
-      total: "รวมทุกเป้าหมายย่อย {total} จากเป้าหมาย {goal}",
+      total: "รวมทุกเป้าหมายย่อย",
+      ofGoal: "จากเป้าหมาย {goal}",
       mismatch: "งบของเป้าหมายย่อยรวมกันไม่เท่ากับเป้าหมาย",
     },
     actions: {
       reject: "ปฏิเสธและแสดงความเห็น",
-      publish: "เผยแพร่โปรเจกต์",
+      publish: "อนุมัติ",
       published: "เผยแพร่แล้ว",
       publishedWithFunding: "เผยแพร่และเปิดระดมทุนแล้ว",
       rejected: "ปฏิเสธแล้ว",

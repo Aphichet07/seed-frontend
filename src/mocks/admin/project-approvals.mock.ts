@@ -31,6 +31,11 @@ const DETAILS: Record<string, ApprovalDetail> = {
     description:
       "The controller reads EC, pH and water temperature every 30 seconds and doses nutrient A/B and pH-down automatically, so a family-sized hydroponic rack stays healthy without daily manual testing. A LINE notification warns the grower when a tank runs low. We have run a prototype on the KMUTT rooftop garden for six weeks and logged a 22% faster lettuce harvest compared with hand dosing.",
     tools: ["ESP32", "C++", "Arduino IDE", "Node-RED", "Fusion 360"],
+    links: [
+      { linkType: "video", url: "https://www.youtube.com/watch?v=hYd8oNc4TrQ" },
+      { linkType: "github", url: "https://github.com/pawat-srisuk/hydro-nutrient-controller" },
+      { linkType: "figma", url: "https://www.figma.com/design/H7dRq2LmP0/Hydro-Controller-App" },
+    ],
     media: {
       banner: mockImage("med_a101", "/assets/admin/mock/collage-iot.png", "Controller mounted on a hydroponic rack"),
       videos: [mockVideo("med_a102", "/assets/admin/mock/collage-board.png", 88, "Dosing demo")],
@@ -57,6 +62,11 @@ const DETAILS: Record<string, ApprovalDetail> = {
     description:
       "Yaowarat Neon is an interactive generative art installation that archives 42 historic Thai-Chinese neon signs from Bangkok's Chinatown before urban redevelopment erases them. Using TouchDesigner, custom GLSL shaders, and depth sensors, passersby physically ripple and remix glowing kinetic letterforms accompanied by ambient street-food market soundscapes.",
     tools: ["TouchDesigner", "p5.js", "GLSL Shaders", "Figma", "Glyphs 3", "Kinect Azure"],
+    links: [
+      { linkType: "video", url: "https://vimeo.com/912450387" },
+      { linkType: "website", url: "https://yaowarat-neon.vercel.app" },
+      { linkType: "figma", url: "https://www.figma.com/design/Yw9nE0nT4p/Yaowarat-Neon-Typeface" },
+    ],
     media: {
       banner: mockImage("med_a201", "/assets/admin/mock/portfolio-wave.png", "Projection of kinetic neon type"),
       videos: [mockVideo("med_a202", "/assets/admin/mock/portfolio-character.png", 105, "Installation walkthrough")],
@@ -87,6 +97,9 @@ const DETAILS: Record<string, ApprovalDetail> = {
     description:
       "Shot over twelve nights on the Tha Tien – Wat Arun crossing, the film follows a deckhand in his final week before the route closes. We filmed on a Sony FX3 with natural river light only and recorded real ferry sound for the score. The rough cut is finished; we are submitting the trailer, two stills and the production log as evidence.",
     tools: ["Sony FX3", "DaVinci Resolve", "Adobe Audition", "Frame.io"],
+    links: [
+      { linkType: "video", url: "https://vimeo.com/905512334" },
+    ],
     media: {
       banner: mockImage("med_a301", "/assets/admin/mock/portfolio-character.png", "Ferry deck at night"),
       videos: [mockVideo("med_a302", "/assets/admin/mock/portfolio-character.png", 74, "Trailer")],
@@ -109,6 +122,11 @@ const DETAILS: Record<string, ApprovalDetail> = {
     description:
       "Tuktuk Drift is a 3–5 minute arcade racer: drift through Yaowarat, Khao San and Sukhumvit sois, pick up passengers and beat the rain. The vertical slice has one full district, online leaderboards and controller support. We are asking reviewers to check our Itch.io build link and the playtest survey from 48 students.",
     tools: ["Unity", "C#", "Blender", "FMOD", "Itch.io"],
+    links: [
+      { linkType: "video", url: "https://www.youtube.com/watch?v=Tk7dR1fTq2s" },
+      { linkType: "demo", url: "https://tanapon-r.itch.io/tuktuk-drift" },
+      { linkType: "github", url: "https://github.com/tanapon-r/tuktuk-drift" },
+    ],
     media: {
       banner: mockImage("med_a401", "/assets/admin/mock/portfolio-boardgame.png", "Race through a soi"),
       videos: [],

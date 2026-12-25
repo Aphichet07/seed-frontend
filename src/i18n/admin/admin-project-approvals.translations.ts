@@ -1,4 +1,6 @@
-import type { AdminRejectDialogCopy } from "@/components/admin/AdminRejectDialog";
+import type { AdminQueueOverviewCopy } from "@/components/admin/shared/review/AdminQueueOverview";
+import type { AdminEvidenceLinksCopy } from "@/components/admin/shared/review/EvidenceLinks";
+import type { AdminRejectDialogCopy } from "@/components/admin/shared/review/AdminRejectDialog";
 import type { AdminProjectRejectionReason } from "@/types/admin/project-approvals";
 import type { SupportedLocale } from "@/types/shared";
 import {
@@ -9,14 +11,14 @@ import {
 /** `/admin/project-approvals` copy. Project content itself comes from the API. */
 export interface AdminProjectApprovalsTranslations {
   title: string;
-  description: string;
   filterLabel: string;
   allRequests: string;
   queueLabel: string;
   listLabel: string;
   empty: string;
   emptyFilter: string;
-  selectPrompt: string;
+  /** Empty review pane (before a request is chosen). */
+  overview: AdminQueueOverviewCopy;
   backToQueue: string;
   /** `{date}` · `{time}` */
   submitted: string;
@@ -25,6 +27,8 @@ export interface AdminProjectApprovalsTranslations {
   /** `{count}` / `{limit}` */
   details: { heading: string; characters: string };
   tools: { heading: string };
+  /** Evidence links (`project_links`), grouped like the creator's submit form. */
+  links: AdminEvidenceLinksCopy;
   creator: {
     heading: string;
     /** `{year}` */
@@ -50,29 +54,51 @@ export const ADMIN_PROJECT_APPROVALS_TRANSLATIONS: Record<
 > = {
   EN: {
     title: "Project Approvals (Credibility & Evidence)",
-    description:
-      "Verify student authenticity (.ac.th), external evidence links, and media constraints before publishing.",
     filterLabel: "Filter requests by category",
     allRequests: "All Requests",
     queueLabel: "Approval queue",
     listLabel: "Project requests",
     empty: "No projects are waiting for approval.",
     emptyFilter: "No project requests in this category.",
-    selectPrompt: "Select a project request to review it for approval.",
+    overview: {
+      title: "Select a request to start reviewing",
+      description: "Pick one from the list, or start with the request that has waited longest.",
+      waiting: "Waiting",
+      oldest: "Oldest request",
+      byCategory: "By category",
+      checklistHeading: "What to check",
+      checklist: [
+        "The creator signs in with a university (.ac.th) email",
+        "Evidence links open and match the project",
+        "Banner, video and gallery follow the media rules",
+      ],
+      start: "Review oldest request",
+    },
     backToQueue: "Back to queue",
     submitted: "Submitted {date} · {time}",
     media: ADMIN_FUNDING_REQUESTS_TRANSLATIONS.EN.media,
-    details: { heading: "Project Description & Details", characters: "{count} / {limit} chars" },
-    tools: { heading: "Tools & Technologies" },
+    details: { heading: "Project Description", characters: "{count} / {limit} chars" },
+    tools: { heading: "Tools" },
+    links: {
+      heading: "Evidence Links",
+      video: "Presentation Video URL",
+      videoHint: "YouTube / Vimeo",
+      evidence: "Evidence Link",
+      evidenceHint: "GitHub Repo / Deployed URL",
+      design: "Design / Prototype Link",
+      designHint: "Figma",
+      missing: "Not provided",
+      open: "Open {label} in a new tab",
+    },
     creator: {
-      heading: "Creator & Team",
+      heading: "Team",
       year: "Year {year}",
       teammates: "Teammates ({count}):",
       noTeammates: "Solo project",
     },
     actions: {
       reject: "Reject & Comments",
-      publish: "Publish Project",
+      publish: "Approve",
       published: "Published",
       publishedNote: "Passed the credibility check and is now public.",
       rejected: "Rejected",
@@ -99,29 +125,51 @@ export const ADMIN_PROJECT_APPROVALS_TRANSLATIONS: Record<
   },
   TH: {
     title: "อนุมัติโปรเจกต์ (ความน่าเชื่อถือและหลักฐาน)",
-    description:
-      "ตรวจยืนยันตัวตนนักศึกษา (.ac.th) ลิงก์หลักฐานภายนอก และข้อกำหนดของสื่อก่อนเผยแพร่",
     filterLabel: "กรองคำขอตามหมวดหมู่",
     allRequests: "คำขอทั้งหมด",
     queueLabel: "คิวรออนุมัติ",
     listLabel: "รายการคำขอ",
     empty: "ไม่มีโปรเจกต์ที่รออนุมัติ",
     emptyFilter: "ไม่มีคำขอในหมวดหมู่นี้",
-    selectPrompt: "เลือกคำขอโปรเจกต์เพื่อตรวจสอบและอนุมัติ",
+    overview: {
+      title: "เลือกคำขอเพื่อเริ่มตรวจสอบ",
+      description: "เลือกจากรายการด้านซ้าย หรือเริ่มจากคำขอที่รอนานที่สุด",
+      waiting: "รอตรวจ",
+      oldest: "รอนานที่สุด",
+      byCategory: "แยกตามหมวดหมู่",
+      checklistHeading: "สิ่งที่ต้องตรวจ",
+      checklist: [
+        "ผู้สร้างใช้อีเมลมหาวิทยาลัย (.ac.th)",
+        "ลิงก์หลักฐานเปิดได้และตรงกับโปรเจกต์",
+        "แบนเนอร์ วิดีโอ และแกลเลอรีเป็นไปตามข้อกำหนดสื่อ",
+      ],
+      start: "ตรวจคำขอที่รอนานที่สุด",
+    },
     backToQueue: "กลับไปที่คิว",
     submitted: "ส่งเมื่อ {date} · {time}",
     media: ADMIN_FUNDING_REQUESTS_TRANSLATIONS.TH.media,
     details: { heading: "รายละเอียดโปรเจกต์", characters: "{count} / {limit} ตัวอักษร" },
-    tools: { heading: "เครื่องมือและเทคโนโลยี" },
+    tools: { heading: "เครื่องมือ" },
+    links: {
+      heading: "ลิงก์หลักฐาน",
+      video: "ลิงก์วิดีโอนำเสนอ",
+      videoHint: "YouTube / Vimeo",
+      evidence: "ลิงก์หลักฐาน",
+      evidenceHint: "GitHub Repo / เว็บที่ deploy แล้ว",
+      design: "ลิงก์งานออกแบบ / ต้นแบบ",
+      designHint: "Figma",
+      missing: "ไม่ได้ระบุ",
+      open: "เปิด {label} ในแท็บใหม่",
+    },
     creator: {
-      heading: "ผู้สร้างและทีม",
+      heading: "ทีม",
       year: "ปี {year}",
       teammates: "สมาชิกทีม ({count}):",
       noTeammates: "ทำคนเดียว",
     },
     actions: {
       reject: "ปฏิเสธและแสดงความคิดเห็น",
-      publish: "เผยแพร่โปรเจกต์",
+      publish: "อนุมัติ",
       published: "เผยแพร่แล้ว",
       publishedNote: "ผ่านการตรวจความน่าเชื่อถือและแสดงต่อสาธารณะแล้ว",
       rejected: "ปฏิเสธแล้ว",

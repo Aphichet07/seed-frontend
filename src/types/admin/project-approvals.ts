@@ -55,6 +55,18 @@ export interface AdminProjectTeammateDto {
   email: string;
 }
 
+/**
+ * `project_links` row the creator added as evidence. The submit form has three
+ * fields: presentation video (`video`), evidence (`github`, `demo` or
+ * `website`) and design / prototype (`figma`).
+ */
+export interface AdminProjectLinkDto {
+  /** `project_links.link_type` */
+  linkType: "video" | "github" | "demo" | "website" | "figma";
+  /** `project_links.url` (http/https) */
+  url: string;
+}
+
 /** Everything the credibility review pane shows for one request. */
 export interface AdminProjectApprovalDetailDto extends AdminProjectApprovalRequestDto {
   /** `projects.tagline` (≤ 280 chars) */
@@ -63,6 +75,8 @@ export interface AdminProjectApprovalDetailDto extends AdminProjectApprovalReque
   description: string;
   /** `tags.name` via `project_tags`. */
   tools: string[];
+  /** `project_links`, in `sort_order`. */
+  links: AdminProjectLinkDto[];
   /** `project_media` — same shape as on Funding Requests. */
   media: AdminFundingRequestDto["media"];
   creator: {

@@ -4,7 +4,7 @@ import type { AdminDashboardTranslations } from "@/i18n/admin/admin-dashboard.tr
 import type { AdminDashboardStatsDto } from "@/types/admin/dashboard";
 import { AdminIcon } from "../shell/AdminIcons";
 import { ADMIN_ROUTES } from "../shell/admin-nav.config";
-import { currencyPrefix } from "./dashboard-format";
+import { currencyPrefix } from "../shared/utils/admin-format";
 
 interface StatCard {
   key: string;

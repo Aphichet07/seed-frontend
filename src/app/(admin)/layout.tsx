@@ -5,10 +5,14 @@ import { AdminShell } from "@/components/admin/shell/AdminShell";
 import { ADMIN_SHELL_TRANSLATIONS } from "@/i18n/admin/admin-shell.translations";
 import { adminDashboardService } from "@/services/admin/admin-dashboard.service";
 import { getAdminLocale } from "@/services/admin/admin-locale.server";
+import { getAdminSidebarCollapsed } from "@/services/admin/admin-sidebar.server";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard — SEEDS",
   description: "SEEDS Admin & Verification Management Workspace",
+  // Tab icon: the existing SEEDS logo, centred in a square (logo-seeds.svg is
+  // 42×27 with preserveAspectRatio="none", so used as-is it would stretch).
+  icons: { icon: { url: "/assets/admin/favicon-seeds.svg", type: "image/svg+xml" } },
 };
 
 /**
@@ -20,16 +24,17 @@ export default async function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [admin, locale] = await Promise.all([
+  const [admin, locale, sidebarCollapsed] = await Promise.all([
     adminDashboardService.getCurrentAdmin(),
     getAdminLocale(),
+    getAdminSidebarCollapsed(),
   ]);
   const t = ADMIN_SHELL_TRANSLATIONS[locale];
 
   return (
     <AdminLocaleProvider locale={locale}>
       <AdminAuthGuard checkingLabel={t.session.checking} redirectingLabel={t.session.redirecting}>
-        <AdminShell admin={admin} locale={locale}>
+        <AdminShell admin={admin} locale={locale} sidebarCollapsed={sidebarCollapsed}>
           {children}
         </AdminShell>
       </AdminAuthGuard>

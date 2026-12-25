@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { AdminDashboardOverview } from "@/components/admin/dashboard/AdminDashboardOverview";
+import { AdminDashboardOverview } from "@/components/admin/dashboard";
 import { adminDashboardService } from "@/services/admin/admin-dashboard.service";
 import { getAdminLocale } from "@/services/admin/admin-locale.server";
 
 export const metadata: Metadata = {
-  title: "Dashboard Overview — SEEDS Admin",
+  title: "Overview — SEEDS Admin",
 };
 
 export default async function AdminDashboardPage() {

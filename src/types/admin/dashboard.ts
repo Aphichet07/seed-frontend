@@ -40,15 +40,20 @@ export interface AdminDashboardStatsDto {
 }
 
 /**
- * `categories` row + COUNT(projects) for the radar chart.
+ * `categories` row + per-category counts for the radar chart (three series).
  * The chart draws one axis per item, so the backend may return any number of
- * categories in any order; `projectCount` must be a non-negative integer.
+ * categories in any order; every count must be a non-negative integer.
  */
 export interface AdminCategoryProjectCountDto {
   slug: AdminCategorySlug;
   nameEn: string;
   nameTh: string;
+  /** COUNT(projects) submitted in this category. */
   projectCount: number;
+  /** Projects in this category waiting for the credibility check (Project Approvals queue). */
+  pendingCredibilityCount: number;
+  /** Funding plans in this category waiting for review (Funding Requests queue). */
+  pendingFundingCount: number;
 }
 
 /**
@@ -75,6 +80,8 @@ interface AdminModerationActivityBase {
   id: string;
   /** `projects.title` */
   projectTitle: string;
+  /** `users.display_name` of the admin who made the decision (`users.is_admin`). */
+  adminDisplayName: string;
   /** ISO-8601 timestamp. */
   occurredAt: string;
 }
@@ -135,4 +142,11 @@ export interface AdminDashboardOverviewDto {
   categories: AdminCategoryProjectCountDto[];
   recentActivity: AdminModerationActivityDto[];
   priorityQueue: AdminPriorityQueueItemDto[];
+}
+
+/** `/admin/log` — the full moderation log, newest first. */
+export interface AdminModerationLogDto {
+  /** Server time the snapshot was built; day headings are computed from this. */
+  generatedAt: string;
+  entries: AdminModerationActivityDto[];
 }

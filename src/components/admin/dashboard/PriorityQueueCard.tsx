@@ -6,11 +6,11 @@ import type {
   AdminReviewStage,
 } from "@/types/admin/dashboard";
 import type { SupportedLocale } from "@/types/shared";
-import { getAdminCategoryColor, getAdminCategoryName } from "../admin-category";
+import { getAdminCategoryColor, getAdminCategoryName } from "../shared/utils/admin-category";
 import { AdminIcon } from "../shell/AdminIcons";
 import { ADMIN_ROUTES } from "../shell/admin-nav.config";
 import { DashboardCard } from "./DashboardCard";
-import { formatRelativeTime } from "./dashboard-format";
+import { formatRelativeTime } from "../shared/utils/admin-format";
 
 const STAGE_HREF: Record<AdminReviewStage, string> = {
   credibility: ADMIN_ROUTES.projectApprovals,
@@ -29,24 +29,27 @@ interface PriorityQueueCardProps {
  * Primary CTA in the site's own button language (landing hero "Explore" CTA +
  * /profile "Save Changes"), rebuilt here rather than imported:
  * - action-blue rounded rectangle (8px corners, as in the Figma) with white
- *   text and the soft blue drop shadow,
- * - hover: darker blue (--color-action-hover), lifts 2px, shadow deepens,
- *   a white shimmer sweeps across and the arrow nudges right,
+ *   text, no drop shadow,
+ * - hover: darker blue (--color-action-hover), lifts 2px,
+ *   and the arrow nudges right (no shimmer),
  * - press: settles back and shrinks 2%; reduced motion keeps colours only.
  */
 function InspectLink({
   stage,
+  projectId,
   label,
   className = "",
 }: {
   stage: AdminReviewStage;
+  /** Opens this project's review straight away (`?id=` on the queue page). */
+  projectId: string;
   label: string;
   className?: string;
 }) {
   return (
     <Link
-      href={STAGE_HREF[stage]}
-      className={`group relative inline-flex h-9 items-center justify-center gap-1.5 overflow-hidden whitespace-nowrap rounded-[8px] bg-[var(--color-action)] pl-4 pr-3.5 text-[12px] font-medium text-[var(--color-primary)] shadow-[0_8px_18px_-8px_rgba(29,108,226,0.55)] transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-action-hover)] hover:shadow-[0_12px_24px_-10px_rgba(29,108,226,0.65)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)]/40 focus-visible:ring-offset-2 motion-reduce:hover:translate-y-0 after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-[45%] after:bg-[linear-gradient(90deg,transparent_0%,rgba(255,255,255,0.28)_50%,transparent_100%)] after:content-[''] after:[transform:translateX(-120%)_skewX(-18deg)] hover:after:[transform:translateX(260%)_skewX(-18deg)] hover:after:transition-transform hover:after:duration-[850ms] hover:after:ease-[ease] motion-reduce:after:hidden ${className}`}
+      href={`${STAGE_HREF[stage]}?id=${encodeURIComponent(projectId)}`}
+      className={`group inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[8px] bg-[var(--color-action)] pl-4 pr-3.5 text-[12px] font-medium text-[var(--color-primary)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-[var(--color-action-hover)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)]/40 focus-visible:ring-offset-2 motion-reduce:hover:translate-y-0 ${className}`}
     >
       {label}
       <AdminIcon
@@ -133,7 +136,7 @@ export function PriorityQueueCard({
                       </time>
                     </td>
                     <td className="py-3 text-center">
-                      <InspectLink stage={item.reviewStage} label={t.inspect} />
+                      <InspectLink stage={item.reviewStage} projectId={item.projectPublicId} label={t.inspect} />
                     </td>
                   </tr>
                 ))}
@@ -170,7 +173,12 @@ export function PriorityQueueCard({
                     </dd>
                   </div>
                 </dl>
-                <InspectLink stage={item.reviewStage} label={t.inspect} className="mt-auto w-full" />
+                <InspectLink
+                  stage={item.reviewStage}
+                  projectId={item.projectPublicId}
+                  label={t.inspect}
+                  className="mt-auto w-full"
+                />
               </li>
             ))}
           </ul>

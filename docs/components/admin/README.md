@@ -1,114 +1,137 @@
 # คู่มือโครงสร้าง Component — ฝั่ง Admin (`/admin`)
 
-พื้นที่นี้แยกไว้เฉพาะสำหรับทีม Frontend ฝั่ง **Admin** เพื่อลด Git Merge Conflict กับฝั่ง User
+พื้นที่นี้แยกไว้เฉพาะสำหรับทีม Frontend ฝั่ง **Admin** เพื่อลด Git Merge Conflict กับฝั่ง User  
+ไฟล์ Layout หลัก (Route): `src/app/(admin)/layout.tsx`
 
-## โฟลเดอร์ที่ฝั่ง Admin รับผิดชอบ
-- **Routes & Layout:** `src/app/(admin)/layout.tsx`, `src/app/(admin)/admin/...`
-- **Components:** `src/components/admin/`
-- **API Services:** `src/services/admin/` (เรียกใช้ `apiRequest` จาก `@/lib/api-client`)
-- **Types / DTOs:** `src/types/admin/`
-- **Mock Data:** `src/mocks/admin/`
-- **Translations:** `src/i18n/admin/`
-- **Component Docs:** `docs/components/admin/`
+---
 
-## ของที่ใช้ร่วมกับฝั่ง User ได้เลย (ไม่ต้องสร้างซ้ำ)
-- สีและฟอนต์จาก Design System: `@/styles/design-tokens` และ `src/app/globals.css`
-- HTTP Client สำหรับต่อ Backend repo: `@/lib/api-client`
-- Shared Types: `@/types/shared`
-- Shared Animations: `@/components/shared`
+## หน้าทั้งหมด (ต้อง login ก่อน)
 
-## Routes (ต้อง login ก่อน)
-| Path | หน้า | ไฟล์ |
-|---|---|---|
-| `/admin` | Dashboard Overview | `src/app/(admin)/admin/page.tsx` |
-| `/admin/project-approvals` | Project Approvals (คิว + รายละเอียด + reject dialog) | `src/app/(admin)/admin/project-approvals/page.tsx` |
-| `/admin/funding-requests` | Funding Requests (คิว + รายละเอียด + reject dialog) | `src/app/(admin)/admin/funding-requests/page.tsx` |
-| `/admin/users` | Users & Verification (รายชื่อ + โปรไฟล์ + ระงับบัญชี) | `src/app/(admin)/admin/users/page.tsx` |
+| Path | หน้า | ไฟล์ Route | คู่มือ |
+| :--- | :--- | :--- | :--- |
+| `/admin` | Overview | `src/app/(admin)/admin/page.tsx` | [dashboard-page.md](dashboard-page.md) |
+| `/admin/log` | Moderation Log | `src/app/(admin)/admin/log/page.tsx` | [logs-page.md](logs-page.md) |
+| `/admin/project-approvals` | Project Approvals | `src/app/(admin)/admin/project-approvals/page.tsx` | [project-approvals-page.md](project-approvals-page.md) |
+| `/admin/funding-requests` | Funding Requests | `src/app/(admin)/admin/funding-requests/page.tsx` | [funding-requests-page.md](funding-requests-page.md) |
 
-Path ทั้งหมดอยู่ที่ `ADMIN_ROUTES` ใน `src/components/admin/shell/admin-nav.config.ts`
+Path ทั้งหมดอยู่ที่ `ADMIN_ROUTES` ใน `src/components/admin/shell/admin-nav.config.ts` ทุกหน้าเรียก `await connection()` จึง render ใหม่ทุก request (ไม่แช่ข้อมูลไว้ตอน build) และ `loading.tsx` แสดง Skeleton ระหว่างโหลด
 
-## Server / Client (ทำให้ไม่หนักเครื่องผู้ใช้)
-- ทุกหน้า render ที่ server เป็น Server Component: layout, shell, sidebar, header, การ์ด dashboard, แถวในรายการ และช่องรีวิวทั้งหมด เลือกภาษาและจัดรูปแบบวันที่และเงินเสร็จที่ server แล้วส่งมาเป็น HTML ที่ประกอบเสร็จแล้ว browser จึงไม่ต้องโหลดตารางคำแปลทั้ง 2 ภาษา ฟังก์ชันจัดรูปแบบ หรือโค้ดที่ใช้สร้างหน้า
-- `"use client"` ใช้เฉพาะชิ้นที่ต้องโต้ตอบจริง (client island):
-  - shell: `AdminAuthGuard`, `AdminLocaleProvider`, `AdminLocaleSwitch`, `AdminNavLinks` (ไฮไลต์เมนูตาม path), `AdminMobileNav` (drawer)
-  - ของกลาง: `AdminAnimateIn` (header เลื่อนขึ้น), `AdminScrollFadeArea`, `AdminMasterDetail` (ตัวกรอง + เลือกแถว + animation), `AdminBackButton`, `AdminReviewProvider` + `AdminDecisionFooter` (ผลการตัดสิน + reject dialog), `AdminDialog`, `AdminRejectDialog`, `AdminImageLightbox`
-  - dashboard: `CategoryRadarChart` (hover + intro), `ActivityLogViewAll` (ปุ่ม View All + popup), `AnimatedCounter` (ตัวนับ จาก `components/shared`)
-  - funding-requests: `MediaInspector`, `FundingDecisionPanel` (ช่อง micro-funding + Reject / Publish)
-  - users: `UserAccountState.tsx` (`UserAccountProvider`, `UserStatusSwitch`, `UserAccountActions`)
-- เนื้อหาที่ server render แล้ว (เช่นช่องรีวิว หรือเนื้อหาใน popup View All) ส่งเข้าไปใน client island ผ่าน props หรือ `children` (`AdminMasterDetail.items[].detail`, `ActivityLogViewAll children`) island แค่เลือกว่าจะแสดงอันไหน
-- ข้อควรระวัง: ไฟล์ที่มี `"use client"` ให้ export แค่ component และ type ค่าคงที่ที่ server ต้องใช้ให้ไว้ในไฟล์ที่ไม่มี `"use client"` (เช่น `ADMIN_FILTER_ALL` อยู่ใน `AdminFilterChips.tsx`)
-- Intro ของ radar ใช้ SVG `<animate>` ที่เริ่มครั้งเดียว ไม่ได้ setState ทุกเฟรม
-- เมื่อต่อ backend จริงแล้วรายการยาวมาก ควรเปลี่ยนให้ server ส่งเฉพาะรายละเอียดของรายการที่เลือก (เช่น `?id=` แล้ว render ช่องรีวิวที่ server) แทนการ render ช่องรีวิวทุกรายการไว้ล่วงหน้า
+---
 
-## Login gate
-`src/app/(admin)/layout.tsx` ครอบทุกหน้าด้วย `AdminAuthGuard` → `AdminShell`
-- ไม่มี token (`localStorage.seeds_access_token`) → redirect ไป `/login?next=<path เดิม>`
-- หน้ายัง render ที่ server และส่งมาเป็น HTML เพียงแต่ซ่อนไว้ (`hidden`) จนกว่า browser จะตรวจ token เสร็จ พอผ่านแล้วหน้าจึงขึ้นทันทีโดยไม่ต้องสร้างใหม่จาก JavaScript
-- เป็นแค่ด่านฝั่ง UI เพราะ token อยู่ใน localStorage (ไม่มี cookie ให้ server ตรวจ) การป้องกันจริงต้องทำที่ backend โดยเช็ก `users.is_admin`
+## แผนผังตำแหน่งบนหน้าจอ (ทุกหน้าใช้กรอบเดียวกัน)
 
-## Dashboard components (`src/components/admin/dashboard/`)
-- `AdminDashboardOverview` — ประกอบทั้งหน้า
-- `DashboardHeader`, `StatCardsGrid`, `CategoryRadarCard`, `ActivityLogCard`, `PriorityQueueCard`, `DashboardCard` (กรอบการ์ดที่ใช้ร่วมกัน)
-- ข้อมูล: `adminDashboardService` (`src/services/admin/admin-dashboard.service.ts`) → ตอนนี้คืนค่า mock จาก `src/mocks/admin/dashboard.mock.ts`
-- Types: `src/types/admin/dashboard.ts` (ชื่อ field อิงจาก database schema)
-- `CategoryRadarCard` วาดแกนตามจำนวน category ที่ได้รับ (ตั้งแต่ 3 ขึ้นไป) และคำนวณสเกลวงแหวนใหม่จากข้อมูลทุกครั้ง ถ้าได้น้อยกว่า 3 จะแสดงแค่ legend ถ้าไม่มีข้อมูลจะแสดง empty state
-- `page.tsx` เรียก `await connection()` เพื่อ render ใหม่ทุก request ข้อมูลจาก backend จึงไม่ถูกแช่ไว้ตอน build
+```text
+┌ [ AdminSidebar 224px ] ┬ [ เนื้อหาของแต่ละหน้า (สูงสุด 1200px) ] ─────────────┐
+│ 1. โลโก้ SEEDS + Admin  │ [ AdminPageHeader ]  ← ชื่อหน้า + ปุ่ม EN/TH (ไม่มีคำอธิบาย) │
+│ 2. OPERATIONS           │                                                    │
+│    Overview, Log        │  ...เนื้อหาของหน้า (ดูคู่มือแต่ละหน้า)...              │
+│ 3. APPROVAL QUEUES      │                                                    │
+│    Project Approvals,   │                                                    │
+│    Funding Requests     │                                                    │
+│ 4. [ Log out ]          │                                                    │
+│ 5. [ การ์ดแอดมิน ]       │                                                    │
+└─ (ปุ่มเปิด/ปิด ◐ ที่ขอบขวา) ┴────────────────────────────────────────────────────┘
+มือถือ (ต่ำกว่า lg): แถบบนมีโลโก้ + ปุ่ม ☰ เปิด Sidebar เป็น Drawer
+```
 
-## Project Approvals components (`src/components/admin/project-approvals/`)
-- `ProjectApprovalsView` (server): ประกอบทั้งหน้าผ่าน `AdminReviewProvider` + `AdminMasterDetail` ในโครงเดียวกับ Funding Requests คือ header → ตัวกรองหมวดหมู่ (กดได้) → panel 2 ฝั่ง (รายการ | ช่องรีวิว) เก็บผลการตัดสินไว้ใน state เท่านั้น
-- `ProjectApprovalDetail`: header → Media Inspector → รายละเอียด (นับตัวอักษรเทียบ 500 ซึ่งเป็นกติกาฝั่ง UI ไม่มีใน DB) → เครื่องมือ → ผู้สร้างและทีม (มหาวิทยาลัย, คณะ, ชั้นปี, เมือง, สมาชิกทีมจาก `project_members`) → ปุ่ม Reject / Publish ท้ายสุด ปุ่ม Publish กดได้ทันที ไม่ต้องติ๊กอะไรก่อน
-- เหตุผลการ reject: `ADMIN_PROJECT_REJECTION_REASONS` ใน `src/types/admin/project-approvals.ts`
-- `CategoryFilterChips.tsx` (`categoryFilterOptions()` สร้างตัวเลือกตัวกรองหมวดหมู่) และ `ApprovalRequestList.tsx` (`ApprovalRequestRow` เนื้อหา 1 แถว) ใช้ร่วมกับ Funding Requests
-- ข้อมูล: `adminProjectApprovalsService` → `src/mocks/admin/project-approvals.mock.ts` (เพิ่มรายละเอียดลงบนชุดกลางใน `shared.mock.ts` ตัวเลข "Pending Credibility Reviews" บน dashboard จึงเท่ากับจำนวนรายการในหน้านี้เสมอ)
+---
 
-## ภาษา EN / TH
-- ภาษาที่เลือกเก็บไว้ใน localStorage key `seeds_locale` (key เดียวกับฝั่ง User) และคัดลอกลง cookie `seeds_admin_locale` (`Path=/admin` จึงไม่ถูกส่งไปหน้าฝั่ง User) เพื่อให้ server render เป็นภาษานั้นได้ (`src/services/admin/admin-locale.ts`, `admin-locale.server.ts` → `getAdminLocale()`)
-- `shell/AdminLocaleProvider` ทำหน้าที่ดังนี้
-  - กดเปลี่ยนภาษา: บันทึกค่า แล้วเรียก `router.refresh()` ให้ server render ใหม่ state ฝั่ง client เช่นแถวที่เลือก ตัวกรอง และผลการตัดสินยังอยู่ครบ
-  - ถ้าฝั่ง User หรือแท็บอื่นเปลี่ยนภาษาไว้ ตอนเปิดหน้าจะ sync cookie ให้เอง
-- ปุ่มเปลี่ยนภาษาใช้ `LanguageSwitcher` ของเดิมจาก `components/user/shared` ผ่าน `shell/AdminLocaleSwitch`
-- คำแปล: `src/i18n/admin/` (`admin-shell`, `admin-dashboard`, `admin-project-approvals`, `admin-funding-requests`, `admin-users`)
-- ข้อมูลจาก API ใช้คอลัมน์ `name_th` / `name_en` ของ category และ university ส่วน activity log เก็บเป็นรหัส (action, reason, ยอดเงิน) แล้วนำไปประกอบเป็นประโยคตามภาษาที่เลือก
+## ระยะและขนาดหลัก (Desktop 1440px)
 
-## สีและ animation ของ Dashboard
-- สีหมวดหมู่ใช้ `getAdminCategoryColor()` (`components/admin/admin-category.ts`) ซึ่งดึงจาก `DESIGN_TOKENS.colors.category` ถ้าเจอหมวดที่ไม่มีใน token จะใช้สีดำ
-- Radar: แสดงตัวเลขเมื่อ hover หรือ focus จุดหรือ legend และตอนโหลดหน้ากราฟจะขยายออกจากจุดกลาง (ปิดเองเมื่อผู้ใช้ตั้ง reduced motion)
-- Header: ชื่อหน้าและคำอธิบายเลื่อนขึ้นจากด้านล่างตอนโหลดหรือรีเฟรชหน้า (`AdminPageHeader animateIn`) ใช้ค่าเดียวกับ hero ของหน้า landing (`fadeInSlide`: 450ms, ขึ้นจาก 12px, scale 0.99→1, `cubic-bezier(0.22,1,0.36,1)`) เขียนใหม่ด้วย Web Animations API
-- Stat cards: ตัวเลขเป็นสี action (สีเดียวกับเส้นของกราฟ radar) และนับขึ้นด้วย `AnimatedCounter` จาก `components/shared` เนื้อหาเรียงจากด้านบน (ชื่อ → ตัวเลข → คำอธิบาย) ลิงก์อยู่มุมล่างขวา (`mt-auto`) จึงอยู่ระดับเดียวกันทุกการ์ด
-- ปุ่ม Inspect & Review: สี่เหลี่ยมขอบมน 8px สี action พร้อมเงาฟ้า เวลา hover สีเข้มขึ้น ลอยขึ้น 2px มีแสง shimmer วิ่งผ่าน และลูกศรเลื่อนไปทางขวา ได้แรงบันดาลใจจากปุ่ม CTA ใน hero ของหน้า landing และปุ่ม Save Changes
-- Activity log: เลื่อนดูได้เฉพาะในการ์ด ซ่อน scrollbar และขอบบน/ล่างจางลงเมื่อมีรายการเลยขอบออกไป (`use-scroll-fade.ts`) กด "View All" จะเปิด popup แสดงบันทึกทั้งหมด แบ่งกลุ่มตามวัน (วันนี้ / เมื่อวาน / วันที่)
+| ส่วน | ค่า |
+| :--- | :--- |
+| Sidebar | กว้าง `224px` (ปิดแล้วเหลือแถบไอคอน `72px`), Drawer มือถือกว้าง `224px` |
+| โลโก้ | `46×30px` (ขนาดเดียวกับ Navbar ฝั่ง User) |
+| หัวข้อกลุ่มเมนู (OPERATIONS / APPROVAL QUEUES) | ตัวอักษร `9px` ตัวพิมพ์ใหญ่ สีจาง |
+| ปุ่มเปิด/ปิด Sidebar | ปุ่มกลม `36px` ยื่นออกจากขอบขวาครึ่งปุ่ม ตรงเส้นใต้โลโก้ |
+| การ์ดแอดมิน | Avatar `32px` อยู่ล่างสุด ปุ่ม Log out อยู่เหนือการ์ด |
+| เนื้อหา | สูงสุด `1200px` อยู่กลางจอ, ขอบ `40px` (Tablet `24px`, มือถือ `16px`) |
+| ชื่อหน้า (h1) | `32px` (มือถือ `26px`) |
 
-## Funding Requests components (`src/components/admin/funding-requests/`)
-- `FundingRequestsView` (server): ประกอบทั้งหน้าผ่าน `AdminReviewProvider` + `AdminMasterDetail` แถวที่เลือกและผลการตัดสิน (เผยแพร่/ปฏิเสธ) เก็บไว้ใน state ฝั่ง client เท่านั้น เพราะยังเป็น mock
-- `FundingRequestDetail`: ช่องรีวิวทางขวา การ์ด Target Funding Goal แสดงยอดรวม milestone เทียบกับเป้าด้วย ช่อง Enable Micro-Funding อยู่ก่อนปุ่ม Reject / Publish ซึ่งอยู่ท้ายสุดของเนื้อหา (ไม่ได้ปักไว้) ต้องเลื่อนลงจนสุดก่อนจึงจะเห็นปุ่ม
-- `MediaInspector`: สลับดู Banner / Video / Gallery ได้ มี pill เลื่อนตามแท็บที่เลือก และเนื้อหาเปลี่ยนแบบ fade + scale + เบลอแล้วค่อยชัด
-- `FundingDecisionPanel` (client): ช่อง Enable Micro-Funding + ปุ่ม Reject / Publish
-- Reject dialog: `AdminReviewProvider` เปิด `AdminRejectDialog` ส่วนกลางพร้อมเหตุผล `ADMIN_FUNDING_REJECTION_REASONS` เลือกได้หลายข้อ และพิมพ์ข้อเสนอแนะได้ไม่เกิน 500 ตัวอักษร
-- ใช้ร่วมกับ Project Approvals: `ApprovalRequestRow`, `categoryFilterOptions()`
-- ของกลางที่เพิ่ม: `AdminCheckbox`, `use-enter-animation.ts` (ทำ animation ด้วย Web Animations API จึงไม่ต้องแก้ globals.css)
-- Mock: `src/mocks/admin/funding-requests.mock.ts` มี 3 โปรเจกต์ ซึ่งตรงกับการ์ด "Pending Funding Requests" บน dashboard และ Priority Queue ของ dashboard รวม 2 คิวแล้วแสดง 5 รายการล่าสุด
-- ปุ่ม Publish: ถ้ายังไม่ติ๊ก "Enable Micro-Funding" ปุ่มจะดูจางเหมือน disabled (`aria-disabled`) แต่ยังกดได้ กดแล้วจะเลื่อนไปที่ช่อง micro-funding, focus checkbox, ขึ้นกรอบเรืองแสงสีฟ้าพร้อมสั่นเล็กน้อย และยังไม่เผยแพร่ ปุ่มอยู่ใน `AdminReviewActions.tsx` (คัดลอกจาก Save Changes ใน `/profile`)
-- ปุ่มหมวดหมู่ (`categoryFilterOptions()` → `AdminFilterChips` ใน `AdminMasterDetail`) ใช้กรองคิวได้ หน้าตาคัดลอกจากปุ่มหมวดหมู่ในหน้า landing (TalentShowcaseSection) โดยไม่ได้ import ปกติเป็นพื้นขาว มีจุดสีหมวด และขอบกับตัวอักษรเข้มขึ้นเมื่อ hover ตัวที่เลือกจะเป็นพื้นสีหมวด ตัวอักษรขาว มีเงา และเมื่อเปลี่ยนหมวด รายการจะเลื่อนเข้ามาแบบ fadeInSlide ถ้าเปลี่ยนหมวดแล้วโปรเจกต์ที่เปิดดูอยู่ไม่อยู่ในหมวดนั้น ช่องรีวิวจะปิด
-- รูปใน Media Inspector ไม่ถูกครอป: แสดงทั้งภาพด้วย `object-contain` บนพื้นหลังที่เป็นภาพเดียวกันแบบเบลอ (Banner และ Gallery ทั้งสองหน้า) ขนาด pixel (`project_media.width/height`) จะขึ้นที่มุมซ้ายบนเฉพาะตอน hover และมีปุ่มขยายที่มุมขวาล่าง กดแล้วเปิดภาพเต็มกลางจอด้วย `AdminImageLightbox` ปิดได้ด้วย × มุมขวาบน, Escape หรือคลิกนอกภาพ บนจอสัมผัสปุ่มขยายจะแสดงตลอด
-- วิดีโอ: ถ้ามี URL ของไฟล์จริง (`project_media.storage_key`) จะเล่นด้วย `<video controls>` และใช้ภาพจาก `thumbnail_key` เป็นปก ตอนนี้ mock ยังไม่มีไฟล์วิดีโอ (`url` ว่าง) จึงแสดงแค่ภาพตัวอย่างพร้อมปุ่ม play
+---
 
-## Users & Verification (`src/components/admin/users/`)
-- `UsersView` (server): ประกอบทั้งหน้าผ่าน `UserAccountProvider` + `AdminMasterDetail` (โครงเดียวกับ Funding Requests) มีตัวกรองบทบาท All Users / Student Creator / Supporter เก็บผลระงับหรือเปิดใช้บัญชีไว้ใน state เท่านั้น
-- `UserList.tsx` (`UserListRow`): server เตรียมเวลาและป้ายสถานะไว้ทั้งแบบปกติและแบบถูกระงับ แล้ว `UserStatusSwitch` เลือกแสดงตามผล Suspend / Reactivate แต่ละแถวแสดง บทบาท, เวลาใช้งานล่าสุดหรือเวลาที่ถูกระงับ, ชื่อ, ป้ายสถานะ (Verified / Unverified / Suspended) และบรรทัดรอง ถ้าเป็นนักศึกษาจะเป็นมหาวิทยาลัยกับคณะ (ชั้นปี) ถ้าเป็นผู้สนับสนุนจะเป็นอีเมลกับเมือง
-- `UserDetail`: ส่วนหัว → การตรวจโดเมนมหาวิทยาลัยหรือการยืนยันอีเมล → ข้อมูลโปรไฟล์ → สรุปผลงาน → โปรเจกต์ที่เกี่ยวข้องหรือที่สนับสนุน → ปุ่ม Suspend / Reactivate ท้ายสุด (Suspend ต้องยืนยันใน `AdminDialog` ก่อน)
-- `user-helpers.ts`: คำนวณชั้นปีจาก `student_profiles.graduation_year` (สมมติว่าหลักสูตร 4 ปี และปีการศึกษาเริ่มเดือนสิงหาคม), ป้ายสถานะ และตรวจว่าอีเมลอยู่บนโดเมน `university_sso_configs.email_domain` หรือไม่
-- ข้อมูล: `adminUsersService` → `src/mocks/admin/users.mock.ts` (ผูกกับ mock หน้าอื่น: Pawat ↔ Hydroponic ที่รอตรวจ, Pimchanok ↔ Dengue ที่รอเปิดระดมทุน, Pawarit ↔ Campus Parking ที่ถูก reject)
-- ข้อมูลที่ schema ยังไม่มี (ดูใน `src/types/admin/users.ts`): `city`, เวลาที่ถูกระงับบัญชี และหมวดหมู่ที่นักศึกษาสนใจ
+## Component ของกรอบหน้า (`src/components/admin/shell/`)
 
-## ของกลางใน `src/components/admin/`
-- `AdminPageHeader` (server): หัวหน้าแต่ละหน้า ใส่ `animateIn` ได้ (`AdminAnimateIn`)
-- `AdminMasterDetail` (client): กรอบรายการ | ช่องรีวิว ที่ใช้ร่วมกันใน Project Approvals, Funding Requests และ Users มีตัวกรอง การเลือกแถว animation และปุ่ม Back บนจอเล็ก (`AdminBackButton`)
-- `AdminReviewProvider` + `AdminDecisionFooter` (client): เก็บผลการตัดสินและเปิด reject dialog
-- `AdminDialog`: popup ที่ render ผ่าน portal ไปที่ `<body>` เบลอทั้งหน้าด้านหลัง ปุ่ม × เป็นสี่เหลี่ยมขอบมนและอยู่ในส่วนที่เลื่อน จึงเลื่อนหายไปพร้อมหัวข้อ ซ่อน scrollbar และขอบจาง ปิดได้ด้วย × / Escape / คลิกด้านนอก
-- `AdminFilterChips`: ปุ่มกรองแบบเลือกได้ทีละอัน ในสไตล์ของหน้า landing สีค่อยๆ เปลี่ยนภายใน 300ms และจุดสีค่อยๆ หดหาย ปุ่มข้างๆ จึงไม่กระตุก
-- `use-stagger-enter.ts`: เมื่อเปลี่ยนตัวกรอง แถวในรายการจะค่อยๆ ปรากฏและเลื่อนขึ้น 8px ทีละแถว (520ms, หน่วงแถวละ 45ms) ใช้ใน Project Approvals, Funding Requests และ Users
-- `AdminRejectDialog`: popup Reject & Comments ที่ใช้ร่วมกัน ส่งรายการเหตุผลเข้าไปได้
-- `AdminReviewActions`: `RejectButton`, `PublishButton` (รองรับ `locked`) และ `DecisionStatus`
-- `AdminSelectableRow`: แถวในรายการที่กดเลือกได้ (พื้นฟ้าอ่อนและแถบซ้าย) ใช้ใน Funding Requests และ Users
-- `AdminStatusBadge`: ป้ายสถานะที่ใช้สี status จาก design-tokens
-- `AdminCheckbox`, `use-enter-animation.ts` (เริ่มใน layout effect จึงไม่กระพริบ), `use-scroll-fade.ts`
+| Component | ไฟล์ | ตำแหน่งบนหน้าจอ / หน้าที่ | ประเภท |
+| :--- | :--- | :--- | :--- |
+| **AdminLayout** | `src/app/(admin)/layout.tsx` | อ่าน admin, ภาษา และสถานะ Sidebar ที่ server แล้วครอบ `AdminLocaleProvider` → `AdminAuthGuard` → `AdminShell` + ตั้ง favicon `/assets/admin/favicon-seeds.svg` | Server |
+| **AdminShell** | `shell/AdminShell.tsx` | กรอบ Sidebar + พื้นที่เนื้อหา, วางปุ่มเปิด/ปิด | Server |
+| **AdminShellFrame** | `shell/AdminShellFrame.tsx` | ใส่ `data-sidebar="expanded/collapsed"` ให้ส่วนอื่นเปลี่ยนรูปแบบด้วย class `lg:group-data-[sidebar=collapsed]/shell:*` | Client |
+| **AdminSidebar** | `shell/AdminSidebar.tsx` | โลโก้ (`/assets/admin/logo-seeds.svg`) + ป้าย Admin, เมนู, ปุ่ม Log out และการ์ดแอดมิน | Server |
+| **AdminSidebarToggle** | `shell/AdminSidebarToggle.tsx` | ปุ่มเปิด/ปิด Sidebar บันทึกลง cookie `seeds_admin_sidebar` | Client |
+| **AdminNavLinks** | `shell/AdminNavLinks.tsx` | เมนูแบ่งกลุ่ม ไฮไลต์เมนูตาม path ปัจจุบัน (ตอนปิด Sidebar ชื่อเมนูขึ้นเป็น tooltip) | Client |
+| **AdminMobileNav** | `shell/AdminMobileNav.tsx` | แถบบน + Drawer บนมือถือ | Client |
+| **AdminLogoutButton** | `shell/AdminLogoutButton.tsx` | ปุ่มขอบแดง hover เป็นพื้นแดง กดแล้วไป `/login` (ยังไม่ได้ลบ token จริง) | Server |
+| **AdminAuthGuard** | `shell/AdminAuthGuard.tsx` | ไม่มี token → ไป `/login?next=<path>` ข้ามการตรวจเมื่อ `NEXT_PUBLIC_USE_MOCK_DATA=true` | Client |
+| **AdminLocaleProvider** | `shell/AdminLocaleProvider.tsx` | เปลี่ยนภาษาแล้ว `router.refresh()` ให้ server render ใหม่ (state ฝั่ง client ยังอยู่) | Client |
+| **AdminLocaleSwitch** | `shell/AdminLocaleSwitch.tsx` | ปุ่ม EN/TH ใช้ `LanguageSwitcher` จาก `components/user/shared` | Client |
+| **AdminIcons** | `shell/AdminIcons.tsx` | ไอคอนเส้นทั้งหมดของฝั่ง Admin (`<AdminIcon name="…" />`) | Server |
+| **admin-nav.config** | `shell/admin-nav.config.ts` | `ADMIN_ROUTES` และ `ADMIN_NAV_SECTIONS` (กลุ่มเมนู) — แก้เมนูที่ไฟล์นี้ที่เดียว | Config |
+
+---
+
+## ของกลางที่ใช้หลายหน้า (`src/components/admin/shared/`)
+
+| Component | ไฟล์ | หน้าที่ | ใช้ในหน้า |
+| :--- | :--- | :--- | :--- |
+| **AdminPageHeader** | `ui/AdminPageHeader.tsx` | ชื่อหน้า + ปุ่มภาษา (ไม่มีคำอธิบาย ไม่มี animation) | ทุกหน้า |
+| **AdminActivityRow** | `ui/AdminActivityRow.tsx` | แถวบันทึก 1 รายการ + `ADMIN_ACTIVITY_TABLE_COLUMNS` (คอลัมน์ วันที่ / เวลา ตรงกันทุกแถวด้วย CSS subgrid) | Overview, Log |
+| **AdminFilterChips** | `ui/AdminFilterChips.tsx` | ปุ่มกรองเลือกได้ทีละอัน (คัดลอกแบบจากปุ่มหมวดหน้า Landing) ตัวที่เลือกเป็นพื้นสี จุดสีหดหาย + `ADMIN_FILTER_ALL` | Approvals, Funding, Log |
+| **AdminDialog** | `ui/AdminDialog.tsx` | Popup ผ่าน portal เบลอฉากหลัง ปุ่ม × hover เป็นแดง (ไม่ลอยขึ้น) ปิดด้วย × / Escape / คลิกด้านนอก | Approvals, Funding |
+| **AdminImageLightbox** | `ui/AdminImageLightbox.tsx` | ดูภาพเต็มจอ | Approvals, Funding |
+| **AdminSelectableRow** | `ui/AdminSelectableRow.tsx` | แถวที่กดเลือกได้ (พื้นฟ้าอ่อน + แถบซ้าย เต็มขอบ) | Approvals, Funding |
+| **AdminScrollFadeArea** | `ui/AdminScrollFadeArea.tsx` | กล่องเลื่อนซ่อน scrollbar ขอบบน/ล่างจาง | Overview |
+| **AdminCheckbox** | `ui/AdminCheckbox.tsx` | Checkbox ของฝั่ง Admin | Funding, Reject dialog |
+| **AdminMasterDetail** | `review/AdminMasterDetail.tsx` | กรอบ "รายการ \| ช่องรีวิว" + ตัวกรอง + เลือกแถว + เปิดด้วย `?id=` (`initialSelectedId`) + `AdminBackButton`, `AdminOpenReviewButton` | Approvals, Funding |
+| **AdminQueueOverview** | `review/AdminQueueOverview.tsx` | ช่องรีวิวตอนยังไม่เลือกคำขอ: ตัวเลขคิว, What to check, ปุ่ม Review oldest request | Approvals, Funding |
+| **AdminReviewProvider** | `review/AdminReviewProvider.tsx` | เก็บผลการตัดสิน (state ฝั่ง client) และเปิด Reject dialog | Approvals, Funding |
+| **AdminDecisionFooter** | `review/AdminDecisionFooter.tsx` | ปุ่ม Reject / Approve ท้ายช่องรีวิว | Approvals |
+| **AdminReviewActions** | `review/AdminReviewActions.tsx` | `RejectButton`, `PublishButton` (ข้อความ Approve, รองรับ `locked`), `DecisionStatus` | Approvals, Funding |
+| **AdminRejectDialog** | `review/AdminRejectDialog.tsx` | Reject & Comments: เลือกเหตุผลได้หลายข้อ + ข้อเสนอแนะไม่เกิน 500 ตัวอักษร | Approvals, Funding |
+| **MediaInspector** | `review/MediaInspector.tsx` | แท็บ Banner / Video / Gallery (เลื่อนเข้าตามทิศแท็บที่กด) + Gallery carousel | Approvals, Funding |
+| **EvidenceLinks** | `review/EvidenceLinks.tsx` | ลิงก์หลักฐาน 3 ช่องจาก `project_links` | Approvals, Funding |
+| **ApprovalRequestRow** | `review/ApprovalRequestRow.tsx` | เนื้อหาแถวในคิว (ชื่อ, ผู้สร้าง, มหาวิทยาลัย, หมวด, เวลา) | Approvals, Funding |
+| **category-filter** | `review/category-filter.ts` | `categoryFilterOptions()` สร้างตัวเลือก All + หมวดทั้งหมด | Approvals, Funding |
+| **use-enter-animation** | `hooks/use-enter-animation.ts` | เล่น animation ตอน key เปลี่ยน (เริ่มใน layout effect จึงไม่กระพริบ) ใช้ใน AdminMasterDetail, AdminDialog, AdminImageLightbox | Approvals, Funding |
+| **use-scroll-fade** | `hooks/use-scroll-fade.ts` | คำนวณขอบจางของกล่องเลื่อน (ใช้ใน AdminScrollFadeArea, AdminDialog) | Overview, Approvals, Funding |
+| **use-stagger-enter** | `hooks/use-stagger-enter.ts` | แถวค่อยๆ ปรากฏทีละแถวเมื่อเปลี่ยนตัวกรอง | Approvals, Funding, Log |
+| **admin-category** | `utils/admin-category.ts` | `getAdminCategoryColor()` (สีจาก design tokens) และ `getAdminCategoryName()` (TH/EN, เขียน "&" เป็น "/") | หลายหน้า |
+| **admin-format** | `utils/admin-format.ts` | จัดรูปแบบเงิน (สตางค์ → บาท), วันที่, เวลา (Asia/Bangkok) และ `fillTemplate()` | ทุกหน้า |
+
+เพิ่มไฟล์ใหม่: ใช้หน้าเดียว → ไว้ในโฟลเดอร์หน้านั้น, ใช้ตั้งแต่ 2 หน้าขึ้นไป → ไว้ใน `shared/` ตามประเภท แต่ละหน้ามี `index.ts` เป็นทางเข้า (`page.tsx` import จาก `@/components/admin/<หน้า>`) การย้ายไฟล์ใน `components/` ไม่กระทบ URL
+
+---
+
+## Server / Client
+
+- Render ที่ server เป็นหลัก: เลือกภาษาและจัดรูปแบบวันที่/เงินเสร็จที่ server browser จึงไม่ต้องโหลดคำแปลทั้ง 2 ภาษา
+- `"use client"` เฉพาะส่วนที่โต้ตอบจริง (คอลัมน์ "ประเภท" ในตารางด้านบน และ `CategoryRadarChart`, `ModerationLogList`, `FundingDecisionPanel`)
+- เนื้อหาที่ server render แล้วส่งเข้า client island ผ่าน props เช่น `AdminMasterDetail.items[].detail`, `ModerationLogList.entries[].row`
+- ไฟล์ที่มี `"use client"` ให้ export แค่ component และ type ค่าคงที่ที่ server ใช้ต้องอยู่ไฟล์ที่ไม่มี `"use client"` (เช่น `ADMIN_FILTER_ALL`)
+
+---
+
+## ไฟล์ข้อมูล, แปลภาษา และการเชื่อมต่อ Backend Repo (NestJS)
+
+| ประเภท | ไฟล์ | หน้าที่ |
+| :--- | :--- | :--- |
+| **Design Tokens** | `src/styles/design-tokens.ts` | สีและตัวอักษรทั้งหมด (ฝั่ง Admin ใช้จากไฟล์นี้เท่านั้น) |
+| **DTOs** | `src/types/admin/dashboard.ts`, `project-approvals.ts`, `funding-requests.ts` | โครงข้อมูลตาม `database_schema.pdf` |
+| **Mock Data** | `src/mocks/admin/*.mock.ts` | ข้อมูลจำลองของทุกหน้า เวลาอ้างอิง `MOCK_ADMIN_GENERATED_AT` = 22 ธ.ค. 2026 14:30 (กรุงเทพ) ใช้เฉพาะฝั่ง Admin |
+| **Services** | `src/services/admin/admin-*.service.ts` | ดึงข้อมูลแต่ละหน้า ตอนนี้คืน Mock — **Backend ยังไม่มี Endpoint ฝั่ง Admin** |
+| **Locale** | `src/services/admin/admin-locale.ts`, `admin-locale.server.ts` | ภาษาเก็บใน localStorage `seeds_locale` (key เดียวกับฝั่ง User) + cookie `seeds_admin_locale` (`Path=/admin`) ให้ server อ่านด้วย `getAdminLocale()` |
+| **Sidebar** | `src/services/admin/admin-sidebar.ts`, `admin-sidebar.server.ts` | cookie `seeds_admin_sidebar` ให้ server render ความกว้าง Sidebar ถูกตั้งแต่แรก |
+| **Session** | `src/services/admin/admin-session.ts` | อ่าน token `seeds_access_token` และสร้างลิงก์ `/login?next=` |
+| **Translations** | `src/i18n/admin/admin-shell`, `admin-dashboard`, `admin-logs`, `admin-project-approvals`, `admin-funding-requests` | ข้อความ EN / TH ของแต่ละส่วน |
+| **ของเพื่อนในทีม** | `src/services/admin/admin.service.ts`, `src/types/admin/admin.ts` | Template เริ่มต้น (`GET /admin/projects/pending`) ยังไม่มีหน้าไหนใช้ — เก็บไว้ ไม่ได้ลบ |
+
+ของที่ใช้ร่วมกับฝั่ง User: `@/lib/api-client`, `@/types/shared`, `@/components/shared` (เช่น `AnimatedCounter`, `Skeleton`)
+
+---
+
+## สิ่งที่ยังต้องทำต่อ
+
+- [ ] Endpoint ฝั่ง Admin ใน Backend (คิวรอตรวจ, อนุมัติ/ปฏิเสธ, audit log) แล้วเปลี่ยน Service จาก Mock
+- [ ] ปุ่ม Log out ให้ลบ token จริง (`authService.logout()`)
+- [ ] ป้องกันฝั่ง Backend ด้วย `users.is_admin` (`AdminAuthGuard` เป็นแค่ด่านฝั่ง UI)
+- [ ] อัปเดต Skeleton ใน `src/app/(admin)/loading.tsx` ให้ตรงกับ layout ปัจจุบัน (ยังมีบรรทัดคำอธิบายและคอลัมน์ radar แบบเดิม)

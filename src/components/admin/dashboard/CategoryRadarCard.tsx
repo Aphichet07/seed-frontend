@@ -1,10 +1,10 @@
 import type { AdminDashboardTranslations } from "@/i18n/admin/admin-dashboard.translations";
 import type { AdminCategoryProjectCountDto } from "@/types/admin/dashboard";
 import type { SupportedLocale } from "@/types/shared";
-import { getAdminCategoryColor, getAdminCategoryName } from "../admin-category";
+import { getAdminCategoryColor, getAdminCategoryName } from "../shared/utils/admin-category";
 import { CategoryRadarChart, type CategoryRadarDatum } from "./CategoryRadarChart";
 import { DashboardCard } from "./DashboardCard";
-import { fillTemplate } from "./dashboard-format";
+import { fillTemplate } from "../shared/utils/admin-format";
 
 /** Bad API values (negative, NaN, fractional) become a safe whole count. */
 function toCount(value: number) {
@@ -19,25 +19,33 @@ interface CategoryRadarCardProps {
 }
 
 /**
- * Radar of submitted projects per category, driven entirely by `categories`:
- * one axis per item (any count ≥ 3, any order) and a scale recomputed from
- * the data, so it follows whatever the backend returns.
+ * One radar at a time, chosen with a switch on top — submitted projects
+ * (blue), pending credibility reviews (red), pending funding requests
+ * (yellow) — driven entirely by
+ * `categories`: one axis per item (any count ≥ 3, any order) and each radar
+ * with its own scale recomputed from the data.
+ * - Below it the category legend; hovering a category shows its count.
  *
- * Rendered on the server: names, colours and count labels are prepared here,
- * and only the chart itself (hover tooltip + intro) runs in the browser.
- * - Dots, legend dots and legend names use each category's design-token colour.
- * - Counts are hidden until a dot or legend item is hovered / focused.
- * - On load the shape grows out from the centre.
+ * Rendered on the server: names, colours and labels are prepared here, and
+ * only the charts (hover tooltips + intro) run in the browser.
  */
 export function CategoryRadarCard({ categories, t, locale, className }: CategoryRadarCardProps) {
   const data: CategoryRadarDatum[] = categories.map((category) => {
-    const projectCount = toCount(category.projectCount);
+    const submitted = toCount(category.projectCount);
+    const credibility = toCount(category.pendingCredibilityCount);
+    const funding = toCount(category.pendingFundingCount);
     return {
       slug: category.slug,
       name: getAdminCategoryName(category, locale),
       color: getAdminCategoryColor(category.slug),
-      projectCount,
-      countLabel: fillTemplate(t.projects, { count: projectCount }),
+      submitted,
+      credibility,
+      funding,
+      countLabels: {
+        submitted: fillTemplate(t.projects, { count: submitted }),
+        credibility: fillTemplate(t.projects, { count: credibility }),
+        funding: fillTemplate(t.projects, { count: funding }),
+      },
     };
   });
 
@@ -52,7 +60,9 @@ export function CategoryRadarCard({ categories, t, locale, className }: Category
       ) : (
         <CategoryRadarChart
           data={data}
-          ariaLabel={data.map((c) => `${c.name}: ${c.countLabel}`).join(", ")}
+          seriesLabels={t.series}
+          switchLabel={t.switchLabel}
+          legendLabel={t.legendLabel}
         />
       )}
     </DashboardCard>

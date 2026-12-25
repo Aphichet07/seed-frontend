@@ -5,12 +5,13 @@ import {
   type AdminProjectApprovalDetailDto,
 } from "@/types/admin/project-approvals";
 import type { SupportedLocale } from "@/types/shared";
-import { AdminDecisionFooter } from "../AdminDecisionFooter";
-import { AdminBackButton } from "../AdminMasterDetail";
-import { getAdminCategoryColor, getAdminCategoryName } from "../admin-category";
-import { fillTemplate, formatCalendarDate, formatClockTime } from "../dashboard/dashboard-format";
-import { MediaInspector } from "../funding-requests/MediaInspector";
-import { yearOfStudy } from "../users/user-helpers";
+import { AdminDecisionFooter } from "../shared/review/AdminDecisionFooter";
+import { AdminBackButton } from "../shared/review/AdminMasterDetail";
+import { getAdminCategoryColor, getAdminCategoryName } from "../shared/utils/admin-category";
+import { fillTemplate, formatCalendarDate, formatClockTime } from "../shared/utils/admin-format";
+import { MediaInspector } from "../shared/review/MediaInspector";
+import { EvidenceLinks } from "../shared/review/EvidenceLinks";
+import { yearOfStudy } from "./year-of-study";
 
 interface ProjectApprovalDetailProps {
   request: AdminProjectApprovalDetailDto;
@@ -31,9 +32,9 @@ function SectionHeading({ children, aside }: { children: React.ReactNode; aside?
 
 /**
  * Credibility review pane (Figma "Project Approvals"), styled like the
- * Funding Requests pane: header → media → description → tools → creator &
- * team → Reject / Publish at the very end. Publish is available straight away
- * (no micro-funding step here).
+ * Funding Requests pane: header → media → description → tools → evidence
+ * links → team → Reject / Publish at the very end. Publish is available
+ * straight away (no micro-funding step here).
  *
  * Rendered on the server; the Back link, the media inspector and the
  * Reject / Publish footer are the only browser-side parts.
@@ -105,6 +106,8 @@ export function ProjectApprovalDetail({
         </ul>
       </section>
 
+      <EvidenceLinks links={request.links} t={t.links} />
+
       <section className="space-y-2">
         <SectionHeading>{t.creator.heading}</SectionHeading>
         <div className="rounded-[12px] border border-[var(--color-border-subtle)] p-4">
@@ -128,22 +131,29 @@ export function ProjectApprovalDetail({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border-subtle)] pt-3">
-            <span className="text-[12px] text-[var(--color-text-muted)]">
+          {/* Teammates: the original pills — label, then two pills per line
+              (the first two beside the label, any others wrap under them). */}
+          <div className="mt-4 flex items-start gap-2 border-t border-[var(--color-border-subtle)] pt-3">
+            <span className="shrink-0 py-1 text-[12px] text-[var(--color-text-muted)]">
               {fillTemplate(t.creator.teammates, { count: request.teammates.length })}
             </span>
             {request.teammates.length === 0 ? (
-              <span className="text-[12px] text-[var(--color-text-muted)]">{t.creator.noTeammates}</span>
+              <span className="py-1 text-[12px] text-[var(--color-text-muted)]">
+                {t.creator.noTeammates}
+              </span>
             ) : (
-              request.teammates.map((mate) => (
-                <span
-                  key={mate.email}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] px-2.5 py-1 text-[11px]"
-                >
-                  <span className="font-medium">{mate.displayName}</span>
-                  <span className="text-[var(--color-text-muted)]">{mate.email}</span>
-                </span>
-              ))
+              <ul className="grid min-w-0 grid-cols-[repeat(2,minmax(0,max-content))] gap-2">
+                {request.teammates.map((mate) => (
+                  <li
+                    key={mate.email}
+                    title={`${mate.displayName} · ${mate.email}`}
+                    className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] px-2.5 py-1 text-[11px]"
+                  >
+                    <span className="shrink-0 font-medium">{mate.displayName}</span>
+                    <span className="truncate text-[var(--color-text-muted)]">{mate.email}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </div>

@@ -1,4 +1,8 @@
-import type { AdminCategoryDto, AdminProjectApprovalRequestDto } from "./project-approvals";
+import type {
+  AdminCategoryDto,
+  AdminProjectApprovalRequestDto,
+  AdminProjectLinkDto,
+} from "./project-approvals";
 
 /**
  * Funding Requests DTOs (`/admin/funding-requests`).
@@ -50,6 +54,8 @@ export interface AdminFundingRequestDto extends AdminProjectApprovalRequestDto {
   creatorAvatarUrl: string | null;
   /** `tags.name` via `project_tags`. */
   tools: string[];
+  /** `project_links`, in `sort_order` (same shape as Project Approvals). */
+  links: AdminProjectLinkDto[];
   media: {
     /** `projects.cover_media_id` */
     banner: AdminProjectMediaDto | null;
@@ -65,8 +71,8 @@ export interface AdminFundingRequestDto extends AdminProjectApprovalRequestDto {
     targetMinor: number;
     /** `funding_rounds.currency` */
     currency: string;
-    /** `closes_at − opens_at`, in days. */
-    durationDays: number;
+    /** `funding_rounds.closes_at` — the campaign end date the creator chose (ISO-8601). */
+    closesAt: string;
     /** Smallest pledge supporters can make. Schema gap: no column yet. */
     minPledgeMinor: number;
   };

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { AdminCheckbox } from "../AdminCheckbox";
-import { DecisionStatus, PublishButton, RejectButton } from "../AdminReviewActions";
-import { useAdminReview } from "../AdminReviewProvider";
+import { AdminCheckbox } from "../shared/ui/AdminCheckbox";
+import { DecisionStatus, PublishButton, RejectButton } from "../shared/review/AdminReviewActions";
+import { useAdminReview } from "../shared/review/AdminReviewProvider";
 
 export interface FundingDecisionCopy {
   microFundingTitle: string;
@@ -24,8 +24,8 @@ export interface FundingDecisionCopy {
  *
  * Micro-funding is unchecked by default — the admin decides. Pressing
  * Publish without it ticked highlights the box instead of publishing:
- * scrolls it into view, focuses its checkbox, glows blue and gives a small
- * shake ("highlight instead of a hint").
+ * scrolls it into view, focuses its checkbox, turns red (border, tint and
+ * glow) and gives a small shake ("highlight instead of a hint").
  */
 export function FundingDecisionPanel({
   id,
@@ -79,7 +79,7 @@ export function FundingDecisionPanel({
         ref={microFundingRef}
         className={`relative flex items-start gap-3 rounded-[12px] border p-4 transition-[border-color,background-color,box-shadow] duration-300 ${
           needsAttention
-            ? "border-[var(--color-action)] bg-[var(--color-action)]/[0.12] shadow-[0_0_0_4px_rgba(29,108,226,0.18)]"
+            ? "border-[var(--color-status-error)] bg-[var(--color-status-error)]/[0.08] shadow-[0_0_0_4px_rgba(255,0,0,0.14)]"
             : "border-[var(--color-action)]/30 bg-[var(--color-action)]/[0.06]"
         } ${decided ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
       >
