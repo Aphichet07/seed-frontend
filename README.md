@@ -16,6 +16,7 @@ This repository is strictly **Frontend-only** and integrates with the separate *
 
 ## Table of Contents
 
+- [UI Preview](#ui-preview)
 - [Key Features](#key-features)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
@@ -27,6 +28,14 @@ This repository is strictly **Frontend-only** and integrates with the separate *
 - [Security & Quality Standards](#security--quality-standards)
 - [Component Documentation](#component-documentation)
 - [Git Workflow & Contributing](#git-workflow--contributing)
+
+---
+
+## UI Preview
+
+| Landing Page (`/`) | Explore & 3D Gallery Sphere (`/explore`) |
+| :---: | :---: |
+| ![SEEDS Landing Page](docs/screenshots/landing-page.jpg) | ![SEEDS Explore Page](docs/screenshots/explore-page.jpg) |
 
 ---
 
