@@ -61,7 +61,7 @@ export function IpProtectionAdvisor({
   };
 
   useEffect(() => {
-    if (plainText.length < 12) {
+    if (plainText.length < 3) {
       requestSeqRef.current += 1;
       setState("idle");
       setResult(null);
@@ -202,8 +202,8 @@ export function IpProtectionAdvisor({
       {state === "idle" && (
         <p className="text-[12.5px] text-[var(--color-text-muted)] leading-relaxed">
           {locale === "TH"
-            ? "พิมพ์รายละเอียดผลงานด้านบนอย่างน้อย 12 ตัวอักษร แล้วหยุดพิมพ์ 10 วินาที AI จะช่วยตรวจหาสูตรลับ, API Key, หรือข้อมูลที่เสี่ยงต่อการถูกขโมยไอเดียพร้อมเรียบเรียงข้อความใหม่ให้ปลอดภัย"
-            : "Type your project description above (12+ chars) and pause for 10 seconds. AI will check for exposed secrets or proprietary details and suggest a safe rewrite."}
+            ? "พิมพ์รายละเอียดผลงานด้านบน แล้วหยุดพิมพ์ 10 วินาที AI จะช่วยตรวจหาสูตรลับ, API Key, หรือข้อมูลที่เสี่ยงต่อการถูกขโมยไอเดียพร้อมเรียบเรียงข้อความใหม่ให้ปลอดภัย"
+            : "Type your project description above and pause for 10 seconds. AI will check for exposed secrets or proprietary details and suggest a safe rewrite."}
         </p>
       )}
 

@@ -110,9 +110,21 @@ export function ProjectProgressFeed({
           </p>
         </div>
       ) : (
-        <div className="mt-4 space-y-4">
-          {updates.map((upd) => {
+        <div className="relative mt-5 pl-7 sm:pl-8 space-y-4">
+          {/* Clean SEEDS Vertical Timeline Spine */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[6.5px] sm:left-[7px] top-6 bottom-6 w-[3px] rounded-full bg-[var(--color-action)]/75"
+          />
+
+          {updates.map((upd, idx) => {
+            const isLatest = idx === 0;
             const isSinglePhoto = upd.images.length === 1;
+            const formattedDate = new Intl.DateTimeFormat(
+              locale === "TH" ? "th-TH" : "en-US",
+              { day: "numeric", month: "short", year: "numeric" }
+            ).format(new Date(upd.createdAt));
+
             const actionButtons = isOwner ? (
               <div
                 className="flex items-center gap-1.5 shrink-0"
@@ -136,28 +148,65 @@ export function ProjectProgressFeed({
             ) : null;
 
             return (
-              <div
-                key={upd.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectUpdate(upd)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelectUpdate(upd);
-                  }
-                }}
-                className="group rounded-[16px] border border-[var(--color-border-subtle)] bg-white p-4 sm:p-5 hover:border-black/30 hover:shadow-[0_10px_28px_-16px_rgba(15,23,42,0.18)] transition-all cursor-pointer text-left"
-              >
-                {isSinglePhoto ? (
-                  <div className="flex flex-col sm:flex-row gap-4 items-start">
-                    <div className="w-full sm:w-[230px] aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-border-subtle)]">
-                      <FullFrameImage
-                        src={upd.images[0].dataUrl}
-                        alt={upd.images[0].fileName}
-                      />
+              <div key={upd.id} className="group/item relative">
+                {/* Refined Circular Timeline Node (SEEDS Blue for latest, soft gray for earlier -> Blue on hover) */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -left-7 sm:-left-8 top-6 h-[16px] w-[16px] sm:h-[17px] sm:w-[17px] rounded-full ring-[3px] ring-white transition-all duration-200 group-hover/item:scale-110 ${
+                    isLatest
+                      ? "bg-[var(--color-action)]"
+                      : "bg-[#d4d8e0] group-hover/item:bg-[var(--color-action)]"
+                  }`}
+                />
+
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onSelectUpdate(upd)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectUpdate(upd);
+                    }
+                  }}
+                  className="rounded-[16px] border border-[var(--color-border-subtle)] bg-white p-4 sm:p-5 transition-all duration-200 hover:-translate-y-[2px] hover:border-[var(--color-action)]/45 hover:shadow-[0_14px_34px_-18px_rgba(29,108,226,0.22)] cursor-pointer text-left"
+                >
+                  {isSinglePhoto ? (
+                    <div className="flex flex-col sm:flex-row gap-4 items-start">
+                      <div className="w-full sm:w-[230px] aspect-[16/10] shrink-0 overflow-hidden rounded-[12px] border border-[var(--color-border-subtle)]">
+                        <FullFrameImage
+                          src={upd.images[0].dataUrl}
+                          alt={upd.images[0].fileName}
+                          imgClassName="transition-transform duration-300 group-hover/item:scale-[1.03]"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
+                            {upd.sprintTitle && (
+                              <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--color-action)]">
+                                {upd.sprintTitle}
+                              </span>
+                            )}
+                            <span className="text-[12px] text-[var(--color-text-muted)] tabular-nums">
+                              {upd.authorName} · {formattedDate}
+                            </span>
+                          </div>
+                          {actionButtons}
+                        </div>
+                        <h3 className="text-[16px] font-medium text-[var(--color-secondary)] group-hover/item:text-[var(--color-action)] transition-colors">
+                          {upd.title}
+                        </h3>
+                        <p className="text-[13.5px] text-black/75 leading-relaxed whitespace-pre-line line-clamp-3">
+                          {upd.summary}
+                        </p>
+                        <p className="pt-0.5 text-[12px] font-medium text-[var(--color-action)] opacity-0 group-hover/item:opacity-100 transition-opacity">
+                          {locale === "TH" ? "ดูรายละเอียด →" : "View update →"}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex-1 min-w-0 space-y-1.5">
+                  ) : (
+                    <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
                           {upd.sprintTitle && (
@@ -165,68 +214,45 @@ export function ProjectProgressFeed({
                               {upd.sprintTitle}
                             </span>
                           )}
-                          <span className="text-[12px] text-[var(--color-text-muted)]">
-                            {upd.authorName} ·{" "}
-                            {new Date(upd.createdAt).toLocaleDateString()}
+                          <span className="text-[12px] text-[var(--color-text-muted)] tabular-nums">
+                            {upd.authorName} · {formattedDate}
                           </span>
                         </div>
                         {actionButtons}
                       </div>
-                      <h3 className="text-[16px] font-medium text-[var(--color-secondary)]">
-                        {upd.title}
-                      </h3>
-                      <p className="text-[13.5px] text-black/75 leading-relaxed whitespace-pre-line">
-                        {upd.summary}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        {upd.sprintTitle && (
-                          <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[11px] font-medium text-[var(--color-action)]">
-                            {upd.sprintTitle}
-                          </span>
-                        )}
-                        <span className="text-[12px] text-[var(--color-text-muted)]">
-                          {upd.authorName} ·{" "}
-                          {new Date(upd.createdAt).toLocaleDateString()}
-                        </span>
+                      <div>
+                        <h3 className="text-[16px] font-medium text-[var(--color-secondary)] group-hover/item:text-[var(--color-action)] transition-colors">
+                          {upd.title}
+                        </h3>
+                        <p className="mt-1 text-[13.5px] text-black/75 leading-relaxed whitespace-pre-line">
+                          {upd.summary}
+                        </p>
                       </div>
-                      {actionButtons}
+                      {upd.images.length > 0 && (
+                        <div
+                          className={`grid gap-2.5 pt-1 ${
+                            upd.images.length === 2
+                              ? "grid-cols-2"
+                              : "grid-cols-2 sm:grid-cols-3"
+                          }`}
+                        >
+                          {upd.images.map((img) => (
+                            <div
+                              key={img.id}
+                              className="aspect-[16/10] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)]"
+                            >
+                              <FullFrameImage
+                                src={img.dataUrl}
+                                alt={img.fileName}
+                                imgClassName="transition-transform duration-300 group-hover/item:scale-[1.03]"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <div>
-                      <h3 className="text-[16px] font-medium text-[var(--color-secondary)]">
-                        {upd.title}
-                      </h3>
-                      <p className="mt-1 text-[13.5px] text-black/75 leading-relaxed whitespace-pre-line">
-                        {upd.summary}
-                      </p>
-                    </div>
-                    {upd.images.length > 0 && (
-                      <div
-                        className={`grid gap-2.5 pt-1 ${
-                          upd.images.length === 2
-                            ? "grid-cols-2"
-                            : "grid-cols-2 sm:grid-cols-3"
-                        }`}
-                      >
-                        {upd.images.map((img) => (
-                          <div
-                            key={img.id}
-                            className="aspect-[16/10] overflow-hidden rounded-[10px] border border-[var(--color-border-subtle)]"
-                          >
-                            <FullFrameImage
-                              src={img.dataUrl}
-                              alt={img.fileName}
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             );
           })}

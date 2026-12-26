@@ -359,10 +359,13 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   const isPendingApproval = project?.status === "pending_approval";
   const progressUpdates = project?.progressUpdates ?? [];
 
+  const activeNavRoute: "explore" | "profile" =
+    fromExplore || !isOwner ? "explore" : "profile";
+
   return (
     <div className="min-h-screen w-full bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
       <AppNavbar
-        activeRoute="explore"
+        activeRoute={activeNavRoute}
         locale={locale}
         onLocaleChange={handleLocaleChange}
         labels={t.nav}
@@ -370,7 +373,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
         onRequireAuth={() => openAuthGate("nav")}
       />
 
-      <main className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20">
+      <main className="mx-auto max-w-[1324px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20">
         {/* Admin Approval Pending Banner (Owner only) */}
         {isOwner && (justCreated || isPendingApproval) && (
           <div

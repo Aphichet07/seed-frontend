@@ -42,6 +42,47 @@ export function RichTextEditor({
   const [linkUrlInput, setLinkUrlInput] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
   const [xssStrippedNotice, setXssStrippedNotice] = useState(false);
+  const [activeBlock, setActiveBlock] = useState<"h2" | "h3" | "p">("p");
+  const [activeMarks, setActiveMarks] = useState({
+    bold: false,
+    italic: false,
+    underline: false,
+    ul: false,
+    ol: false,
+  });
+
+  const refreshActiveFormats = () => {
+    const el = editorRef.current;
+    if (!el) return;
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || !el.contains(sel.anchorNode)) return;
+
+    let node: Node | null = sel.anchorNode;
+    let foundBlock: "h2" | "h3" | "p" = "p";
+    while (node && node !== el) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const tag = (node as Element).tagName.toLowerCase();
+        if (tag === "h2" || tag === "h3") {
+          foundBlock = tag;
+          break;
+        }
+      }
+      node = node.parentNode;
+    }
+    setActiveBlock(foundBlock);
+
+    try {
+      setActiveMarks({
+        bold: document.queryCommandState("bold"),
+        italic: document.queryCommandState("italic"),
+        underline: document.queryCommandState("underline"),
+        ul: document.queryCommandState("insertUnorderedList"),
+        ol: document.queryCommandState("insertOrderedList"),
+      });
+    } catch {
+      // Ignore unsupported queryCommandState
+    }
+  };
 
   // Sync external value changes (e.g. Edit Project hydration or Reset) into contentEditable
   useEffect(() => {
@@ -78,14 +119,66 @@ export function RichTextEditor({
     onChange(sanitized);
   };
 
+  const ensureSelectionInsideEditor = () => {
+    const el = editorRef.current;
+    if (!el) return null;
+    el.focus();
+    const sel = window.getSelection();
+    if (!sel) return null;
+    if (sel.rangeCount === 0 || !el.contains(sel.anchorNode)) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    return sel;
+  };
+
+  const applyBlockFormat = (tag: "h2" | "h3" | "p") => {
+    const el = editorRef.current;
+    if (!el) return;
+    const sel = ensureSelectionInsideEditor();
+
+    // When editor is empty, insert the block tag directly and place caret inside it
+    if (!stripHtmlToText(el.innerHTML)) {
+      el.innerHTML = `<${tag}><br></${tag}>`;
+      const blockEl = el.firstElementChild;
+      if (blockEl && sel) {
+        const range = document.createRange();
+        range.setStart(blockEl, 0);
+        range.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      setActiveBlock(tag);
+      return;
+    }
+
+    try {
+      // Use angle-bracket syntax (`<h2>`) for reliable cross-browser support
+      document.execCommand("formatBlock", false, `<${tag}>`);
+    } catch {
+      try {
+        document.execCommand("formatBlock", false, tag.toUpperCase());
+      } catch {
+        // Ignore unsupported browser commands
+      }
+    }
+    setActiveBlock(tag);
+    emitChange();
+    refreshActiveFormats();
+  };
+
   const runCommand = (command: string, arg?: string) => {
-    editorRef.current?.focus();
+    ensureSelectionInsideEditor();
     try {
       document.execCommand(command, false, arg);
     } catch {
       // Ignore unsupported browser commands
     }
     emitChange();
+    refreshActiveFormats();
   };
 
   const handleOpenLinkBar = () => {
@@ -186,6 +279,8 @@ export function RichTextEditor({
 
   const toolBtnClass =
     "inline-flex items-center justify-center h-[30px] min-w-[30px] px-2 rounded-[7px] text-[12.5px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.07] active:bg-black/[0.12] transition-colors cursor-pointer select-none";
+  const activeToolBtnClass =
+    "inline-flex items-center justify-center h-[30px] min-w-[30px] px-2 rounded-[7px] text-[12.5px] font-medium bg-[var(--color-secondary)] text-white transition-colors cursor-pointer select-none";
 
   return (
     <div
@@ -205,10 +300,10 @@ export function RichTextEditor({
           type="button"
           onMouseDown={(e) => {
             e.preventDefault();
-            runCommand("formatBlock", "H2");
+            applyBlockFormat("h2");
           }}
           title={locale === "TH" ? "หัวข้อหลัก (H2)" : "Heading 2"}
-          className={toolBtnClass}
+          className={activeBlock === "h2" ? activeToolBtnClass : toolBtnClass}
         >
           H2
         </button>
@@ -216,10 +311,10 @@ export function RichTextEditor({
           type="button"
           onMouseDown={(e) => {
             e.preventDefault();
-            runCommand("formatBlock", "H3");
+            applyBlockFormat("h3");
           }}
           title={locale === "TH" ? "หัวข้อย่อย (H3)" : "Heading 3"}
-          className={toolBtnClass}
+          className={activeBlock === "h3" ? activeToolBtnClass : toolBtnClass}
         >
           H3
         </button>
@@ -227,10 +322,10 @@ export function RichTextEditor({
           type="button"
           onMouseDown={(e) => {
             e.preventDefault();
-            runCommand("formatBlock", "P");
+            applyBlockFormat("p");
           }}
           title={locale === "TH" ? "ข้อความปกติ" : "Paragraph"}
-          className={toolBtnClass}
+          className={activeBlock === "p" ? activeToolBtnClass : toolBtnClass}
         >
           P
         </button>
@@ -247,7 +342,7 @@ export function RichTextEditor({
             runCommand("bold");
           }}
           title={locale === "TH" ? "ตัวหนา (Ctrl+B)" : "Bold (Ctrl+B)"}
-          className={`${toolBtnClass} font-bold`}
+          className={`${activeMarks.bold ? activeToolBtnClass : toolBtnClass} font-bold`}
         >
           B
         </button>
@@ -258,7 +353,7 @@ export function RichTextEditor({
             runCommand("italic");
           }}
           title={locale === "TH" ? "ตัวเอียง (Ctrl+I)" : "Italic (Ctrl+I)"}
-          className={`${toolBtnClass} italic`}
+          className={`${activeMarks.italic ? activeToolBtnClass : toolBtnClass} italic`}
         >
           I
         </button>
@@ -269,7 +364,7 @@ export function RichTextEditor({
             runCommand("underline");
           }}
           title={locale === "TH" ? "ขีดเส้นใต้ (Ctrl+U)" : "Underline (Ctrl+U)"}
-          className={`${toolBtnClass} underline`}
+          className={`${activeMarks.underline ? activeToolBtnClass : toolBtnClass} underline`}
         >
           U
         </button>
@@ -286,7 +381,7 @@ export function RichTextEditor({
             runCommand("insertUnorderedList");
           }}
           title={locale === "TH" ? "รายการแบบจุด" : "Bullet List"}
-          className={toolBtnClass}
+          className={activeMarks.ul ? activeToolBtnClass : toolBtnClass}
         >
           <svg
             width="15"
@@ -315,7 +410,7 @@ export function RichTextEditor({
             runCommand("insertOrderedList");
           }}
           title={locale === "TH" ? "รายการแบบตัวเลข" : "Numbered List"}
-          className={toolBtnClass}
+          className={activeMarks.ol ? activeToolBtnClass : toolBtnClass}
         >
           <svg
             width="15"
@@ -441,7 +536,12 @@ export function RichTextEditor({
           suppressContentEditableWarning
           role="textbox"
           aria-multiline="true"
-          onInput={emitChange}
+          onInput={() => {
+            emitChange();
+            refreshActiveFormats();
+          }}
+          onKeyUp={refreshActiveFormats}
+          onMouseUp={refreshActiveFormats}
           onBlur={emitChange}
           onPaste={handlePaste}
           className="seeds-richtext min-h-[150px] max-h-[380px] overflow-y-auto px-4 py-3 text-[14px] font-normal text-[var(--color-secondary)] focus:outline-none"
