@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import type { RefObject } from "react";
 import { formatFileSize } from "@/lib/image-resize";
 import type { SupportedLocale } from "@/types/shared";
@@ -54,16 +55,16 @@ export function ProgressComposerModal({
   onClose,
   onSubmit,
 }: ProgressComposerModalProps) {
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Update Project Progress"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[3px] p-4 animate-fade-in-slide"
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-black/45 backdrop-blur-[3px] p-3 sm:p-4"
     >
-      <div className="w-full max-w-[580px] max-h-[90vh] overflow-y-auto rounded-[22px] border border-[var(--color-border-subtle)] bg-white p-5 sm:p-6 shadow-2xl space-y-4">
+      <div className="my-auto w-full max-w-[580px] max-h-[92dvh] overflow-y-auto rounded-[22px] border border-[var(--color-border-subtle)] bg-white p-5 sm:p-6 shadow-2xl space-y-4 animate-fade-in-slide">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-[18px] sm:text-[20px] font-medium text-[var(--color-secondary)]">
@@ -256,7 +257,8 @@ export function ProgressComposerModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -273,19 +275,19 @@ export function ProgressDetailModal({
   onSelectPhoto,
   onClose,
 }: ProgressDetailModalProps) {
-  if (!update) return null;
+  if (!update || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={update.title}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[4px] p-3 sm:p-6 animate-fade-in-slide"
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-black/55 backdrop-blur-[4px] p-3 sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[780px] max-h-[90vh] overflow-y-auto rounded-[22px] border border-[var(--color-border-subtle)] bg-white shadow-2xl"
+        className="my-auto w-full max-w-[780px] max-h-[92dvh] overflow-y-auto rounded-[22px] border border-[var(--color-border-subtle)] bg-white shadow-2xl animate-fade-in-slide"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--color-border-subtle)]/70 bg-white/95 backdrop-blur-md px-5 py-3.5">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -356,7 +358,8 @@ export function ProgressDetailModal({
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -379,16 +382,16 @@ export function ConfirmDeleteModal({
   onCancel,
   onConfirm,
 }: ConfirmDeleteModalProps) {
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-[3px] p-4 animate-fade-in-slide"
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-black/45 backdrop-blur-[3px] p-3 sm:p-4"
     >
-      <div className="w-full max-w-[420px] rounded-[20px] border border-[var(--color-border-subtle)] bg-white p-6 shadow-2xl space-y-4">
+      <div className="my-auto w-full max-w-[420px] max-h-[92dvh] overflow-y-auto rounded-[20px] border border-[var(--color-border-subtle)] bg-white p-5 sm:p-6 shadow-2xl space-y-4 animate-fade-in-slide">
         <div>
           <h2 className="text-[18px] font-medium text-[var(--color-secondary)]">
             {title}
@@ -414,6 +417,7 @@ export function ConfirmDeleteModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

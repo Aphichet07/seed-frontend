@@ -11,7 +11,7 @@ interface HeroSectionProps {
 
 export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
   return (
-    <section className="relative w-full px-5 sm:px-10 lg:px-[132px] pt-[16px] sm:pt-[22px] lg:pt-[24px] pb-[16px] lg:pb-[20px]">
+    <section className="relative w-full lg:min-h-[calc(100svh-88px)] flex flex-col justify-between px-5 sm:px-10 lg:px-[132px] pt-3 sm:pt-5 lg:pt-3 pb-4 lg:pb-5">
       {/* Subtle animated ambient background glows */}
       <div
         aria-hidden="true"
@@ -22,7 +22,7 @@ export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
         className="pointer-events-none absolute bottom-10 left-0 h-[280px] w-[280px] rounded-full bg-[#ec4899]/[0.04] blur-3xl animate-pulse-soft"
       />
 
-      <div className="relative mx-auto max-w-[1215px] grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-8">
+      <div className="relative my-auto mx-auto w-full max-w-[1215px] grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-8">
         {/* Left content column */}
         <div className="lg:col-span-6 max-w-[520px] animate-fade-in-slide">
           {/* Verified platform pill */}

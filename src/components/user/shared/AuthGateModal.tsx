@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import type { SupportedLocale } from "@/types/shared";
 
@@ -119,20 +120,20 @@ export function AuthGateModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const copy = locale === "TH" ? REASON_COPY[reason].th : REASON_COPY[reason].en;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-gate-title"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4 animate-fade-in-slide"
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-black/50 backdrop-blur-[3px] p-3 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[420px] rounded-[20px] border border-[var(--color-border-subtle)] bg-white p-6 sm:p-7 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)]"
+        className="my-auto w-full max-w-[420px] max-h-[92dvh] overflow-y-auto rounded-[20px] border border-[var(--color-border-subtle)] bg-white p-5 sm:p-7 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.35)] animate-fade-in-slide"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Row: Brand Mark + Close Button */}
@@ -220,6 +221,7 @@ export function AuthGateModal({
             : "Continue browsing as guest"}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

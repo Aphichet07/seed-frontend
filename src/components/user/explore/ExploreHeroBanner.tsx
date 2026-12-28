@@ -223,20 +223,20 @@ export function ExploreHeroBanner({
       aria-label="SEEDS 3D Project Gallery"
       className="relative overflow-hidden rounded-[14px] bg-black text-white border border-white/[0.1] select-none"
     >
-      {/* Smooth Ambient Blue + White Wave Motion (SEEDS Brand Palette) */}
+      {/* Rich Ambient Blue + White Wave Motion (SEEDS Brand Palette) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 h-[360px] w-[460px] rounded-full blur-[115px] opacity-40 animate-profile-aurora-a"
+        className="pointer-events-none absolute -top-20 -left-20 h-[380px] w-[500px] rounded-full blur-[95px] opacity-65 animate-profile-aurora-a"
         style={{ backgroundColor: "#1D6CE2" }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-28 -right-24 h-[340px] w-[440px] rounded-full blur-[120px] opacity-25 animate-profile-aurora-b"
-        style={{ backgroundColor: "#FFFFFF" }}
+        className="pointer-events-none absolute -bottom-24 -right-20 h-[360px] w-[460px] rounded-full blur-[100px] opacity-40 animate-profile-aurora-b"
+        style={{ backgroundColor: "#E0F2FE" }}
       />
       {/* Top Row: Minimal Hint (Left) + Mode Switcher (Right) */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 sm:pt-5">
-        <p className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-white/45">
+        <p className="font-mono text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-white/80">
           {isTh
             ? "ลากเพื่อหมุน 360° · คลิกผลงานเพื่อสำรวจ"
             : "DRAG TO ROTATE 360° · CLICK ANY WORK"}
@@ -276,7 +276,7 @@ export function ExploreHeroBanner({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className="relative w-full h-[240px] sm:h-[295px] lg:h-[315px] touch-none cursor-grab active:cursor-grabbing"
+        className="relative w-full h-[230px] sm:h-[275px] lg:h-[clamp(260px,36svh,320px)] touch-none cursor-grab active:cursor-grabbing"
         style={{ perspective: "1100px" }}
       >
         {/* Ring Mode: Compact Swiss 3-Column Index Table anchored at top of stage */}
@@ -317,34 +317,34 @@ export function ExploreHeroBanner({
               <p className="text-[22px] font-medium leading-[1.2] tracking-[-0.02em] text-white">
                 {isTh ? "ไอเดียที่ควรค่าแก่การสนับสนุน" : "Ideas Worth Backing."}
               </p>
-              <p className="text-[12.5px] leading-relaxed text-white/55">
+              <p className="text-[12.5px] leading-relaxed text-white/85">
                 {isTh
                   ? "สำรวจต้นแบบที่ผ่านการยืนยันตัวตน และร่วมสนับสนุนทุนพัฒนาเริ่มต้นเพียง ฿20"
                   : "Explore real prototypes from KMUTT creators and back any milestone from ฿20."}
               </p>
             </div>
 
-            <div className="space-y-1.5 border-t border-white/12 pt-3 font-mono text-[10px] tracking-[0.12em] uppercase">
+            <div className="space-y-1.5 border-t border-white/25 pt-3 font-mono text-[10px] tracking-[0.12em] uppercase">
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/40">
+                <span className="text-white/75">
                   {isTh ? "คัดสรรแล้ว" : "CURATED"}
                 </span>
-                <span className="text-white/85 tabular-nums">
+                <span className="text-white font-medium tabular-nums">
                   {String(items.length).padStart(2, "0")}{" "}
                   {isTh ? "ผลงาน" : "WORKS"}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/40">
+                <span className="text-white/75">
                   {isTh ? "สนับสนุนขั้นต่ำ" : "MIN BACKING"}
                 </span>
-                <span className="text-white/85 tabular-nums">฿20 THB</span>
+                <span className="text-white font-medium tabular-nums">฿20 THB</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/40">
+                <span className="text-white/75">
                   {isTh ? "ครอบคลุม" : "DISCIPLINES"}
                 </span>
-                <span className="text-white/85 tabular-nums">
+                <span className="text-white font-medium tabular-nums">
                   04 {isTh ? "สาขา" : "FIELDS"}
                 </span>
               </div>
@@ -469,7 +469,7 @@ export function ExploreHeroBanner({
         {/* Swiss Monospace Index Matrix (00..15) */}
         <div
           aria-label="Project index matrix"
-          className="grid grid-cols-8 border-t border-l border-white/15 w-full max-w-[288px] sm:w-fit shrink-0 font-mono text-[10px]"
+          className="grid grid-cols-8 border-t border-l border-white/25 w-full max-w-[288px] sm:w-fit shrink-0 font-mono text-[10px]"
         >
           {items.map((item, idx) => {
             const isSel = idx === activeIndex;
@@ -478,10 +478,10 @@ export function ExploreHeroBanner({
                 key={item.id}
                 type="button"
                 onClick={() => focusItem(idx)}
-                className={`h-[26px] sm:h-[28px] sm:w-[34px] border-r border-b border-white/15 transition-colors cursor-pointer ${
+                className={`h-[26px] sm:h-[28px] sm:w-[34px] border-r border-b border-white/25 transition-colors cursor-pointer ${
                   isSel
                     ? "bg-white text-black font-bold"
-                    : "bg-transparent text-white/45 hover:bg-white/10 hover:text-white"
+                    : "bg-transparent text-white/75 hover:bg-white/15 hover:text-white"
                 }`}
               >
                 {String(idx).padStart(2, "0")}
@@ -492,28 +492,28 @@ export function ExploreHeroBanner({
 
         {/* Minimal Editorial Caption + Direct Inspect Link (Never clips past right edge) */}
         <div className="w-full sm:flex-1 min-w-0 sm:text-right space-y-1">
-          <div className="flex sm:justify-end items-center gap-3.5 font-mono text-[11px] tracking-wider">
-            <span style={{ color: activeAccent }}>
+          <div className="flex sm:justify-end items-center gap-3.5 font-mono text-[11px] font-medium tracking-wider">
+            <span className="brightness-125" style={{ color: activeAccent }}>
               SD26-{String(activeIndex).padStart(2, "0")}
             </span>
-            <span className="text-white/45 tabular-nums">
+            <span className="text-white/85 tabular-nums">
               {String(activeIndex + 1).padStart(2, "0")} /{" "}
               {String(items.length).padStart(2, "0")}
             </span>
           </div>
           <Link
             href={`/projects/${activeItem.slug}?from=explore`}
-            className="group flex sm:inline-flex max-w-full items-center sm:justify-end gap-2 text-[17px] sm:text-[20px] lg:text-[22px] font-medium tracking-tight text-white hover:text-white/80 transition-colors"
+            className="group flex sm:inline-flex max-w-full items-center sm:justify-end gap-2 text-[17px] sm:text-[20px] lg:text-[22px] font-medium tracking-tight text-white hover:text-white/85 transition-colors"
           >
             <span className="truncate">{activeItem.title}</span>
             <span
               aria-hidden="true"
-              className="text-[15px] text-white/50 group-hover:translate-x-0.5 group-hover:text-white transition-all shrink-0"
+              className="text-[15px] text-white/85 group-hover:translate-x-0.5 group-hover:text-white transition-all shrink-0"
             >
               →
             </span>
           </Link>
-          <p className="text-[12px] text-white/50 truncate">
+          <p className="text-[12px] text-white/85 truncate">
             {activeItem.creator}
             {activeItem.fundingGoalThb
               ? ` · ${isTh ? "เป้าหมาย" : "Goal"} ฿${activeItem.fundingGoalThb.toLocaleString()}`

@@ -42,7 +42,7 @@ export function VerifyOtpPageClient() {
     <div className="min-h-screen w-full flex bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
       <AuthVisualBanner />
 
-      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-5 sm:pt-[55px] pb-8 sm:pb-10 min-h-screen">
+      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-8 lg:px-10 xl:px-14 pt-4 sm:pt-6 pb-6 sm:pb-8 min-h-[100dvh]">
         <div className="mx-auto w-full max-w-[738px] flex flex-col flex-1 animate-fade-in-slide">
           <AuthTopBar
             backHref="/signup"

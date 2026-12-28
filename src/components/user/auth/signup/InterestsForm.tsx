@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/shared/Skeleton";
 import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { authService } from "@/services/user/auth.service";
-import { consentService } from "@/services/user/consent.service";
 import { getCategoryColor } from "@/styles/design-tokens";
 import type { SupportedLocale } from "@/types/shared";
 import type { CreatorDisciplineId } from "@/types/user/landing";
@@ -232,21 +231,18 @@ export function InterestsForm({
       } catch {
         // Ignore storage errors
       }
-      if (!consentService.hasAcceptedCurrentPolicySync()) {
-        try {
-          const savedLocale = window.localStorage.getItem("seeds_locale");
-          if (savedLocale === "TH" || savedLocale === "EN") {
-            setActiveLocale(savedLocale);
-          } else if (document.documentElement.lang === "th") {
-            setActiveLocale("TH");
-          }
-        } catch {
-          // Ignore storage errors
+      // Always show PDPA Consent pop-up for newly registered accounts (both Student & General Public)
+      try {
+        const savedLocale = window.localStorage.getItem("seeds_locale");
+        if (savedLocale === "TH" || savedLocale === "EN") {
+          setActiveLocale(savedLocale);
+        } else if (document.documentElement.lang === "th") {
+          setActiveLocale("TH");
         }
-        setShowPdpaModal(true);
-      } else {
-        router.push("/explore");
+      } catch {
+        // Ignore storage errors
       }
+      setShowPdpaModal(true);
     } catch {
       setErrorMessage(shared.errors.genericFailed);
     } finally {
@@ -303,7 +299,7 @@ export function InterestsForm({
         className="mt-3.5"
         noValidate
       >
-        <div className="flex flex-col lg:flex-row gap-4 lg:h-[430px]">
+        <div className="flex flex-col lg:flex-row gap-4 lg:min-h-[360px] lg:h-[clamp(360px,50svh,460px)]">
           {/* LEFT: Clean, Minimal Fixed-Width Category Column */}
           <div className="w-full lg:w-[285px] xl:w-[305px] shrink-0 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-3 lg:h-full">
             {INTEREST_CATEGORIES.map((categoryId) => {
@@ -513,6 +509,16 @@ export function InterestsForm({
         open={showPdpaModal}
         locale={activeLocale}
         onAccepted={() => {
+          try {
+            if (!window.localStorage.getItem("seeds_access_token")) {
+              window.localStorage.setItem(
+                "seeds_access_token",
+                `mock_signup_token_${Date.now()}`
+              );
+            }
+          } catch {
+            // Ignore storage errors
+          }
           setShowPdpaModal(false);
           router.push("/explore");
         }}

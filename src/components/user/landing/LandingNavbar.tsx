@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { LandingTranslations } from "@/i18n/user/landing.translations";
 import type { SupportedLocale } from "@/types/shared";
@@ -20,6 +20,43 @@ export function LandingNavbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOverDark, setIsOverDark] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
+  const langCloseTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        langMenuRef.current &&
+        !langMenuRef.current.contains(e.target as Node)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLangMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [langMenuOpen]);
+
+  const handleLangMouseEnter = () => {
+    if (langCloseTimerRef.current) {
+      window.clearTimeout(langCloseTimerRef.current);
+      langCloseTimerRef.current = null;
+    }
+  };
+
+  const handleLangMouseLeave = () => {
+    if (!langMenuOpen) return;
+    langCloseTimerRef.current = window.setTimeout(() => {
+      setLangMenuOpen(false);
+    }, 220);
+  };
 
   useEffect(() => {
     let rafId = 0;
@@ -65,13 +102,13 @@ export function LandingNavbar({
 
   return (
     <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 pointer-events-none">
-      <div className="mx-auto max-w-[1320px] flex items-center justify-center gap-3 pointer-events-auto">
+      <div className="mx-auto max-w-[1320px] flex items-center justify-center gap-3 pointer-events-none">
         {/* Main Glossy iPhone-style Liquid Glass Pill Navbar */}
         <nav
           aria-label="Primary"
           className={`${
             isOverDark ? "glass-navbar-dark" : "glass-navbar"
-          } relative flex items-center justify-between w-full max-w-[820px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2 transition-all duration-300 ${isScrolled
+          } pointer-events-auto relative flex items-center justify-between w-full max-w-[820px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2 transition-all duration-300 ${isScrolled
               ? "shadow-[0_14px_42px_-10px_rgba(15,23,42,0.18)] scale-[0.995]"
               : ""
             }`}
@@ -219,7 +256,12 @@ export function LandingNavbar({
         </nav>
 
         {/* Desktop Glossy Language Switcher Pill */}
-        <div className="relative hidden sm:block shrink-0">
+        <div
+          ref={langMenuRef}
+          onMouseEnter={handleLangMouseEnter}
+          onMouseLeave={handleLangMouseLeave}
+          className="relative hidden sm:block shrink-0 pointer-events-auto"
+        >
           <button
             type="button"
             onClick={() => setLangMenuOpen((prev) => !prev)}

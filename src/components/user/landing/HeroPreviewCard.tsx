@@ -112,12 +112,12 @@ export function HeroPreviewCard({
     <div
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative flex items-center justify-center w-full max-w-[560px] mx-auto lg:mx-0 py-8 sm:py-10"
+      className="relative flex items-center justify-center w-full max-w-[560px] mx-auto lg:mx-0 py-4 sm:py-6 lg:py-3"
     >
       {/* Dynamic Soft Ambient Glow Backdrop matching active Category Color */}
       <div
         aria-hidden="true"
-        className="w-[92%] max-w-[500px] h-[490px] sm:h-[550px] rounded-[30px] -rotate-3 transition-all duration-700"
+        className="w-[92%] max-w-[500px] h-[420px] sm:h-[470px] lg:h-[clamp(420px,56svh,520px)] rounded-[30px] -rotate-3 transition-all duration-700"
         style={{
           backgroundImage: `linear-gradient(135deg, ${DESIGN_TOKENS.colors.action}22 0%, ${categoryColor}28 52%, rgba(255,255,255,0.9) 100%)`,
         }}

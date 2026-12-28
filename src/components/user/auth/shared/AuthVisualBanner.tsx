@@ -112,7 +112,7 @@ export function AuthVisualBanner() {
   return (
     <aside
       aria-hidden="true"
-      className="auth-marquee-group relative hidden lg:block lg:w-[400px] xl:w-[434px] shrink-0 h-screen sticky top-0 bg-black overflow-hidden select-none"
+      className="auth-marquee-group relative hidden lg:block lg:w-[33%] lg:min-w-[300px] lg:max-w-[434px] shrink-0 h-[100dvh] sticky top-0 bg-black overflow-hidden select-none"
     >
       {/* Dual-column infinite vertical scrolling collage */}
       <div className="grid grid-cols-12 gap-3 px-3.5 h-full opacity-75">

@@ -48,7 +48,7 @@ export function SignUpPageClient() {
       <AuthVisualBanner />
 
       {/* Right Sign Up Content Panel */}
-      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-10 lg:px-16 xl:px-[132px] pt-4 sm:pt-[24px] pb-5 sm:pb-6 min-h-screen">
+      <main className="flex-1 min-w-0 w-full flex flex-col px-4 sm:px-8 lg:px-10 xl:px-14 pt-4 sm:pt-6 pb-5 sm:pb-6 min-h-[100dvh]">
         <div className="mx-auto w-full max-w-[738px] flex flex-col flex-1 animate-fade-in-slide">
           <AuthTopBar
             backHref="/"
