@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { SupportedLocale } from "@/types/shared";
 
@@ -37,6 +37,8 @@ export function AppNavbar({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOverDark, setIsOverDark] = useState(false);
   const [hasStoredToken, setHasStoredToken] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
+  const langCloseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -45,6 +47,42 @@ export function AppNavbar({
       // Ignore storage errors
     }
   }, []);
+
+  // Auto-close language menu on outside click or Escape key
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        langMenuRef.current &&
+        !langMenuRef.current.contains(e.target as Node)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLangMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [langMenuOpen]);
+
+  const handleLangMouseEnter = () => {
+    if (langCloseTimerRef.current) {
+      window.clearTimeout(langCloseTimerRef.current);
+      langCloseTimerRef.current = null;
+    }
+  };
+
+  const handleLangMouseLeave = () => {
+    if (!langMenuOpen) return;
+    langCloseTimerRef.current = window.setTimeout(() => {
+      setLangMenuOpen(false);
+    }, 220);
+  };
 
   const logoHref = !isGuest && hasStoredToken ? "/explore" : "/";
 
@@ -108,14 +146,14 @@ export function AppNavbar({
 
   return (
     <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 pointer-events-none">
-      <div className="mx-auto max-w-[1320px] flex items-center justify-center gap-3 pointer-events-auto">
+      <div className="mx-auto max-w-[1320px] flex items-center justify-center gap-3 pointer-events-none">
         {/* Invisible left counterweight matching the EN/TH pill width so the main navbar stays dead-center */}
         <div className="hidden sm:block w-[98px] shrink-0" aria-hidden="true" />
 
         {/* Main Glossy Apple Liquid Glass Pill Navbar (auto-adapts over dark sections) */}
         <nav
           aria-label="App navigation"
-          className={`${isOverDark ? "glass-navbar-dark" : "glass-navbar"} relative flex items-center justify-between w-full max-w-[740px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2.5 sm:pr-7 transition-all duration-300 ${
+          className={`${isOverDark ? "glass-navbar-dark" : "glass-navbar"} pointer-events-auto relative flex items-center justify-between w-full max-w-[740px] h-[58px] sm:h-[64px] rounded-full pl-5 sm:pl-7 pr-2.5 sm:pr-7 transition-all duration-300 ${
             isScrolled && !isOverDark
               ? "shadow-[0_16px_44px_-10px_rgba(29,108,226,0.22)] scale-[0.995]"
               : isScrolled
@@ -234,7 +272,12 @@ export function AppNavbar({
         </nav>
 
         {/* Desktop Glossy Language Switcher Pill */}
-        <div className="relative hidden sm:block w-[98px] shrink-0">
+        <div
+          ref={langMenuRef}
+          onMouseEnter={handleLangMouseEnter}
+          onMouseLeave={handleLangMouseLeave}
+          className="relative hidden sm:block w-[98px] shrink-0 pointer-events-auto"
+        >
           <button
             type="button"
             onClick={() => setLangMenuOpen((prev) => !prev)}

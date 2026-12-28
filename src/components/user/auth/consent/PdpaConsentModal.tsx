@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { CONSENT_TRANSLATIONS } from "@/i18n/user/consent.translations";
 import {
   consentService,
@@ -41,7 +42,7 @@ export function PdpaConsentModal({
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   const t = CONSENT_TRANSLATIONS[locale];
   const canAccept = acceptedPrivacy && acceptedTerms && !isSubmitting;
@@ -69,18 +70,18 @@ export function PdpaConsentModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={t.title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[4px] p-3 sm:p-6 animate-fade-in-slide"
+      className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-black/50 backdrop-blur-[4px] p-3 sm:p-5"
     >
-      <div className="w-full max-w-[680px] max-h-[90vh] flex flex-col rounded-[24px] border border-[var(--color-border-subtle)] bg-white shadow-2xl overflow-hidden">
+      <div className="my-auto w-full max-w-[660px] max-h-[92dvh] flex flex-col rounded-[20px] sm:rounded-[24px] border border-[var(--color-border-subtle)] bg-white shadow-2xl overflow-hidden animate-fade-in-slide">
         {/* Header */}
-        <div className="px-5 sm:px-7 pt-5 sm:pt-6 pb-4 border-b border-[var(--color-border-subtle)]/70 shrink-0">
+        <div className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-3.5 border-b border-[var(--color-border-subtle)]/70 shrink-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--color-action)]/10 px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--color-action)]">
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--color-action)]/10 px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-action)]">
               <svg
                 width="12"
                 height="12"
@@ -96,21 +97,21 @@ export function PdpaConsentModal({
               </svg>
               <span>{t.badge}</span>
             </span>
-            <span className="rounded-[6px] bg-[#f2f4f8] px-2 py-0.5 text-[11.5px] font-medium text-[var(--color-text-muted)]">
+            <span className="rounded-[6px] bg-[#f2f4f8] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)]">
               {t.versionLabel} · {t.effectiveDate}
             </span>
           </div>
 
-          <h2 className="mt-2.5 text-[20px] sm:text-[23px] font-medium tracking-[-0.02em] text-[var(--color-secondary)] leading-tight">
+          <h2 className="mt-2 text-[18px] sm:text-[21px] font-medium tracking-[-0.02em] text-[var(--color-secondary)] leading-tight">
             {t.title}
           </h2>
-          <p className="mt-1 text-[13px] sm:text-[13.5px] text-[var(--color-text-muted)] leading-relaxed">
+          <p className="mt-0.5 text-[12.5px] sm:text-[13px] text-[var(--color-text-muted)] leading-snug">
             {t.subtitle}
           </p>
         </div>
 
         {/* Single-Column Scrollable Concise Policy Reader */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-7 py-4 bg-[#fcfcfd] space-y-4">
+        <div className="flex-1 min-h-[140px] overflow-y-auto px-4 sm:px-6 py-3.5 bg-[#fcfcfd] space-y-3.5">
           {t.sections.map((sec) => (
             <article
               key={sec.id}
@@ -137,7 +138,7 @@ export function PdpaConsentModal({
         </div>
 
         {/* Footer: Checkboxes + Actions */}
-        <div className="px-5 sm:px-7 py-4 sm:py-5 border-t border-[var(--color-border-subtle)]/70 bg-white space-y-3.5 shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[var(--color-border-subtle)]/70 bg-white space-y-3 shrink-0">
           {errorMessage && (
             <div
               role="alert"
@@ -147,7 +148,7 @@ export function PdpaConsentModal({
             </div>
           )}
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <label className="flex items-start gap-2.5 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -196,12 +197,12 @@ export function PdpaConsentModal({
             </label>
           </div>
 
-          <div className="pt-1 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="pt-0.5 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2">
             <button
               type="button"
               onClick={onDeclined}
               disabled={isSubmitting}
-              className="w-full sm:w-auto h-[42px] px-4 rounded-[10px] border border-[var(--color-border-subtle)] bg-white text-[13.5px] font-medium text-[var(--color-text-muted)] hover:border-black/35 hover:text-[var(--color-secondary)] transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[40px] py-2 px-4 rounded-[10px] border border-[var(--color-border-subtle)] bg-white text-[13.5px] font-medium text-[var(--color-text-muted)] hover:border-black/35 hover:text-[var(--color-secondary)] transition-colors cursor-pointer"
             >
               {t.actions.decline}
             </button>
@@ -210,13 +211,14 @@ export function PdpaConsentModal({
               type="button"
               onClick={handleAccept}
               disabled={!canAccept}
-              className="w-full sm:w-auto h-[42px] px-6 rounded-[10px] bg-[var(--color-action)] text-[14px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto min-h-[40px] py-2 px-6 rounded-[10px] bg-[var(--color-action)] text-[14px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
               {isSubmitting ? t.actions.accepting : t.actions.accept}
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

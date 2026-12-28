@@ -15,7 +15,8 @@ import { ExploreProjectCard } from "./ExploreProjectCard";
 
 const LOCALE_STORAGE_KEY = "seeds_locale";
 const ACCESS_TOKEN_KEY = "seeds_access_token";
-const PAGE_SIZE = 20;
+// 18 items per page fills 6 complete 3-col desktop rows & 9 complete 2-col tablet rows (zero empty gap)
+const PAGE_SIZE = 18;
 const MOCK_TOTAL_PAGES = 20;
 
 type CategoryFilter = "all" | CreatorDisciplineId;
@@ -618,19 +619,19 @@ export function ExplorePageClient() {
           </div>
         )}
 
-        {/* Bottom-Right Pagination Control (< 1 / 20 >) — Gated for Guests */}
+        {/* Bottom shadcn-style Pagination (< Previous  1 [2] 3 ...  Next >) — Gated for Guests */}
         {!isLoading && displayedProjects.length > 0 && (
-          <div className="mt-8 flex items-center justify-end">
+          <div className="mt-10 flex items-center justify-center sm:justify-end">
             <nav
               aria-label={locale === "TH" ? "เปลี่ยนหน้าผลงาน" : "Pagination"}
-              className="inline-flex items-center gap-1.5 rounded-[12px] border border-[var(--color-border-subtle)] bg-white p-1"
+              className="flex flex-wrap items-center justify-center gap-1"
             >
+              {/* Previous */}
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={isLoggedIn && currentPage <= 1}
-                aria-label={locale === "TH" ? "หน้าก่อนหน้า" : "Previous page"}
-                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] text-[var(--color-secondary)] hover:bg-black/5 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 h-[36px] px-3 rounded-[8px] text-[13.5px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.05] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
               >
                 <svg
                   width="15"
@@ -645,19 +646,68 @@ export function ExplorePageClient() {
                 >
                   <path d="m15 18-6-6 6-6" />
                 </svg>
+                <span>{locale === "TH" ? "ก่อนหน้า" : "Previous"}</span>
               </button>
 
-              <span className="px-2.5 text-[13px] font-medium text-[var(--color-secondary)] tabular-nums select-none">
-                {currentPage} / {totalPages}
-              </span>
+              {/* Page Numbers + Ellipsis */}
+              {(() => {
+                const pages: (number | "ellipsis")[] = [];
+                if (totalPages <= 5) {
+                  for (let p = 1; p <= totalPages; p++) pages.push(p);
+                } else if (currentPage <= 2) {
+                  pages.push(1, 2, 3, "ellipsis");
+                } else if (currentPage >= totalPages - 1) {
+                  pages.push(
+                    1,
+                    "ellipsis",
+                    totalPages - 2,
+                    totalPages - 1,
+                    totalPages
+                  );
+                } else {
+                  pages.push(
+                    currentPage - 1,
+                    currentPage,
+                    currentPage + 1,
+                    "ellipsis"
+                  );
+                }
 
+                return pages.map((entry, idx) =>
+                  entry === "ellipsis" ? (
+                    <span
+                      key={`ell-${idx}`}
+                      aria-hidden="true"
+                      className="inline-flex h-[36px] w-[32px] items-center justify-center text-[14px] tracking-widest text-[var(--color-text-muted)] select-none"
+                    >
+                      ···
+                    </span>
+                  ) : (
+                    <button
+                      key={entry}
+                      type="button"
+                      aria-current={entry === currentPage ? "page" : undefined}
+                      onClick={() => handlePageChange(entry)}
+                      className={`inline-flex h-[36px] min-w-[36px] px-2 items-center justify-center rounded-[9px] text-[13.5px] font-medium tabular-nums transition-colors cursor-pointer ${
+                        entry === currentPage
+                          ? "border border-[var(--color-border-subtle)] bg-[#f4f5f7] text-[var(--color-secondary)] shadow-2xs"
+                          : "text-[var(--color-secondary)]/80 hover:bg-black/[0.05] hover:text-[var(--color-secondary)]"
+                      }`}
+                    >
+                      {entry}
+                    </button>
+                  )
+                );
+              })()}
+
+              {/* Next */}
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={isLoggedIn && currentPage >= totalPages}
-                aria-label={locale === "TH" ? "หน้าถัดไป" : "Next page"}
-                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] text-[var(--color-secondary)] hover:bg-black/5 transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 h-[36px] px-3 rounded-[8px] text-[13.5px] font-medium text-[var(--color-secondary)] hover:bg-black/[0.05] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
               >
+                <span>{locale === "TH" ? "ถัดไป" : "Next"}</span>
                 <svg
                   width="15"
                   height="15"

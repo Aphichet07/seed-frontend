@@ -74,6 +74,32 @@ export function CreateProjectPageClient({
   const [tagline, setTagline] = useState("");
   const [category, setCategory] = useState<CreatorDisciplineId>("science-tech");
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
+  const categoryDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [rejectedMediaFiles, setRejectedMediaFiles] = useState<
+    { fileName: string; reason: string }[]
+  >([]);
+
+  // Close Category dropdown when clicking outside or pressing Escape
+  useEffect(() => {
+    if (!categoryMenuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        categoryDropdownRef.current &&
+        !categoryDropdownRef.current.contains(e.target as Node)
+      ) {
+        setCategoryMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCategoryMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [categoryMenuOpen]);
   const [faculty, setFaculty] = useState(initialProfile.sso.faculty);
   const [academicYear] = useState("Year 3");
 
@@ -311,16 +337,35 @@ export function CreateProjectPageClient({
     if (!files || files.length === 0) return;
 
     setMediaError(null);
+    setRejectedMediaFiles([]);
     setStepError(null);
 
     const remainingSlots = PROJECT_IMAGE_MAX_COUNT - media.length;
+    const fileArray = Array.from(files);
+    const rejected: { fileName: string; reason: string }[] = [];
+
     if (remainingSlots <= 0) {
+      fileArray.forEach((f) =>
+        rejected.push({
+          fileName: f.name,
+          reason: t.step2.errors.maxImagesReached,
+        })
+      );
+      setRejectedMediaFiles(rejected);
       setMediaError(t.step2.errors.maxImagesReached);
       return;
     }
 
-    const fileArray = Array.from(files);
     if (fileArray.length > remainingSlots) {
+      fileArray.slice(remainingSlots).forEach((f) =>
+        rejected.push({
+          fileName: f.name,
+          reason:
+            locale === "TH"
+              ? `เกินจำนวนสูงสุด ${PROJECT_IMAGE_MAX_COUNT} รูป`
+              : `Exceeds ${PROJECT_IMAGE_MAX_COUNT}-image limit`,
+        })
+      );
       setMediaError(t.step2.errors.maxImagesReached);
     }
 
@@ -338,18 +383,21 @@ export function CreateProjectPageClient({
           isCover: false,
         });
       } catch (err) {
+        let reason = t.step2.errors.imageLoadFailed;
         if (err instanceof ProjectImageError) {
           if (err.code === "INVALID_TYPE") {
-            firstError = `${err.fileName}: ${t.step2.errors.invalidType}`;
+            reason = t.step2.errors.invalidType;
           } else if (err.code === "FILE_TOO_LARGE") {
-            firstError = `${err.fileName}: ${t.step2.errors.fileTooLargePrefix}${err.sizeMb}${t.step2.errors.fileTooLargeSuffix}`;
-          } else {
-            firstError = `${err.fileName}: ${t.step2.errors.imageLoadFailed}`;
+            reason = `${t.step2.errors.fileTooLargePrefix}${err.sizeMb}${t.step2.errors.fileTooLargeSuffix}`;
           }
-        } else {
-          firstError = t.step2.errors.imageLoadFailed;
         }
+        rejected.push({ fileName: file.name, reason });
+        firstError ??= `${file.name}: ${reason}`;
       }
+    }
+
+    if (rejected.length > 0) {
+      setRejectedMediaFiles(rejected);
     }
 
     if (firstError) {
@@ -975,8 +1023,8 @@ export function CreateProjectPageClient({
                     )}
                   </div>
 
-                  {/* Category * — Custom Dropdown that ALWAYS opens downwards */}
-                  <div className="relative">
+                  {/* Category * — Custom Dropdown that ALWAYS opens downwards & closes on outside click */}
+                  <div ref={categoryDropdownRef} className="relative">
                     <label className={labelClass}>
                       {t.step1.categoryLabel}
                       <span className="text-[var(--color-status-error)]">
@@ -1250,37 +1298,45 @@ export function CreateProjectPageClient({
                                   </button>
                                 </div>
 
-                                {/* Compact Reorder Footer */}
-                                <div className="px-1.5 py-1 flex items-center justify-between gap-1 bg-white">
-                                  <span className="text-[9.5px] text-[var(--color-text-muted)] tabular-nums truncate">
-                                    {formatFileSize(item.resizedSizeBytes)}
-                                  </span>
+                                {/* Filename + Compact Reorder Footer */}
+                                <div className="px-1.5 pt-1 pb-1.5 space-y-1 bg-white">
+                                  <p
+                                    title={item.fileName}
+                                    className="text-[10.5px] font-medium text-[var(--color-secondary)] truncate"
+                                  >
+                                    {item.fileName}
+                                  </p>
+                                  <div className="flex items-center justify-between gap-1">
+                                    <span className="text-[9.5px] text-[var(--color-text-muted)] tabular-nums truncate">
+                                      {formatFileSize(item.resizedSizeBytes)}
+                                    </span>
 
-                                  <div className="flex items-center gap-0.5 shrink-0">
-                                    <button
-                                      type="button"
-                                      disabled={idx === 0}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleMoveImageByOffset(item.id, -1);
-                                      }}
-                                      aria-label="Move left"
-                                      className="flex h-5 w-5 items-center justify-center rounded border border-black/10 text-[10px] text-black/65 hover:bg-black/5 disabled:opacity-25 cursor-pointer disabled:cursor-default"
-                                    >
-                                      ←
-                                    </button>
-                                    <button
-                                      type="button"
-                                      disabled={idx === media.length - 1}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleMoveImageByOffset(item.id, 1);
-                                      }}
-                                      aria-label="Move right"
-                                      className="flex h-5 w-5 items-center justify-center rounded border border-black/10 text-[10px] text-black/65 hover:bg-black/5 disabled:opacity-25 cursor-pointer disabled:cursor-default"
-                                    >
-                                      →
-                                    </button>
+                                    <div className="flex items-center gap-0.5 shrink-0">
+                                      <button
+                                        type="button"
+                                        disabled={idx === 0}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleMoveImageByOffset(item.id, -1);
+                                        }}
+                                        aria-label="Move left"
+                                        className="flex h-5 w-5 items-center justify-center rounded border border-black/10 text-[10px] text-black/65 hover:bg-black/5 disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                                      >
+                                        ←
+                                      </button>
+                                      <button
+                                        type="button"
+                                        disabled={idx === media.length - 1}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleMoveImageByOffset(item.id, 1);
+                                        }}
+                                        aria-label="Move right"
+                                        className="flex h-5 w-5 items-center justify-center rounded border border-black/10 text-[10px] text-black/65 hover:bg-black/5 disabled:opacity-25 cursor-pointer disabled:cursor-default"
+                                      >
+                                        →
+                                      </button>
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -1304,6 +1360,45 @@ export function CreateProjectPageClient({
                             </button>
                           )}
                         </div>
+                      </div>
+                    )}
+
+                    {/* Red-bordered Rejected Files Alert (shows exact filenames that failed size/count/type) */}
+                    {rejectedMediaFiles.length > 0 && (
+                      <div
+                        role="alert"
+                        className="mt-3 rounded-[12px] border border-[var(--color-status-error)]/60 bg-[var(--color-status-error)]/[0.05] px-4 py-3 space-y-1.5 animate-fade-in-slide"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[12.5px] font-medium text-[var(--color-status-error)]">
+                            {locale === "TH"
+                              ? `ไม่สามารถอัปโหลด ${rejectedMediaFiles.length} ไฟล์ต่อไปนี้ได้:`
+                              : `Could not upload ${rejectedMediaFiles.length} file(s):`}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setRejectedMediaFiles([])}
+                            aria-label="Dismiss rejected files"
+                            className="text-[12px] text-[var(--color-status-error)]/75 hover:text-[var(--color-status-error)] cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <ul className="space-y-1 text-[12px] text-[var(--color-status-error)]/90">
+                          {rejectedMediaFiles.map((rf, i) => (
+                            <li
+                              key={`${rf.fileName}-${i}`}
+                              className="flex flex-wrap items-baseline justify-between gap-2 rounded-[6px] bg-white/80 border border-[var(--color-status-error)]/25 px-2.5 py-1"
+                            >
+                              <span className="font-medium truncate max-w-[260px]">
+                                {rf.fileName}
+                              </span>
+                              <span className="text-[11.5px] font-normal">
+                                {rf.reason}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
                   </div>
@@ -1707,6 +1802,45 @@ export function CreateProjectPageClient({
                         </div>
                       </div>
                     )}
+
+                    {/* Red-bordered Rejected Files Alert (shows exact filenames that failed size/count/type) */}
+                    {rejectedMediaFiles.length > 0 && (
+                      <div
+                        role="alert"
+                        className="mt-3 rounded-[12px] border border-[var(--color-status-error)]/60 bg-[var(--color-status-error)]/[0.05] px-4 py-3 space-y-1.5 animate-fade-in-slide"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-[12.5px] font-medium text-[var(--color-status-error)]">
+                            {locale === "TH"
+                              ? `ไม่สามารถอัปโหลด ${rejectedMediaFiles.length} ไฟล์ต่อไปนี้ได้:`
+                              : `Could not upload ${rejectedMediaFiles.length} file(s):`}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setRejectedMediaFiles([])}
+                            aria-label="Dismiss rejected files"
+                            className="text-[12px] text-[var(--color-status-error)]/75 hover:text-[var(--color-status-error)] cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        <ul className="space-y-1 text-[12px] text-[var(--color-status-error)]/90">
+                          {rejectedMediaFiles.map((rf, i) => (
+                            <li
+                              key={`${rf.fileName}-${i}`}
+                              className="flex flex-wrap items-baseline justify-between gap-2 rounded-[6px] bg-white/80 border border-[var(--color-status-error)]/25 px-2.5 py-1"
+                            >
+                              <span className="font-medium truncate max-w-[260px]">
+                                {rf.fileName}
+                              </span>
+                              <span className="text-[11.5px] font-normal">
+                                {rf.reason}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
 
                   {/* Sprint Plan / Milestones (Shows Budget THB ONLY when Micro-Funding is ON) */}
@@ -2050,8 +2184,24 @@ export function CreateProjectPageClient({
                             }
                           }}
                           placeholder={t.step3.teammateRolePlaceholder}
-                          className="w-full h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-3.5 pr-8 text-[14px] focus:outline-none focus:border-[var(--color-action)] disabled:bg-[#f4f5f7] disabled:cursor-not-allowed"
+                          className="w-full h-[42px] rounded-[10px] border border-[var(--color-border-subtle)] bg-white pl-3.5 pr-14 text-[14px] focus:outline-none focus:border-[var(--color-action)] disabled:bg-[#f4f5f7] disabled:cursor-not-allowed"
                         />
+                        {teammatePosition && !isTeamFull && (
+                          <button
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setTeammatePosition("");
+                              setRoleMenuOpen(true);
+                            }}
+                            aria-label={
+                              locale === "TH" ? "ล้างตำแหน่ง" : "Clear role"
+                            }
+                            className="absolute right-8 top-1/2 -translate-y-1/2 inline-flex h-[22px] w-[22px] items-center justify-center rounded-full text-[11px] text-black/45 hover:bg-black/8 hover:text-black transition-colors cursor-pointer"
+                          >
+                            ✕
+                          </button>
+                        )}
                         <svg
                           width="14"
                           height="14"

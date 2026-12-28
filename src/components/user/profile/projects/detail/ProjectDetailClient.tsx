@@ -432,7 +432,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
         )}
 
         {/* Top Action Bar: Back Link + Share / Owner Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <Link
             href={fromExplore || !isOwner ? "/explore" : "/profile"}
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-black/75 hover:text-[var(--color-action)] transition-colors"
@@ -448,17 +448,40 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
           </Link>
 
           {project && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyShareLink}
                 className="inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-[9px] border border-[var(--color-border-subtle)] bg-white text-[13px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors cursor-pointer"
               >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {copiedLink ? (
+                    <path d="M20 6 9 17l-5-5" />
+                  ) : (
+                    <>
+                      <circle cx="18" cy="5" r="3" />
+                      <circle cx="6" cy="12" r="3" />
+                      <circle cx="18" cy="19" r="3" />
+                      <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                      <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+                    </>
+                  )}
+                </svg>
                 <span>
                   {copiedLink
                     ? locale === "TH"
-                      ? "✓ คัดลอกลิงก์แล้ว"
-                      : "✓ Link Copied"
+                      ? "คัดลอกลิงก์แล้ว"
+                      : "Link Copied"
                     : locale === "TH"
                       ? "แชร์ลิงก์"
                       : "Share"}
@@ -469,16 +492,49 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
                 <>
                   <Link
                     href={`/projects/create?edit=${project.publicId}`}
-                    className="inline-flex items-center h-[36px] px-4 rounded-[9px] border border-[var(--color-border-subtle)] bg-white text-[13px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors"
+                    className="inline-flex items-center gap-1.5 h-[36px] px-4 rounded-[9px] border border-[var(--color-border-subtle)] bg-white text-[13px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors"
                   >
-                    {locale === "TH" ? "แก้ไขโปรเจกต์" : "Edit Project"}
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    <span>
+                      {locale === "TH" ? "แก้ไขโปรเจกต์" : "Edit Project"}
+                    </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteProject(true)}
-                    className="inline-flex items-center h-[36px] px-4 rounded-[9px] border border-[var(--color-status-error)]/30 bg-white text-[13px] font-medium text-[var(--color-status-error)] hover:bg-[var(--color-status-error)]/10 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 h-[36px] px-4 rounded-[9px] border border-[var(--color-status-error)]/30 bg-white text-[13px] font-medium text-[var(--color-status-error)] hover:bg-[var(--color-status-error)]/10 transition-colors cursor-pointer"
                   >
-                    {locale === "TH" ? "ลบโปรเจกต์" : "Delete Project"}
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    </svg>
+                    <span>
+                      {locale === "TH" ? "ลบโปรเจกต์" : "Delete Project"}
+                    </span>
                   </button>
                 </>
               )}

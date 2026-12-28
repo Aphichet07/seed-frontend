@@ -17,7 +17,7 @@ export function AuthPageSkeleton({
       className="min-h-screen w-full flex bg-[var(--color-primary)] overflow-x-clip"
     >
       {/* Left Banner Skeleton (Desktop) */}
-      <div className="hidden lg:block lg:w-[400px] xl:w-[434px] shrink-0 min-h-screen bg-neutral-950 p-3.5">
+      <div className="hidden lg:block lg:w-[33%] lg:min-w-[300px] lg:max-w-[434px] shrink-0 min-h-[100dvh] bg-neutral-950 p-3.5">
         <div className="grid grid-cols-12 gap-3 h-full opacity-35">
           <div className="col-span-5 flex flex-col gap-3">
             <Skeleton className="h-[210px] rounded-[20px] bg-white/10" />
