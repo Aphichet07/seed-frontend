@@ -34,6 +34,13 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (min-width: 1024px) {
+  html.landing-scroll-snap {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background-color: var(--color-primary);
   color: var(--color-secondary);

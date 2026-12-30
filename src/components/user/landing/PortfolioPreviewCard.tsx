@@ -102,7 +102,7 @@ export function PortfolioPreviewCard({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* LEFT CARD: Verified Creator Profile & Checklist */}
-      <div className="lg:col-span-4 rounded-[24px] border border-[var(--color-border-subtle)]/90 bg-white p-6 sm:p-7 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.14)]">
+      <div className="lg:col-span-4 rounded-[24px] border border-[var(--color-border-subtle)]/90 bg-white p-5 sm:p-6 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.14)]">
         {/* Avatar + Creator Identity */}
         <div className="flex items-center gap-4">
           <div
@@ -134,12 +134,12 @@ export function PortfolioPreviewCard({
         </div>
 
         {/* Verification Checklist */}
-        <div className="mt-6 pt-5 border-t border-[var(--color-border-subtle)]/70">
+        <div className="mt-4 pt-4 border-t border-[var(--color-border-subtle)]/70">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
             {t.verificationHeading}
           </p>
 
-          <ul className="mt-4 space-y-3.5">
+          <ul className="mt-3 space-y-2.5">
             {portfolio.verifications.map((item) => (
               <li key={item.id} className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-status-success)]/12 text-[#008a00]">
@@ -171,7 +171,7 @@ export function PortfolioPreviewCard({
         </div>
 
         {/* Creator Summary Stats */}
-        <div className="mt-6 pt-5 border-t border-[var(--color-border-subtle)]/70 grid grid-cols-3 gap-3">
+        <div className="mt-4 pt-4 border-t border-[var(--color-border-subtle)]/70 grid grid-cols-3 gap-3">
           <div>
             <p className="text-[19px] font-semibold text-[var(--color-secondary)] leading-tight tabular-nums">
               {portfolio.stats.totalFundingDisplay}
@@ -200,7 +200,7 @@ export function PortfolioPreviewCard({
       </div>
 
       {/* RIGHT CARD: Active Project Funding, Milestone Timeline & PromptPay Micro-Funding */}
-      <div className="lg:col-span-8 rounded-[24px] border border-[var(--color-border-subtle)]/90 bg-white p-6 sm:p-8 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.14)]">
+      <div className="lg:col-span-8 rounded-[24px] border border-[var(--color-border-subtle)]/90 bg-white p-5 sm:p-6 shadow-[0_14px_38px_-22px_rgba(15,23,42,0.14)]">
         {/* Status + Category Badges */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-status-success)]/12 px-3.5 py-1 text-[12px] font-medium text-[#008a00]">
@@ -217,13 +217,13 @@ export function PortfolioPreviewCard({
         </div>
 
         {/* Project Title */}
-        <h3 className="mt-4 text-[22px] sm:text-[26px] font-medium leading-[1.25] text-[var(--color-secondary)]">
+        <h3 className="mt-3 text-[20px] sm:text-[23px] font-medium leading-[1.22] text-[var(--color-secondary)]">
           {project.title}
         </h3>
 
         {/* Funding Progress Amount */}
-        <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="text-[32px] sm:text-[38px] font-semibold tracking-tight text-[var(--color-secondary)] leading-none tabular-nums">
+        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[var(--color-secondary)] leading-none tabular-nums">
             ฿{project.currentFundingThb.toLocaleString()}
           </span>
           <span className="text-[14px] sm:text-[15px] text-[var(--color-text-muted)] tabular-nums">
@@ -295,12 +295,12 @@ export function PortfolioPreviewCard({
         </div>
 
         {/* Milestones Timeline */}
-        <div className="mt-6">
+        <div className="mt-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
             {t.milestonesHeading}
           </p>
 
-          <div className="relative mt-4 space-y-5">
+          <div className="relative mt-3 space-y-3.5">
             {/* Vertical connector line */}
             <span
               aria-hidden="true"
@@ -334,7 +334,7 @@ export function PortfolioPreviewCard({
         </div>
 
         {/* Bottom Micro-Funding Bar (฿20 / ฿50 / ฿100 / Custom + Back with PromptPay QR) */}
-        <div className="mt-7 pt-6 border-t border-[var(--color-border-subtle)]/70">
+        <div className="mt-5 pt-4 border-t border-[var(--color-border-subtle)]/70">
           <div className="flex flex-col xl:flex-row xl:items-center gap-3">
             {/* Tier Buttons: 4-col equal grid on mobile/tablet/lg, compact row on xl+ */}
             <div className="grid grid-cols-2 sm:grid-cols-4 xl:flex xl:items-center gap-2 shrink-0">
@@ -398,7 +398,7 @@ export function PortfolioPreviewCard({
             </Link>
           </div>
 
-          <p className="mt-3 text-[12px] text-[var(--color-text-muted)]">
+          <p className="mt-2 text-[12px] text-[var(--color-text-muted)]">
             {t.instantQrCaption}
           </p>
         </div>

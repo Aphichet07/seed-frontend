@@ -153,7 +153,7 @@ export function HeroPreviewCard({
       </div> */}
 
       {/* Main Live Investor Deal Card */}
-      <div className="absolute inset-x-2 sm:inset-x-auto sm:w-[468px] rounded-[24px] bg-white/95 backdrop-blur-xl p-5 sm:p-6 shadow-[0_22px_60px_-20px_rgba(15,23,42,0.2)] border border-black/[0.06] transition-transform duration-500 hover:-translate-y-1">
+      <div className="absolute inset-x-2 sm:inset-x-auto sm:w-full sm:max-w-[468px] rounded-[24px] bg-white/95 backdrop-blur-xl p-5 sm:p-6 shadow-[0_22px_60px_-20px_rgba(15,23,42,0.2)] border border-black/[0.06] transition-transform duration-500 hover:-translate-y-1">
         {/* Top Row: Live Status + Carousel Dots */}
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-status-success)]/12 px-3 py-1 text-[11px] font-medium text-[#008a00]">

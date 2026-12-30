@@ -146,7 +146,9 @@ export function ExploreProjectCard({
               {project.creatorName}
             </p>
             <p className="text-[11.5px] text-[var(--color-text-muted)] truncate tabular-nums">
-              {project.teamName ? `${project.teamName}` : ""}
+              {project.teamName
+                ? `${locale === "TH" ? "ทีม: " : "Team: "}${project.teamName}`
+                : ""}
               {project.teamName && formattedDate ? " · " : ""}
               {formattedDate}
             </p>

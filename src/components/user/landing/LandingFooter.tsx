@@ -14,7 +14,7 @@ export function LandingFooter({ t }: LandingFooterProps) {
   return (
     <footer
       data-dark-surface="true"
-      className="w-full bg-[#070709] text-white border-t border-white/10 px-5 sm:px-10 lg:px-[132px] pt-16 pb-10"
+      className="w-full lg:snap-end bg-[#070709] text-white border-t border-white/10 px-4 sm:px-8 lg:px-12 xl:px-20 pt-16 pb-10"
     >
       <div className="mx-auto max-w-[1215px]">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">

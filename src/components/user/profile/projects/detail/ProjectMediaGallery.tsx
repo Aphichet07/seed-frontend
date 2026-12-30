@@ -123,7 +123,7 @@ export function ProjectMediaGallery({
           {activeMediaMode === "video" && videoEmbed ? (
             <div
               data-dark-surface="true"
-              className="relative w-full h-0 pb-[56.25%] bg-black overflow-hidden"
+              className="relative w-full h-[260px] sm:h-[420px] lg:h-[clamp(440px,62svh,580px)] bg-black overflow-hidden"
             >
               {isVideoPlaying || !videoEmbed.thumbnailUrl ? (
                 <iframe
@@ -189,7 +189,7 @@ export function ProjectMediaGallery({
                 aria-label={
                   locale === "TH" ? "ขยายรูปภาพเต็มจอ" : "Expand image"
                 }
-                className="group relative block w-full aspect-[16/9] sm:aspect-[16/8.5] overflow-hidden cursor-zoom-in"
+                className="group relative block w-full h-[260px] sm:h-[420px] lg:h-[clamp(440px,62svh,580px)] overflow-hidden cursor-zoom-in"
               >
                 <FullFrameImage src={activeImage.dataUrl} alt={title} />
                 <span className="pointer-events-none absolute bottom-3 right-3 z-20 rounded-[8px] bg-black/65 px-2.5 py-1 text-[11.5px] font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity">

@@ -23,6 +23,13 @@ export function LandingPageClient({ initialData }: LandingPageClientProps) {
   const [locale, setLocale] = useState<SupportedLocale>("EN");
 
   useEffect(() => {
+    document.documentElement.classList.add("landing-scroll-snap");
+    return () => {
+      document.documentElement.classList.remove("landing-scroll-snap");
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (saved === "EN" || saved === "TH") {
@@ -59,7 +66,11 @@ export function LandingPageClient({ initialData }: LandingPageClientProps) {
           t={t.hero}
           showcaseTabs={t.showcase.tabs}
         />
-        <ImpactMetricsSection metrics={initialData.impactMetrics} t={t.impact} />
+        <ImpactMetricsSection
+          metrics={initialData.impactMetrics}
+          t={t.impact}
+          locale={locale}
+        />
         <TalentShowcaseSection
           disciplines={initialData.disciplines}
           portfolios={initialData.showcasePortfolios}

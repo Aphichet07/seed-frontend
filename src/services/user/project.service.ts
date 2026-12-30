@@ -16,7 +16,84 @@ import type {
 
 const ACCESS_TOKEN_STORAGE_KEY = "seeds_access_token";
 const MOCK_PROJECTS_STORAGE_KEY = "seeds_mock_created_projects_v1";
+const MOCK_PUBLIC_LIKES_KEY = "seeds_mock_public_likes_v1";
+const MOCK_PUBLIC_COMMENTS_KEY = "seeds_mock_public_comments_v1";
 const PROJECT_CACHE_TTL_MS = 60_000;
+
+function readPublicLikeMap(): Record<string, boolean> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(MOCK_PUBLIC_LIKES_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, boolean>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePublicLikeMap(map: Record<string, boolean>) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(MOCK_PUBLIC_LIKES_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function readPublicCommentsMap(): Record<string, ProjectCommentDto[]> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(MOCK_PUBLIC_COMMENTS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, ProjectCommentDto[]>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePublicCommentsMap(map: Record<string, ProjectCommentDto[]>) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(MOCK_PUBLIC_COMMENTS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function applyPublicLikeState<T extends CreatedProjectDto>(item: T): T {
+  let result = item;
+
+  const likeMap = readPublicLikeMap();
+  if (item.slug in likeMap) {
+    const liked = Boolean(likeMap[item.slug]);
+    const baseLikes = item.likesCount ?? 0;
+    const wasLiked = Boolean(item.isLikedByMe);
+    const delta = liked === wasLiked ? 0 : liked ? 1 : -1;
+    result = {
+      ...result,
+      isLikedByMe: liked,
+      likesCount: Math.max(0, baseLikes + delta),
+    };
+  }
+
+  const commentsMap = readPublicCommentsMap();
+  if (item.slug in commentsMap) {
+    const savedComments = commentsMap[item.slug];
+    result = {
+      ...result,
+      comments: savedComments,
+      commentsCount: savedComments.length,
+    };
+  }
+
+  return result;
+}
 
 interface CachedProjectEntry {
   data: CreatedProjectDto | null;
@@ -334,8 +411,25 @@ export const projectService = {
           data: updatedProject,
           expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
         });
+        return updatedProject;
       }
-      return updatedProject;
+
+      // Fallback: toggle like on admin-approved public catalog projects
+      const publicBase = PUBLIC_PROJECTS_MOCK.find((p) => p.slug === slug);
+      if (publicBase) {
+        const current = applyPublicLikeState(publicBase);
+        const nextLiked = !current.isLikedByMe;
+        const map = readPublicLikeMap();
+        map[slug] = nextLiked;
+        writePublicLikeMap(map);
+        const toggled = applyPublicLikeState(publicBase);
+        projectSlugCache.set(slug, {
+          data: toggled,
+          expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
+        });
+        return toggled;
+      }
+      return null;
     }
 
     const updated = await apiRequest<CreatedProjectDto>(
@@ -378,8 +472,25 @@ export const projectService = {
           data: updatedProject,
           expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
         });
+        return updatedProject;
       }
-      return updatedProject;
+
+      // Fallback: persist comment on public catalog projects
+      const publicBase = PUBLIC_PROJECTS_MOCK.find((p) => p.slug === slug);
+      if (publicBase) {
+        const current = applyPublicLikeState(publicBase);
+        const nextComments = [newComment, ...(current.comments ?? [])];
+        const map = readPublicCommentsMap();
+        map[slug] = nextComments;
+        writePublicCommentsMap(map);
+        const nextPublic = applyPublicLikeState(publicBase);
+        projectSlugCache.set(slug, {
+          data: nextPublic,
+          expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
+        });
+        return nextPublic;
+      }
+      return null;
     }
 
     const updated = await apiRequest<CreatedProjectDto>(
@@ -422,8 +533,29 @@ export const projectService = {
           data: updatedProject,
           expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
         });
+        return updatedProject;
       }
-      return updatedProject;
+
+      // Fallback: edit comment on public catalog projects
+      const publicBase = PUBLIC_PROJECTS_MOCK.find((p) => p.slug === slug);
+      if (publicBase) {
+        const current = applyPublicLikeState(publicBase);
+        const nextComments = (current.comments ?? []).map((c) =>
+          c.id === commentId
+            ? { ...c, content, updatedAt: new Date().toISOString() }
+            : c
+        );
+        const map = readPublicCommentsMap();
+        map[slug] = nextComments;
+        writePublicCommentsMap(map);
+        const nextPublic = applyPublicLikeState(publicBase);
+        projectSlugCache.set(slug, {
+          data: nextPublic,
+          expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
+        });
+        return nextPublic;
+      }
+      return null;
     }
 
     const updated = await apiRequest<CreatedProjectDto>(
@@ -464,8 +596,27 @@ export const projectService = {
           data: updatedProject,
           expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
         });
+        return updatedProject;
       }
-      return updatedProject;
+
+      // Fallback: delete comment on public catalog projects
+      const publicBase = PUBLIC_PROJECTS_MOCK.find((p) => p.slug === slug);
+      if (publicBase) {
+        const current = applyPublicLikeState(publicBase);
+        const nextComments = (current.comments ?? []).filter(
+          (c) => c.id !== commentId
+        );
+        const map = readPublicCommentsMap();
+        map[slug] = nextComments;
+        writePublicCommentsMap(map);
+        const nextPublic = applyPublicLikeState(publicBase);
+        projectSlugCache.set(slug, {
+          data: nextPublic,
+          expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
+        });
+        return nextPublic;
+      }
+      return null;
     }
 
     const updated = await apiRequest<CreatedProjectDto>(
@@ -484,7 +635,7 @@ export const projectService = {
     if (USE_MOCK_DATA) {
       // Only admin-approved public catalog projects appear on Explore.
       // Locally created mock projects remain pending admin approval in Profile > My Projects.
-      return [...PUBLIC_PROJECTS_MOCK];
+      return PUBLIC_PROJECTS_MOCK.map((item) => applyPublicLikeState(item));
     }
 
     return apiRequest<PublicProjectCatalogItemDto[]>("/projects", {
@@ -501,10 +652,11 @@ export const projectService = {
 
     if (USE_MOCK_DATA) {
       const list = readMockProjects();
-      const found =
-        list.find((item) => item.slug === slug) ??
-        PUBLIC_PROJECTS_MOCK.find((item) => item.slug === slug) ??
-        null;
+      const localFound = list.find((item) => item.slug === slug);
+      const publicFound = PUBLIC_PROJECTS_MOCK.find(
+        (item) => item.slug === slug
+      );
+      const found = localFound ?? (publicFound ? applyPublicLikeState(publicFound) : null);
       projectSlugCache.set(slug, {
         data: found,
         expiresAt: Date.now() + PROJECT_CACHE_TTL_MS,
