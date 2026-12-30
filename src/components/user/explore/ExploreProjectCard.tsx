@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { FullFrameImage } from "@/components/shared/FullFrameImage";
+import { creatorNameToSlug } from "@/lib/user-session";
 import { getCategoryColor } from "@/styles/design-tokens";
 import type { SupportedLocale } from "@/types/shared";
 import type { CreatedProjectDto } from "@/types/user/project-create";
@@ -34,6 +36,7 @@ export function ExploreProjectCard({
   stageLabel,
   onToggleLike,
 }: ExploreProjectCardProps) {
+  const router = useRouter();
   const cover = project.media.find((m) => m.isCover) ?? project.media[0];
   const isFunding = Boolean(
     project.isFundingEnabled ?? project.fundingGoalThb
@@ -142,9 +145,19 @@ export function ExploreProjectCard({
         {/* Footer */}
         <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]/70 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-medium text-[var(--color-secondary)] truncate">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                router.push(
+                  `/profile/${creatorNameToSlug(project.creatorName)}`
+                );
+              }}
+              className="block max-w-full text-left text-[12.5px] font-medium text-[var(--color-secondary)] hover:text-[var(--color-action)] hover:underline truncate cursor-pointer transition-colors"
+            >
               {project.creatorName}
-            </p>
+            </button>
             <p className="text-[11.5px] text-[var(--color-text-muted)] truncate tabular-nums">
               {project.teamName
                 ? `${locale === "TH" ? "ทีม: " : "Team: "}${project.teamName}`

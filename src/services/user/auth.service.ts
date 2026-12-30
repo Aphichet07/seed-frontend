@@ -3,6 +3,11 @@ import {
   invalidateApiCache,
   USE_MOCK_DATA,
 } from "@/lib/api-client";
+import {
+  ACCESS_TOKEN_STORAGE_KEY,
+  clearUserSession,
+  saveUserRole,
+} from "@/lib/user-session";
 import type {
   AuthResponseDto,
   AuthUserDto,
@@ -18,8 +23,6 @@ import type {
   VerifyOtpRequestDto,
   VerifyOtpResponseDto,
 } from "@/types/user/auth";
-
-const ACCESS_TOKEN_STORAGE_KEY = "seeds_access_token";
 
 function getStoredAccessToken(): string | undefined {
   try {
@@ -79,6 +82,7 @@ export const authService = {
       };
 
       saveAccessToken(mockResponse.accessToken);
+      saveUserRole(isStudent ? "student" : "supporter");
       return mockResponse;
     }
 
@@ -92,6 +96,9 @@ export const authService = {
     });
 
     saveAccessToken(result.accessToken);
+    saveUserRole(
+      result.user.role === "STUDENT_CREATOR" ? "student" : "supporter"
+    );
     invalidateApiCache("/auth/me");
     return result;
   },
@@ -113,6 +120,7 @@ export const authService = {
         },
       };
       saveAccessToken(mockResponse.accessToken);
+      saveUserRole("student");
       return mockResponse;
     }
 
@@ -121,6 +129,7 @@ export const authService = {
       body: JSON.stringify(payload),
     });
     saveAccessToken(result.accessToken);
+    saveUserRole("student");
     invalidateApiCache("/auth/me");
     return result;
   },
@@ -139,6 +148,7 @@ export const authService = {
         },
       };
       saveAccessToken(mockResponse.accessToken);
+      saveUserRole("supporter");
       return mockResponse;
     }
 
@@ -147,6 +157,7 @@ export const authService = {
       body: JSON.stringify(payload),
     });
     saveAccessToken(result.accessToken);
+    saveUserRole("supporter");
     invalidateApiCache("/auth/me");
     return result;
   },
@@ -226,11 +237,7 @@ export const authService = {
   async logout(): Promise<void> {
     const token = getStoredAccessToken();
     invalidateApiCache();
-    try {
-      window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+    clearUserSession();
 
     if (!USE_MOCK_DATA && token) {
       await apiRequest<void>("/auth/logout", {

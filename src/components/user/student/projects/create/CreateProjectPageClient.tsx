@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { LocaleDatePicker } from "@/components/shared/LocaleDatePicker";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
+import { Skeleton } from "@/components/shared/Skeleton";
 import { CREATE_PROJECT_TRANSLATIONS } from "@/i18n/user/create-project.translations";
 import {
   formatFileSize,
@@ -13,6 +14,7 @@ import {
   validateAndAutoResizeImage,
 } from "@/lib/image-resize";
 import { sanitizeRichTextHtml, stripHtmlToText } from "@/lib/sanitize-html";
+import { getStoredUserRole, type ActiveUserRole } from "@/lib/user-session";
 import { profileService } from "@/services/user/profile.service";
 import { projectService } from "@/services/user/project.service";
 import { getCategoryColor } from "@/styles/design-tokens";
@@ -64,6 +66,8 @@ export function CreateProjectPageClient({
   const isEditMode = Boolean(editProjectId);
 
   const [locale, setLocale] = useState<SupportedLocale>("EN");
+  const [userRole, setUserRole] = useState<ActiveUserRole>("student");
+  const [isHydrated, setIsHydrated] = useState(false);
   const [profile, setProfile] = useState<StudentProfileDto>(initialProfile);
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
@@ -186,6 +190,7 @@ export function CreateProjectPageClient({
   const galleryInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    setUserRole(getStoredUserRole());
     try {
       const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (saved === "EN" || saved === "TH") {
@@ -203,9 +208,12 @@ export function CreateProjectPageClient({
         if (!cancelled) {
           setProfile(fresh);
           setFaculty((prev) => prev || fresh.sso.faculty);
+          setIsHydrated(true);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setIsHydrated(true);
+      });
 
     return () => {
       cancelled = true;
@@ -774,6 +782,102 @@ export function CreateProjectPageClient({
     </span>
   );
 
+  if (!isHydrated) {
+    return (
+      <div
+        role="status"
+        aria-label="Loading Create Project"
+        className="min-h-screen w-full bg-[var(--color-primary)] overflow-x-clip"
+      >
+        <div className="w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 flex items-center justify-center gap-3">
+          <div className="hidden sm:block w-[98px] shrink-0" />
+          <Skeleton className="h-[58px] sm:h-[64px] w-full max-w-[740px] rounded-full" />
+          <Skeleton className="hidden sm:block h-[54px] sm:h-[60px] w-[98px] rounded-full shrink-0" />
+        </div>
+
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-6 pb-20">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="mt-4 h-9 w-56" />
+
+          <div className="mt-8 max-w-[920px] mx-auto grid grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="flex flex-col items-center gap-2">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <Skeleton className="h-3.5 w-24" />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 rounded-[24px] sm:rounded-[30px] border border-[var(--color-border-subtle)] p-6 sm:p-10 space-y-6">
+            <Skeleton className="h-7 w-64" />
+            <Skeleton className="h-[210px] w-full rounded-[20px]" />
+            <Skeleton className="h-[68px] w-full rounded-[10px]" />
+            <Skeleton className="h-[68px] w-full rounded-[10px]" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (userRole === "supporter") {
+    return (
+      <div className="min-h-screen w-full bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
+        <AppNavbar
+          activeRoute="profile"
+          locale={locale}
+          onLocaleChange={handleLocaleChange}
+          labels={t.nav}
+        />
+        <main className="mx-auto max-w-[680px] px-4 sm:px-6 pt-14 pb-24">
+          <div className="rounded-[24px] border border-[var(--color-border-subtle)] bg-white p-8 sm:p-10 text-center shadow-xs space-y-4">
+            <div className="mx-auto flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-[var(--color-action)]/10 text-[var(--color-action)]">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h1 className="text-[22px] sm:text-[24px] font-medium text-[var(--color-secondary)]">
+              {locale === "TH"
+                ? "เฉพาะบัญชีนักศึกษาเท่านั้นที่สร้างโปรเจกต์ได้"
+                : "Student Creator Account Required"}
+            </h1>
+            <p className="text-[14px] text-[var(--color-text-muted)] leading-relaxed max-w-[460px] mx-auto">
+              {locale === "TH"
+                ? "บัญชีผู้สนับสนุน (Supporter) สามารถสำรวจผลงาน กดถูกใจ คอมเมนต์ บันทึก Wishlist และร่วมสนับสนุนทุนได้ แต่ไม่สามารถสร้างโปรเจกต์ใหม่ได้"
+                : "Supporter accounts can explore, like, comment, wishlist, and back student projects, but only verified university students can publish new projects."}
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+              <Link
+                href="/explore"
+                className="inline-flex items-center justify-center h-[42px] px-5 rounded-[10px] bg-[var(--color-action)] text-[14px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors"
+              >
+                {locale === "TH" ? "กลับไปหน้า Explore" : "Back to Explore"}
+              </Link>
+              <Link
+                href="/supporter/profile"
+                className="inline-flex items-center justify-center h-[42px] px-5 rounded-[10px] border border-[var(--color-border-subtle)] bg-white text-[14px] font-medium text-[var(--color-secondary)] hover:border-black/35 transition-colors"
+              >
+                {locale === "TH"
+                  ? "ไปที่โปรไฟล์ผู้สนับสนุน"
+                  : "Go to Supporter Profile"}
+              </Link>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen w-full bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
       <AppNavbar
@@ -786,7 +890,7 @@ export function CreateProjectPageClient({
       <main className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20">
         {/* Back Link */}
         <Link
-          href="/profile"
+          href="/student/profile"
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-black/75 hover:text-[var(--color-action)] transition-colors"
         >
           <span aria-hidden="true">←</span>
@@ -812,7 +916,7 @@ export function CreateProjectPageClient({
               {t.verifiedOnlyNotice.description}
             </p>
             <Link
-              href="/profile"
+              href="/student/profile"
               className="mt-6 inline-flex items-center justify-center h-[42px] px-6 rounded-[10px] bg-[var(--color-action)] text-[14px] font-medium text-white hover:bg-[var(--color-action-hover)] transition-colors"
             >
               {t.verifiedOnlyNotice.button}

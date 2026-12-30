@@ -10,6 +10,11 @@ import {
   ProjectImageError,
   validateAndAutoResizeImage,
 } from "@/lib/image-resize";
+import {
+  creatorNameToSlug,
+  getStoredUserRole,
+  type ActiveUserRole,
+} from "@/lib/user-session";
 import { STUDENT_PROFILE_MOCK } from "@/mocks/user/profile.mock";
 import { profileService } from "@/services/user/profile.service";
 import { projectService } from "@/services/user/project.service";
@@ -25,6 +30,7 @@ import {
   AuthGateModal,
   type AuthGateReason,
 } from "../../../shared/AuthGateModal";
+import { CreatorHoverCard } from "../../../student/public/CreatorHoverCard";
 import { ProjectCommentsSection } from "./ProjectCommentsSection";
 import { ProjectMediaGallery } from "./ProjectMediaGallery";
 import { ProjectProgressFeed } from "./ProjectProgressFeed";
@@ -60,6 +66,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
 
   const [locale, setLocale] = useState<SupportedLocale>("EN");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState<ActiveUserRole>("student");
   const [currentUser, setCurrentUser] = useState({
     id: STUDENT_PROFILE_MOCK.publicId,
     name: STUDENT_PROFILE_MOCK.displayName,
@@ -110,6 +117,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
       }
       hasToken = Boolean(window.localStorage.getItem(ACCESS_TOKEN_KEY));
       setIsLoggedIn(hasToken);
+      setUserRole(getStoredUserRole());
     } catch {
       // Ignore storage errors
     }
@@ -388,6 +396,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   );
   const isOwner = Boolean(
     isLoggedIn &&
+      userRole === "student" &&
       project &&
       !isPublicCatalogItem &&
       project.creatorName.trim().toLowerCase() ===
@@ -398,6 +407,47 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
 
   const activeNavRoute: "explore" | "profile" =
     fromExplore || !isOwner ? "explore" : "profile";
+
+  if (isLoading) {
+    return (
+      <div
+        role="status"
+        aria-label="Loading Project Detail"
+        className="min-h-screen w-full bg-[var(--color-primary)] overflow-x-clip"
+      >
+        <div className="w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 flex items-center justify-center gap-3">
+          <div className="hidden sm:block w-[98px] shrink-0" />
+          <Skeleton className="h-[58px] sm:h-[64px] w-full max-w-[740px] rounded-full" />
+          <Skeleton className="hidden sm:block h-[54px] sm:h-[60px] w-[98px] rounded-full shrink-0" />
+        </div>
+
+        <main className="mx-auto max-w-[1324px] px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-20 space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <Skeleton className="h-5 w-32 rounded-[6px]" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-9 w-24 rounded-[9px]" />
+              <Skeleton className="h-9 w-24 rounded-[9px]" />
+            </div>
+          </div>
+
+          <Skeleton className="h-[360px] sm:h-[480px] w-full rounded-[24px]" />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-8 space-y-4">
+              <Skeleton className="h-8 w-3/4 rounded-[8px]" />
+              <Skeleton className="h-5 w-full rounded-[6px]" />
+              <Skeleton className="h-5 w-5/6 rounded-[6px]" />
+              <Skeleton className="h-44 w-full rounded-[20px] mt-4" />
+            </div>
+            <div className="lg:col-span-4 space-y-4">
+              <Skeleton className="h-52 w-full rounded-[20px]" />
+              <Skeleton className="h-44 w-full rounded-[20px]" />
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen w-full bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
@@ -433,7 +483,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
               </div>
             </div>
             <Link
-              href="/profile"
+              href="/student/profile"
               className="text-[13px] font-medium text-[#9a5800] underline hover:opacity-80 shrink-0"
             >
               {locale === "TH" ? "ดูในโปรไฟล์ของฉัน" : "View in My Projects"}
@@ -471,7 +521,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
         {/* Top Action Bar: Back Link + Share / Owner Actions */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <Link
-            href={fromExplore || !isOwner ? "/explore" : "/profile"}
+            href={fromExplore || !isOwner ? "/explore" : "/student/profile"}
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-black/75 hover:text-[var(--color-action)] transition-colors"
           >
             <span>←</span>
@@ -672,13 +722,26 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px] text-[var(--color-text-muted)]">
-                      <span className="font-medium text-[var(--color-secondary)]">
-                        {project.creatorName}
-                      </span>
+                      <CreatorHoverCard
+                        creatorName={project.creatorName}
+                        locale={locale}
+                        placement="bottom-start"
+                        fromProjectSlug={project.slug}
+                      >
+                        <Link
+                          href={`/profile/${creatorNameToSlug(project.creatorName)}?from=${encodeURIComponent(`/projects/${project.slug}`)}`}
+                          className="font-medium text-[var(--color-secondary)] hover:text-[var(--color-action)] hover:underline transition-colors"
+                        >
+                          {project.creatorName}
+                        </Link>
+                      </CreatorHoverCard>
                       {project.teamName && (
                         <>
                           <span>·</span>
-                          <span>{project.teamName}</span>
+                          <span>
+                            {locale === "TH" ? "ทีม: " : "Team: "}
+                            {project.teamName}
+                          </span>
                         </>
                       )}
                       <span>·</span>
@@ -973,7 +1036,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
           if (!project) return;
           projectService.deleteMockProject(project.publicId);
           setConfirmDeleteProject(false);
-          router.push("/profile");
+          router.push("/student/profile");
         }}
       />
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Skeleton } from "@/components/shared/Skeleton";
 import { PROFILE_TRANSLATIONS } from "@/i18n/user/profile.translations";
 import { profileService } from "@/services/user/profile.service";
 import { projectService } from "@/services/user/project.service";
@@ -9,31 +10,33 @@ import type { SupportedLocale } from "@/types/shared";
 import type { ProfileTabId, StudentProfileDto } from "@/types/user/profile";
 import type { CreatedProjectDto } from "@/types/user/project-create";
 import { AppNavbar } from "../../shared/AppNavbar";
-import { ConfirmDeleteModal } from "../projects/detail/ProjectProgressModals";
-import { EditProfileForm } from "../setting/EditProfileForm";
+import { ConfirmDeleteModal } from "../../profile/projects/detail/ProjectProgressModals";
+import { ProfileHeaderCard } from "../../profile/shared/ProfileHeaderCard";
+import { ProfileTabs } from "../../profile/shared/ProfileTabs";
+import { StudentEditProfileForm } from "../setting/StudentEditProfileForm";
 import { MyProjectCard } from "./MyProjectCard";
-import { ProfileHeaderCard } from "./ProfileHeaderCard";
-import { ProfileTabs } from "./ProfileTabs";
 
-interface ProfilePageClientProps {
+interface StudentProfileClientProps {
   initialProfile: StudentProfileDto;
   initialTab?: ProfileTabId;
+  /** True only on legacy `/profile` so it dispatches to `/student/profile` or `/supporter/profile` */
+  autoRedirectByRole?: boolean;
 }
 
 const LOCALE_STORAGE_KEY = "seeds_locale";
 
 /**
- * Client orchestrator for /profile and /profile/edit (PS-02).
- * Coordinates ProfileHeaderCard, ProfileTabs, EditProfileForm (in setting/)
- * and MyProjectCard + Delete Confirmation (in projects/).
+ * Dedicated Student Creator Profile Orchestrator (`src/components/user/student/overview/`).
+ * Mirrors `src/components/user/supporter/overview/SupporterProfileClient.tsx`.
  */
-export function ProfilePageClient({
+export function StudentProfileClient({
   initialProfile,
   initialTab = "my-projects",
-}: ProfilePageClientProps) {
+}: StudentProfileClientProps) {
   const [locale, setLocale] = useState<SupportedLocale>("EN");
   const [activeTab, setActiveTab] = useState<ProfileTabId>(initialTab);
   const [profile, setProfile] = useState<StudentProfileDto>(initialProfile);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [myCreatedProjects, setMyCreatedProjects] = useState<
     CreatedProjectDto[]
   >([]);
@@ -46,6 +49,10 @@ export function ProfilePageClient({
 
   useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "settings") {
+        setActiveTab("settings");
+      }
       const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
       if (saved === "EN" || saved === "TH") {
         setLocale(saved);
@@ -60,10 +67,13 @@ export function ProfilePageClient({
     profileService
       .getMyProfile()
       .then((fresh) => {
-        if (!cancelled) setProfile(fresh);
+        if (!cancelled) {
+          setProfile(fresh);
+          setIsHydrated(true);
+        }
       })
       .catch(() => {
-        // Keep initialProfile on transient error
+        if (!cancelled) setIsHydrated(true);
       });
 
     return () => {
@@ -85,6 +95,42 @@ export function ProfilePageClient({
   const isVerifiedStudent =
     profile.role === "student" && Boolean(profile.sso.verifiedAt);
 
+  if (!isHydrated) {
+    return (
+      <div
+        role="status"
+        aria-label="Loading Student Profile"
+        className="min-h-screen w-full bg-[var(--color-primary)] overflow-x-clip"
+      >
+        <div className="w-full px-4 sm:px-6 lg:px-10 pt-3 sm:pt-4 pb-2 flex items-center justify-center gap-3">
+          <div className="hidden sm:block w-[98px] shrink-0" />
+          <Skeleton className="h-[58px] sm:h-[64px] w-full max-w-[740px] rounded-full" />
+          <Skeleton className="hidden sm:block h-[54px] sm:h-[60px] w-[98px] rounded-full shrink-0" />
+        </div>
+
+        <main className="mx-auto max-w-[1324px] px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-20 space-y-6">
+          <Skeleton className="h-[190px] w-full rounded-[24px]" />
+          <div className="flex flex-col lg:flex-row justify-between gap-6">
+            <div className="flex items-start gap-5">
+              <Skeleton className="h-[120px] w-[120px] rounded-full shrink-0" />
+              <div className="space-y-2.5 pt-2">
+                <Skeleton className="h-6 w-48 rounded-[6px]" />
+                <Skeleton className="h-4 w-64 rounded-[6px]" />
+                <Skeleton className="h-4 w-80 rounded-[6px]" />
+              </div>
+            </div>
+            <Skeleton className="h-[112px] w-full lg:w-[460px] rounded-[24px]" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-4">
+            {[0, 1, 2].map((idx) => (
+              <Skeleton key={idx} className="h-[340px] w-full rounded-[12px]" />
+            ))}
+          </div>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen w-full bg-[var(--color-primary)] text-[var(--color-secondary)] overflow-x-clip">
       <AppNavbar
@@ -95,6 +141,23 @@ export function ProfilePageClient({
       />
 
       <main className="mx-auto max-w-[1324px] px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9 pb-20">
+        {!isHydrated ? (
+          <div className="space-y-6">
+            <Skeleton className="h-[190px] w-full rounded-[24px]" />
+            <div className="flex flex-col lg:flex-row justify-between gap-6">
+              <div className="flex items-start gap-5">
+                <Skeleton className="h-[120px] w-[120px] rounded-full shrink-0" />
+                <div className="space-y-2.5 pt-2">
+                  <Skeleton className="h-6 w-48 rounded-[6px]" />
+                  <Skeleton className="h-4 w-64 rounded-[6px]" />
+                  <Skeleton className="h-4 w-80 rounded-[6px]" />
+                </div>
+              </div>
+              <Skeleton className="h-[112px] w-full lg:w-[460px] rounded-[24px]" />
+            </div>
+          </div>
+        ) : (
+        <>
         <ProfileHeaderCard
           profile={profile}
           t={t.header}
@@ -117,7 +180,7 @@ export function ProfilePageClient({
         </div>
 
         {activeTab === "settings" ? (
-          <EditProfileForm
+          <StudentEditProfileForm
             profile={profile}
             t={t.editForm}
             onProfileUpdated={setProfile}
@@ -194,6 +257,8 @@ export function ProfilePageClient({
               {t.placeholderTabs.goToSettings}
             </button>
           </section>
+        )}
+        </>
         )}
       </main>
 

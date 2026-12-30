@@ -3,12 +3,36 @@
 import type { ProfileTranslations } from "@/i18n/user/profile.translations";
 import type { StudentProfileDto } from "@/types/user/profile";
 
+interface ProfileHeaderStatsOverride {
+  firstValue: string;
+  firstLabel: string;
+  secondValue: number;
+  secondLabel: string;
+  thirdValue: number;
+  thirdLabel: string;
+}
+
+interface SupporterHeaderMeta {
+  supporterTypeLabel: string;
+  supporterTypeValue: string;
+  occupationLabel: string;
+  occupationValue: string;
+  organizationLabel: string;
+  organizationValue: string;
+  cityLabel: string;
+  cityValue: string;
+}
+
 interface ProfileHeaderCardProps {
   profile: StudentProfileDto;
   t: ProfileTranslations["header"];
   canEditAvatar?: boolean;
   onTriggerAvatarUpload?: () => void;
   isUploadingAvatar: boolean;
+  roleMode?: "student" | "supporter";
+  roleBadgeOverride?: string;
+  statsOverride?: ProfileHeaderStatsOverride;
+  supporterMeta?: SupporterHeaderMeta;
 }
 
 function hexToRgb(hex?: string): { r: number; g: number; b: number } {
@@ -34,9 +58,23 @@ export function ProfileHeaderCard({
   canEditAvatar = false,
   onTriggerAvatarUpload,
   isUploadingAvatar,
+  roleMode = "student",
+  roleBadgeOverride,
+  statsOverride,
+  supporterMeta,
 }: ProfileHeaderCardProps) {
   const { r, g, b } = hexToRgb(profile.bannerColor);
   const rgba = (alpha: number) => `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  const isSupporter = roleMode === "supporter";
+  const badgeText = roleBadgeOverride ?? t.roleBadge;
+  const displayStats = statsOverride ?? {
+    firstValue: profile.stats.totalFundingDisplay,
+    firstLabel: t.stats.totalFunding,
+    secondValue: profile.stats.allProjectsCount,
+    secondLabel: t.stats.allProjects,
+    thirdValue: profile.stats.totalLikesCount,
+    thirdLabel: t.stats.totalLikes,
+  };
 
   return (
     <section className="w-full animate-fade-in-slide">
@@ -75,10 +113,12 @@ export function ProfileHeaderCard({
           {/* Clean Top Meta Row with crisp Thai/EN baseline alignment */}
           <div className="relative z-10 flex items-baseline justify-between gap-2 px-5 pt-5">
             <span className="text-[12px] font-medium leading-[1.35] text-white/90">
-              {t.roleBadge}
+              {badgeText}
             </span>
             <span className="text-[11.5px] font-normal leading-[1.35] text-white/65 tabular-nums whitespace-nowrap">
-              {profile.sso.university} · {profile.sso.graduationYear ?? 2027}
+              {isSupporter
+                ? profile.sso.faculty
+                : `${profile.sso.university} · ${profile.sso.graduationYear ?? 2027}`}
             </span>
           </div>
         </div>
@@ -99,26 +139,26 @@ export function ProfileHeaderCard({
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <div className="min-w-0">
                   <p className="text-[15.5px] font-semibold text-white leading-[1.25] tabular-nums">
-                    {profile.stats.totalFundingDisplay}
+                    {displayStats.firstValue}
                   </p>
                   <p className="mt-0.5 text-[10.5px] leading-[1.35] text-white/55 whitespace-nowrap truncate">
-                    {t.stats.totalFunding}
+                    {displayStats.firstLabel}
                   </p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[15.5px] font-semibold text-white leading-[1.25] tabular-nums">
-                    {profile.stats.allProjectsCount}
+                    {displayStats.secondValue}
                   </p>
                   <p className="mt-0.5 text-[10.5px] leading-[1.35] text-white/55 whitespace-nowrap truncate">
-                    {t.stats.allProjects}
+                    {displayStats.secondLabel}
                   </p>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[15.5px] font-semibold text-white leading-[1.25] tabular-nums">
-                    {profile.stats.totalLikesCount}
+                    {displayStats.thirdValue}
                   </p>
                   <p className="mt-0.5 text-[10.5px] leading-[1.35] text-white/55 whitespace-nowrap truncate">
-                    {t.stats.totalLikes}
+                    {displayStats.thirdLabel}
                   </p>
                 </div>
               </div>
@@ -272,7 +312,7 @@ export function ProfileHeaderCard({
 
         <div className="relative z-10 text-right">
           <p className="text-[22px] sm:text-[32px] font-semibold tracking-tight text-white leading-tight">
-            {t.roleBadge}
+            {badgeText}
           </p>
         </div>
       </div>
@@ -332,50 +372,95 @@ export function ProfileHeaderCard({
               )}
             </div>
 
-            {/* Identity Details (matches Edit Profile — no public Student ID) */}
+            {/* Identity Details (Student: Academic SSO info | Supporter: Sign-Up info in exact same 2-col grid) */}
             <div className="pt-2 sm:pt-7 flex-1 min-w-0">
-              <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-x-6 gap-y-1.5 text-[15px] sm:text-[17px]">
-                <p className="truncate">
-                  <span className="font-medium text-[var(--color-secondary)]">
-                    {t.nameLabel} :{" "}
-                  </span>
-                  <span className="font-normal text-black/80">
-                    {profile.displayName}
-                  </span>
-                </p>
-                <p className="truncate">
-                  <span className="font-medium text-[var(--color-secondary)]">
-                    {t.graduationYearLabel} :{" "}
-                  </span>
-                  <span className="font-normal text-black/80 tabular-nums">
-                    {profile.sso.graduationYear ?? 2027}
-                  </span>
-                </p>
-                <p className="truncate">
-                  <span className="font-medium text-[var(--color-secondary)]">
-                    {t.facultyLabel} :{" "}
-                  </span>
-                  <span className="font-normal text-black/80">
-                    {profile.sso.faculty}
-                  </span>
-                </p>
-                <p className="truncate">
-                  <span className="font-medium text-[var(--color-secondary)]">
-                    {t.majorLabel} :{" "}
-                  </span>
-                  <span className="font-normal text-black/80">
-                    {profile.sso.major}
-                  </span>
-                </p>
-                <p className="truncate sm:col-span-2">
-                  <span className="font-medium text-[var(--color-secondary)]">
-                    {t.universityLabel} :{" "}
-                  </span>
-                  <span className="font-normal text-black/80">
-                    {profile.sso.university}
-                  </span>
-                </p>
-              </div>
+              {isSupporter ? (
+                <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-x-6 gap-y-1.5 text-[15px] sm:text-[17px]">
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {t.nameLabel} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {profile.displayName}
+                    </span>
+                  </p>
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {supporterMeta?.supporterTypeLabel ?? "Type"} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {supporterMeta?.supporterTypeValue || "General Supporter"}
+                    </span>
+                  </p>
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {supporterMeta?.occupationLabel ?? "Occupation"} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {supporterMeta?.occupationValue || profile.sso.major}
+                    </span>
+                  </p>
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {supporterMeta?.organizationLabel ?? "Organization"} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {supporterMeta?.organizationValue || profile.sso.faculty}
+                    </span>
+                  </p>
+                  <p className="truncate sm:col-span-2">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {supporterMeta?.cityLabel ?? "City"} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {supporterMeta?.cityValue || profile.sso.university}
+                    </span>
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-x-6 gap-y-1.5 text-[15px] sm:text-[17px]">
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {t.nameLabel} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {profile.displayName}
+                    </span>
+                  </p>
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {t.graduationYearLabel} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80 tabular-nums">
+                      {profile.sso.graduationYear ?? 2027}
+                    </span>
+                  </p>
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {t.facultyLabel} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {profile.sso.faculty}
+                    </span>
+                  </p>
+                  <p className="truncate">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {t.majorLabel} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {profile.sso.major}
+                    </span>
+                  </p>
+                  <p className="truncate sm:col-span-2">
+                    <span className="font-medium text-[var(--color-secondary)]">
+                      {t.universityLabel} :{" "}
+                    </span>
+                    <span className="font-normal text-black/80">
+                      {profile.sso.university}
+                    </span>
+                  </p>
+                </div>
+              )}
 
               {/* Live Bio Preview */}
               {profile.bio && (
@@ -499,30 +584,30 @@ export function ProfileHeaderCard({
             </div>
           </div>
 
-          {/* Right: Stats Card (aligned flush right with banner & pushed down) */}
-          <div className="lg:mt-7 w-full lg:w-[440px] xl:w-[500px] shrink-0 rounded-[24px] border border-[var(--color-border-subtle)] bg-white px-5 sm:px-8 py-5 sm:py-6 grid grid-cols-3 gap-3 text-center shadow-[0_10px_28px_-18px_rgba(15,23,42,0.12)]">
+          {/* Right: Stats Card (fluid width across all desktop viewports) */}
+          <div className="lg:mt-7 w-full lg:w-[38%] lg:min-w-[340px] lg:max-w-[490px] shrink-0 rounded-[24px] border border-[var(--color-border-subtle)] bg-white px-5 sm:px-8 py-5 sm:py-6 grid grid-cols-3 gap-3 text-center shadow-[0_10px_28px_-18px_rgba(15,23,42,0.12)]">
             <div>
               <p className="text-[24px] sm:text-[30px] font-medium text-[var(--color-action)] leading-tight tabular-nums">
-                {profile.stats.totalFundingDisplay}
+                {displayStats.firstValue}
               </p>
               <p className="mt-1 text-[12px] sm:text-[14px] font-normal text-[var(--color-text-muted)]">
-                {t.stats.totalFunding}
+                {displayStats.firstLabel}
               </p>
             </div>
             <div>
               <p className="text-[24px] sm:text-[30px] font-medium text-[var(--color-secondary)] leading-tight tabular-nums">
-                {profile.stats.allProjectsCount}
+                {displayStats.secondValue}
               </p>
               <p className="mt-1 text-[12px] sm:text-[14px] font-normal text-[var(--color-text-muted)]">
-                {t.stats.allProjects}
+                {displayStats.secondLabel}
               </p>
             </div>
             <div>
               <p className="text-[24px] sm:text-[30px] font-medium text-[var(--color-secondary)] leading-tight tabular-nums">
-                {profile.stats.totalLikesCount}
+                {displayStats.thirdValue}
               </p>
               <p className="mt-1 text-[12px] sm:text-[14px] font-normal text-[var(--color-text-muted)]">
-                {t.stats.totalLikes}
+                {displayStats.thirdLabel}
               </p>
             </div>
           </div>
