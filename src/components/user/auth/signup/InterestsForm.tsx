@@ -6,6 +6,11 @@ import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/shared/Skeleton";
 import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { authService } from "@/services/user/auth.service";
+import {
+  getStoredUserRole,
+  saveUserRole,
+  type ActiveUserRole,
+} from "@/lib/user-session";
 import { getCategoryColor } from "@/styles/design-tokens";
 import type { SupportedLocale } from "@/types/shared";
 import type { CreatorDisciplineId } from "@/types/user/landing";
@@ -151,6 +156,7 @@ export function InterestsForm({
   const router = useRouter();
 
   const [email, setEmail] = useState("thanakorn.envv@kmutt.ac.th");
+  const [signupRole, setSignupRole] = useState<ActiveUserRole>("student");
   const [selected, setSelected] = useState<CreatorDisciplineId[]>([
     "science-tech",
   ]);
@@ -174,6 +180,15 @@ export function InterestsForm({
       if (raw) {
         const draft = JSON.parse(raw);
         if (draft?.email) setEmail(draft.email);
+        if (draft?.role === "SUPPORTER") {
+          setSignupRole("supporter");
+        } else if (draft?.role === "STUDENT_CREATOR") {
+          setSignupRole("student");
+        } else {
+          setSignupRole(getStoredUserRole());
+        }
+      } else {
+        setSignupRole(getStoredUserRole());
       }
     } catch {
       // Ignore storage errors
@@ -510,12 +525,11 @@ export function InterestsForm({
         locale={activeLocale}
         onAccepted={() => {
           try {
-            if (!window.localStorage.getItem("seeds_access_token")) {
-              window.localStorage.setItem(
-                "seeds_access_token",
-                `mock_signup_token_${Date.now()}`
-              );
-            }
+            window.localStorage.setItem(
+              "seeds_access_token",
+              `mock_signup_token_${signupRole}_${Date.now()}`
+            );
+            saveUserRole(signupRole);
           } catch {
             // Ignore storage errors
           }

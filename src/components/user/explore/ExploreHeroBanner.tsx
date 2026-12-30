@@ -210,12 +210,12 @@ export function ExploreHeroBanner({
   const activeAccent = getCategoryColor(activeItem.category);
   const isCompactStage = stageWidth < 520;
   const sphereRadius = isCompactStage
-    ? Math.max(82, Math.min(106, stageWidth * 0.27))
+    ? Math.max(68, Math.min(84, stageWidth * 0.22))
     : Math.min(130, stageWidth * 0.21);
   const ringArcRadiusX = isCompactStage
-    ? Math.max(175, stageWidth * 0.48)
+    ? Math.max(150, stageWidth * 0.44)
     : Math.min(430, stageWidth * 0.42);
-  const ringArcDipY = isCompactStage ? 48 : 74;
+  const ringArcDipY = isCompactStage ? 40 : 74;
 
   return (
     <section
@@ -234,23 +234,28 @@ export function ExploreHeroBanner({
         className="pointer-events-none absolute -bottom-24 -right-20 h-[360px] w-[460px] rounded-full blur-[100px] opacity-40 animate-profile-aurora-b"
         style={{ backgroundColor: "#E0F2FE" }}
       />
-      {/* Top Row: Minimal Hint (Left) + Mode Switcher (Right) */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-8 pt-4 sm:pt-5">
-        <p className="font-mono text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-white/80">
-          {isTh
-            ? "ลากเพื่อหมุน 360° · คลิกผลงานเพื่อสำรวจ"
-            : "DRAG TO ROTATE 360° · CLICK ANY WORK"}
+      {/* Top Row: Minimal Hint (Left) + Mode Switcher (Right) — single clean row on Mobile & Desktop */}
+      <div className="relative z-20 flex items-center justify-between gap-2 px-4 sm:px-8 pt-3.5 sm:pt-5">
+        <p className="font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.12em] sm:tracking-[0.14em] text-white/80 truncate">
+          <span className="sm:hidden">
+            {isTh ? "ลากหมุน 360°" : "DRAG 360° · TAP WORK"}
+          </span>
+          <span className="hidden sm:inline">
+            {isTh
+              ? "ลากเพื่อหมุน 360° · คลิกผลงานเพื่อสำรวจ"
+              : "DRAG TO ROTATE 360° · CLICK ANY WORK"}
+          </span>
         </p>
 
         {/* Mode Switcher (SPHERE / RING) */}
-        <div className="flex items-center gap-1 border border-white/15 bg-white/[0.04] p-1 font-mono text-[11px] shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-1 border border-white/20 bg-white/[0.06] p-0.5 sm:p-1 font-mono text-[10px] sm:text-[11px] shrink-0">
           <button
             type="button"
             onClick={() => setMode("sphere")}
-            className={`px-3 py-1.5 tracking-wider transition-colors cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 tracking-wider transition-colors cursor-pointer ${
               mode === "sphere"
                 ? "bg-white text-black font-semibold"
-                : "text-white/60 hover:text-white"
+                : "text-white/70 hover:text-white"
             }`}
           >
             SPHERE
@@ -258,10 +263,10 @@ export function ExploreHeroBanner({
           <button
             type="button"
             onClick={() => setMode("ring")}
-            className={`px-3 py-1.5 tracking-wider transition-colors cursor-pointer ${
+            className={`px-2.5 sm:px-3 py-1 sm:py-1.5 tracking-wider transition-colors cursor-pointer ${
               mode === "ring"
                 ? "bg-white text-black font-semibold"
-                : "text-white/60 hover:text-white"
+                : "text-white/70 hover:text-white"
             }`}
           >
             RING
@@ -269,14 +274,14 @@ export function ExploreHeroBanner({
         </div>
       </div>
 
-      {/* Interactive 3D Stage (Exact fixed height for both SPHERE and RING — zero layout jump) */}
+      {/* Interactive 3D Stage (Clipped cleanly so tiles never overlap top toggle or bottom matrix) */}
       <div
         ref={stageRef}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
-        className="relative w-full h-[230px] sm:h-[275px] lg:h-[clamp(260px,36svh,320px)] touch-none cursor-grab active:cursor-grabbing"
+        className="relative w-full h-[236px] sm:h-[275px] lg:h-[clamp(260px,36svh,320px)] overflow-hidden touch-none cursor-grab active:cursor-grabbing"
         style={{ perspective: "1100px" }}
       >
         {/* Ring Mode: Compact Swiss 3-Column Index Table anchored at top of stage */}
@@ -465,11 +470,11 @@ export function ExploreHeroBanner({
       </div>
 
       {/* Bottom Row: Swiss Index Matrix (Left) + Active Project Metadata (Right) */}
-      <div className="relative z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-6 px-4 sm:px-8 pb-4 sm:pb-5">
+      <div className="relative z-20 flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-6 px-4 sm:px-8 pt-2 sm:pt-0 pb-4 sm:pb-5 border-t border-white/[0.08] sm:border-t-0">
         {/* Swiss Monospace Index Matrix (00..15) */}
         <div
           aria-label="Project index matrix"
-          className="grid grid-cols-8 border-t border-l border-white/25 w-full max-w-[288px] sm:w-fit shrink-0 font-mono text-[10px]"
+          className="grid grid-cols-8 border-t border-l border-white/25 w-full sm:w-fit shrink-0 font-mono text-[10px]"
         >
           {items.map((item, idx) => {
             const isSel = idx === activeIndex;

@@ -10,6 +10,7 @@ import {
   AVATAR_MAX_BYTES,
   profileService,
 } from "@/services/user/profile.service";
+import type { SupportedLocale } from "@/types/shared";
 import type {
   ProfileContactLinksDto,
   StudentProfileDto,
@@ -22,6 +23,9 @@ interface EditProfileFormProps {
   isUploadingAvatar: boolean;
   onAvatarUploadingChange: (loading: boolean) => void;
   t: ProfileTranslations["editForm"];
+  hideSkills?: boolean;
+  hideSsoSection?: boolean;
+  locale?: SupportedLocale;
 }
 
 const MAX_DISPLAY_NAME_CHARS = 100; // Matches DB `users.display_name` (1–100 chars)
@@ -57,20 +61,30 @@ function isValidOptionalUrl(value: string): boolean {
  * - Editable: Profile Photo (JPG/PNG <= 2MB), Display Name, First/Last Name, City, Bio, Skills, Contact Links
  * - Locked (Read-Only): University SSO fields (Student ID, Faculty, Major, Academic Year, University)
  */
-export function EditProfileForm({
+export function StudentEditProfileForm({
   profile,
   onProfileUpdated,
   fileInputRef,
   isUploadingAvatar,
   onAvatarUploadingChange,
   t,
+  hideSkills = false,
+  hideSsoSection = false,
+  locale = "EN",
 }: EditProfileFormProps) {
   const router = useRouter();
   const skillInputRef = useRef<HTMLInputElement | null>(null);
+  const isTh = locale === "TH";
 
   // Editable portfolio states (aligned with DB `users` + Jira PS-02)
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [bio, setBio] = useState(profile.bio);
+  const [supporterType, setSupporterType] = useState(
+    profile.sso.studentId ?? ""
+  );
+  const [organization, setOrganization] = useState(profile.sso.faculty ?? "");
+  const [occupation, setOccupation] = useState(profile.sso.major ?? "");
+  const [city, setCity] = useState(profile.sso.university ?? "");
   const [bannerColor, setBannerColor] = useState(
     profile.bannerColor ?? DEFAULT_BANNER_COLOR
   );
@@ -130,9 +144,21 @@ export function EditProfileForm({
 
     onAvatarUploadingChange(true);
     try {
-      const res = await profileService.uploadAvatar(file);
-      onProfileUpdated({ ...profile, avatarUrl: res.avatarUrl });
-      setAvatarSuccess(t.avatarSection.uploadedSuccess);
+      if (hideSsoSection) {
+        // Supporter mode: keep Supporter avatar isolated from Student profile cache
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result ?? ""));
+          reader.onerror = () => reject(new Error("File read failed"));
+          reader.readAsDataURL(file);
+        });
+        onProfileUpdated({ ...profile, avatarUrl: dataUrl });
+        setAvatarSuccess(t.avatarSection.uploadedSuccess);
+      } else {
+        const res = await profileService.uploadAvatar(file);
+        onProfileUpdated({ ...profile, avatarUrl: res.avatarUrl });
+        setAvatarSuccess(t.avatarSection.uploadedSuccess);
+      }
     } catch {
       setAvatarError(t.avatarSection.errorGeneric);
     } finally {
@@ -197,23 +223,48 @@ export function EditProfileForm({
 
     setIsSaving(true);
     try {
-      const updated = await profileService.updateMyProfile({
-        displayName: displayName.trim(),
-        bio: bio.trim(),
-        bannerColor: isValidHexColor(bannerColor)
-          ? bannerColor.toUpperCase()
-          : DEFAULT_BANNER_COLOR,
-        skills,
-        contactLinks: {
-          githubUrl: contactLinks.githubUrl.trim(),
-          linkedinUrl: contactLinks.linkedinUrl.trim(),
-          portfolioUrl: contactLinks.portfolioUrl.trim(),
-          contactEmail: contactLinks.contactEmail.trim(),
-          showContactPublicly: contactLinks.showContactPublicly,
-        },
-      });
-      onProfileUpdated(updated);
-      setFormSuccess(t.actions.savedSuccess);
+      const nextBannerColor = isValidHexColor(bannerColor)
+        ? bannerColor.toUpperCase()
+        : DEFAULT_BANNER_COLOR;
+      const nextContactLinks = {
+        githubUrl: contactLinks.githubUrl.trim(),
+        linkedinUrl: contactLinks.linkedinUrl.trim(),
+        portfolioUrl: contactLinks.portfolioUrl.trim(),
+        contactEmail: contactLinks.contactEmail.trim(),
+        showContactPublicly: contactLinks.showContactPublicly,
+      };
+
+      if (hideSsoSection) {
+        // Supporter mode: save strictly via onProfileUpdated -> Supporter localStorage key
+        // so Student profile cache (`seeds_mock_student_profile_v1`) is NEVER overwritten.
+        const mergedSupporter: StudentProfileDto = {
+          ...profile,
+          displayName: displayName.trim(),
+          bio: bio.trim(),
+          bannerColor: nextBannerColor,
+          skills: [],
+          contactLinks: nextContactLinks,
+          sso: {
+            ...profile.sso,
+            studentId: supporterType.trim(),
+            faculty: organization.trim(),
+            major: occupation.trim(),
+            university: city.trim(),
+          },
+        };
+        onProfileUpdated(mergedSupporter);
+        setFormSuccess(t.actions.savedSuccess);
+      } else {
+        const updated = await profileService.updateMyProfile({
+          displayName: displayName.trim(),
+          bio: bio.trim(),
+          bannerColor: nextBannerColor,
+          skills,
+          contactLinks: nextContactLinks,
+        });
+        onProfileUpdated(updated);
+        setFormSuccess(t.actions.savedSuccess);
+      }
     } catch {
       setFormError(t.actions.errorSaveFailed);
     } finally {
@@ -361,7 +412,7 @@ export function EditProfileForm({
               </div>
             </div>
 
-            <div className="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+            <div className="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               {/* Left: Balanced 2-Row Presets Grid + Hex Input */}
               <div className="lg:col-span-7 space-y-3">
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
@@ -440,9 +491,9 @@ export function EditProfileForm({
                 </div>
               </div>
 
-              {/* Right: Live Animated Mini Banner Preview */}
+              {/* Right: Live Animated Mini Banner Preview (aligned flush top with 2 preset rows: 76px) */}
               <div className="lg:col-span-5">
-                <div className="relative overflow-hidden rounded-[14px] bg-[#06080f] h-[68px] flex items-center justify-end px-5 border border-black/10">
+                <div className="relative overflow-hidden rounded-[14px] bg-[#06080f] w-full h-[76px] flex items-center justify-end px-5 border border-black/10">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 animate-profile-banner-wave"
@@ -510,7 +561,118 @@ export function EditProfileForm({
           </div>
         </div>
 
-        {/* 3. SKILLS & TOOLS */}
+        {/* 2.5 SUPPORTER SIGN-UP INFORMATION (Shown only for Supporter role) */}
+        {hideSsoSection && (
+          <div className="pb-7 border-b border-[var(--color-border-subtle)]/70">
+            <h2 className="text-[16px] sm:text-[17px] font-medium text-[var(--color-secondary)]">
+              {isTh ? "ข้อมูลผู้สนับสนุน" : "Supporter Information"}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
+              {isTh
+                ? "ข้อมูลนี้จะแสดงบนหน้าโปรไฟล์ผู้สนับสนุนของคุณ"
+                : "These details appear on your supporter profile header."}
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              <div>
+                <label htmlFor="edit-supporter-type" className={labelClass}>
+                  {isTh
+                    ? "ประเภทผู้สนับสนุน (ไม่บังคับ)"
+                    : "Supporter Type (Optional)"}
+                </label>
+                <select
+                  id="edit-supporter-type"
+                  value={supporterType}
+                  onChange={(e) => setSupporterType(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">
+                    {isTh
+                      ? "— ไม่ระบุ / เลือกตามความเหมาะสม —"
+                      : "— Select if applicable (Optional) —"}
+                  </option>
+                  <option value="Angel Investor / Startup Backer">
+                    {isTh
+                      ? "นักลงทุนอิสระ (Angel Investor)"
+                      : "Angel Investor / Startup Backer"}
+                  </option>
+                  <option value="University Alumni">
+                    {isTh ? "ศิษย์เก่ามหาวิทยาลัย" : "University Alumni"}
+                  </option>
+                  <option value="Industry Mentor / Advisor">
+                    {isTh
+                      ? "เมนเทอร์ / ที่ปรึกษาในอุตสาหกรรม"
+                      : "Industry Mentor / Advisor"}
+                  </option>
+                  <option value="General Public / Micro-Supporter">
+                    {isTh
+                      ? "บุคคลทั่วไป / ผู้สนับสนุนรายย่อย"
+                      : "General Public / Micro-Supporter"}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="edit-organization" className={labelClass}>
+                  {isTh
+                    ? "บริษัท / องค์กร (ไม่บังคับ)"
+                    : "Organization / Company (Optional)"}
+                </label>
+                <input
+                  id="edit-organization"
+                  type="text"
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                  placeholder={
+                    isTh
+                      ? "เช่น TechVenture Thailand"
+                      : "e.g. TechVenture Thailand"
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-occupation" className={labelClass}>
+                  {isTh ? "อาชีพ" : "Occupation"}
+                  <span className="text-[var(--color-status-error)]"> *</span>
+                </label>
+                <input
+                  id="edit-occupation"
+                  type="text"
+                  value={occupation}
+                  onChange={(e) => setOccupation(e.target.value)}
+                  placeholder={
+                    isTh
+                      ? "เช่น Product Manager / ผู้ก่อตั้งบริษัท"
+                      : "e.g. Product Manager / Founder"
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="edit-city" className={labelClass}>
+                  {isTh ? "จังหวัด / เมือง" : "City"}
+                  <span className="text-[var(--color-status-error)]"> *</span>
+                </label>
+                <input
+                  id="edit-city"
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder={
+                    isTh ? "เช่น กรุงเทพมหานคร" : "e.g. Bangkok, Thailand"
+                  }
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 3. SKILLS & TOOLS (Hidden for Supporter role) */}
+        {!hideSkills && (
         <div className="pb-7 border-b border-[var(--color-border-subtle)]/70">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
@@ -602,6 +764,7 @@ export function EditProfileForm({
               ))}
           </div>
         </div>
+        )}
 
         {/* 4. CONTACT & PORTFOLIO LINKS */}
         <div className="pb-7 border-b border-[var(--color-border-subtle)]/70">
@@ -691,7 +854,8 @@ export function EditProfileForm({
           </div>
         </div>
 
-        {/* 5. LOCKED UNIVERSITY SSO FIELDS (AC: Student ID, Faculty, Year CANNOT be edited) */}
+        {/* 5. LOCKED UNIVERSITY SSO FIELDS (Student only — hidden for Supporter role) */}
+        {!hideSsoSection && (
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-[16px] sm:text-[17px] font-medium text-[var(--color-secondary)]">
@@ -793,6 +957,7 @@ export function EditProfileForm({
             ))}
           </div>
         </div>
+        )}
 
         {/* Form Feedback Banners */}
         {formError && (

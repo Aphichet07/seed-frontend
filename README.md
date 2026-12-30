@@ -41,29 +41,35 @@ This repository is strictly **Frontend-only** and integrates with the separate *
 
 ## Key Features
 
-- **Landing Page (`/`):** Editorial showcase with impact metrics, 4-discipline interactive student portfolio preview, user-research role cards, and adaptive Apple Liquid Glass navigation.
+- **Landing Page (`/`):** Full-viewport desktop scroll-snap showcase with supporter-focused Impact Simulator (`฿20 / ฿50 / ฿100`), animated 3-step micro-funding flow, 4-discipline interactive student portfolio preview, user-research role cards, and adaptive Apple Liquid Glass navigation.
 - **Authentication & Onboarding (`/login`, `/signup`, `/consent`):**
   - Dual-channel login & signup: **KMUTT Student Microsoft SSO (`@kmutt.ac.th`)** and **Supporter Google OAuth / Email & Password**.
-  - OTP email verification, interest selection, and first-time **PDPA Consent Modal** with timestamp tracking.
+  - OTP email verification, interest selection, and mandatory first-time **PDPA Consent Modal** (portal-rendered) for both Students and Supporters with timestamp tracking.
 - **Public & Authenticated Explore (`/explore`):**
-  - Accessible without logging in (20 curated projects interleaved across 4 disciplines).
+  - Accessible without logging in (18 curated projects per page interleaved across 4 disciplines for gap-free desktop/tablet grids).
   - Guest actions (Search, Filter, Sort, Pagination `< 1 / 20 >`, Like, Progress, Profile) trigger a clean **Auth Gate Modal** guiding visitors to `/login` or `/signup`.
-  - Authenticated members get an interactive **3D Gallery Sphere / Ring** hero showcase, full multi-word search across all metadata fields, category/mode filters, and date/likes sorting.
+  - Authenticated members get an interactive responsive **3D Gallery Sphere / Ring** hero showcase, full multi-word search across all metadata fields, category/mode filters, and date/likes sorting.
 - **Project Detail Page (`/projects/[slug]`):**
-  - Publicly viewable by guests (gallery + lightbox, embedded YouTube/Vimeo presentation video with facade preview, overview, sprint plan, and verified team members).
+  - Publicly viewable by guests (carousel gallery with left/right arrows + lightbox, embedded YouTube/Vimeo presentation video pinned first, overview, sprint plan, and clickable team members).
+  - **Interactive Social Actions:** Persistent Likes, Wishlist bookmarking, Share link copy, and Comments (strict authorship rules — users can only edit or delete their own comments).
+  - **Creator Hover Preview (`CreatorHoverCard`):** Hovering any creator or teammate name opens a portal-rendered mini profile card showing their animated banner, portrait, bio, and portfolio stats.
   - **IP-Protection Redaction:** Technical write-up, tools, and progress feed are redacted for guests to prevent idea theft (zero raw text leaked to DOM).
-  - **Progress Feed Timeline:** Vertical timeline with photo-backed sprint updates, lightbox viewer, and owner-only create/edit/delete controls.
-  - **Comments:** Strict authorship rules — users (including project owners) can only edit or delete their own comments.
+  - **Progress Feed Timeline:** Vertical timeline with date badges above cards, photo-backed sprint updates, lightbox viewer, and owner-only create/edit/delete controls.
 - **4-Step Create & Edit Project Wizard (`/projects/create`):**
-  - Auto-resized gallery image upload (up to 10 JPG/PNG ≤ 5MB) with reorder & cover selection.
+  - Restricted to **Student** accounts (Supporters see a clean role guard redirecting back to `/explore` or `/supporter/profile`).
+  - Auto-resized gallery image upload (up to 10 JPG/PNG ≤ 5MB) with reorder, cover selection, and inline red-bordered error cards for oversized/invalid files.
   - **WYSIWYG Rich Text Editor** supporting headings (`H2`, `H3`, `P`), bold, italic, underline, lists, and safe links with built-in **XSS HTML Sanitization**.
   - **AI IP-Protection Advisor (IP Guard):** Automatically scans descriptions 10 seconds after typing stops, flags exposed secrets or proprietary IP risks, and offers a one-click **AI Safe Rewrite**.
-  - **Micro-Funding & Sprint Plan:** Toggleable micro-funding mode linked to per-sprint THB budgets, searchable category-aware teammate role selector (up to 5 members), and live Step 4 preview.
-- **Student Profile & Settings (`/profile`, `/profile/edit`):**
-  - Customizable profile banner color theme (10 curated presets + custom hex color picker + ambient wave motion).
-  - `My Projects` management with admin approval status badges (`Pending Admin Approval` projects stay hidden from public `/explore` until approved).
-- **Bilingual (EN / TH) & UX Polish:**
-  - Full English and Thai translations across all user pages, responsive mobile-first layouts, and dedicated Next.js `loading.tsx` skeletons on every user route.
+  - **Micro-Funding & Sprint Plan:** Toggleable micro-funding mode linked to per-sprint THB budgets, bilingual **Locale Date Picker** (EN/TH), searchable category-aware teammate role selector (up to 5 members), and live Step 4 preview.
+- **Role-Separated Profiles (`/student/profile`, `/supporter/profile`):**
+  - **Student Profile (`/student/profile`):** Customizable motion banner color theme, `My Projects` management with admin approval status badges, and isolated Student Settings (Skills & locked KMUTT SSO).
+  - **Supporter Profile (`/supporter/profile`):** `Backed Projects` & `Wishlist` management, contribution stats (`Total Contributed`, `Projects Backed`, `Saved`), and isolated Supporter Settings (Supporter Type, Organization, Occupation, City, Banner Color).
+  - Legacy `/profile` and `/profile/edit` routes automatically dispatch to the active role's dedicated URL via `ProfileRoleRedirect`.
+- **Public Student Portfolio (`/profile/[username]` — Jira PS-12):**
+  - Shareable public portfolio page accessible to guests and logged-in users without exposing private student email or ID.
+  - Displays custom motion banner, portrait avatar, `Student Creator` badge, academic info, bio, skills, aggregated funding/project/like stats, all published projects, smart `← Back to Project` / `← Back to Explore` link, and one-click `Share Profile`.
+- **Bilingual (EN / TH), Responsive & Zero-Flash UX:**
+  - Full English and Thai translations across all user pages, fluid viewport layouts (`svh`/`dvh`/`clamp`), and dedicated Next.js `loading.tsx` + client hydration skeletons on every user route so refreshes never flash guest or wrong-role states.
 
 ---
 
@@ -135,12 +141,15 @@ Configure your local environment in `.env.local` (see [`.env.example`](.env.exam
 
 | Route | Access | Skeleton (`loading.tsx`) | Description |
 | --- | --- | :---: | --- |
-| `/` | Public | Yes | SEEDS Landing Page |
+| `/` | Public | Yes | SEEDS Landing Page (Desktop Scroll-Snap + Impact Simulator) |
 | `/explore` | Public (Guest-gated actions) | Yes | Project Explore Feed + Authenticated 3D Sphere/Ring Hero |
-| `/projects/[slug]` | Public (IP-protected for guests) | Yes | Project Detail, Gallery, Video, Progress Timeline & Comments |
-| `/projects/create` | Verified Student | Yes | 4-Step Create & Edit Project Wizard (`?edit=<publicId>`) |
-| `/profile` | Authenticated | Yes | Student Profile & `My Projects` Dashboard |
-| `/profile/edit` | Authenticated | Yes | Profile Settings & Custom Banner Theme |
+| `/projects/[slug]` | Public (IP-protected for guests) | Yes | Project Detail, Gallery, Video, Progress Timeline, Wishlist & Comments |
+| `/projects/create` | Verified Student only | Yes | 4-Step Create & Edit Project Wizard (`?edit=<publicId>`) |
+| `/student/profile` | Student | Yes | Student Creator Profile, `My Projects` & Student Settings |
+| `/supporter/profile` | Supporter | Yes | Supporter Profile, `Backed Projects`, `Wishlist` & Supporter Settings |
+| `/profile/[username]` | Public | Yes | Jira PS-12 Public Student Portfolio & Shareable Profile Link |
+| `/profile` | Authenticated | Yes | Role-aware redirector → `/student/profile` or `/supporter/profile` |
+| `/profile/edit` | Authenticated | Yes | Role-aware redirector → `/student/profile?tab=settings` or `/supporter/profile?tab=settings` |
 | `/login` | Public | Yes | Student Microsoft SSO & Supporter Login |
 | `/signup` | Public | Yes | Account Registration |
 | `/signup/verify-otp` | Onboarding | Yes | 6-Digit Email OTP Verification |
@@ -164,29 +173,36 @@ src/
 │   │   ├── login/                    # /login
 │   │   ├── signup/                   # /signup, verify-otp, profile-setup, interests
 │   │   ├── consent/                  # /consent
-│   │   ├── profile/                  # /profile, /profile/edit
+│   │   ├── student/profile/          # /student/profile
+│   │   ├── supporter/profile/        # /supporter/profile
+│   │   ├── profile/                  # /profile, /profile/edit (role redirect), /profile/[username] (PS-12)
 │   │   └── projects/                 # /projects/create, /projects/[slug]
 │   ├── (admin)/                      # Admin workspace routes (/admin)
 │   ├── globals.css                   # Tailwind v4 theme tokens, Glass UI, RichText & motion styles
 │   └── layout.tsx                    # Root layout & LINE Seed Sans TH / Google Sans Flex fonts
 ├── components/
-│   ├── shared/                       # Reusable UI primitives (Skeleton, FullFrameImage, RichTextEditor, RichTextContent)
+│   ├── shared/                       # Reusable UI primitives (Skeleton, FullFrameImage, RichTextEditor, LocaleDatePicker)
 │   ├── user/
 │   │   ├── auth/                     # Login, SignUp, OTP, Interests, PDPA Consent modal
 │   │   ├── explore/                  # ExplorePageClient, ExploreHeroBanner (3D Sphere/Ring), ExploreProjectCard
 │   │   ├── landing/                  # Hero, Impact Metrics, Discipline Showcase, Features, Footer
 │   │   ├── shared/                   # AppNavbar, AuthGateModal
-│   │   └── profile/
-│   │       ├── overview/             # ProfilePageClient, ProfileHeaderCard, ProfileTabs, MyProjectCard
-│   │       ├── setting/              # EditProfileForm
-│   │       └── projects/
-│   │           ├── create/           # CreateProjectPageClient, Stepper, Step4Preview, IpProtectionAdvisor, constants
-│   │           └── detail/           # ProjectDetailClient, MediaGallery, ProgressFeed, Modals, SidebarCards, Comments
+│   │   ├── student/                  # Student-only domain components
+│   │   │   ├── overview/             # StudentProfileClient, MyProjectCard
+│   │   │   ├── setting/              # StudentEditProfileForm
+│   │   │   ├── public/               # PublicStudentProfileClient (PS-12), CreatorHoverCard
+│   │   │   └── projects/create/      # CreateProjectPageClient, Stepper, Step4Preview, IpProtectionAdvisor, constants
+│   │   ├── supporter/                # Supporter-only domain components
+│   │   │   ├── overview/             # SupporterProfileClient
+│   │   │   └── setting/              # SupporterEditProfileForm
+│   │   └── profile/                  # Shared profile & project detail components
+│   │       ├── shared/               # ProfileHeaderCard, ProfileTabs, ProfileRoleRedirect
+│   │       └── projects/detail/      # ProjectDetailClient, MediaGallery, ProgressFeed, Modals, SidebarCards, Comments
 │   └── admin/                        # Admin workspace components
 ├── services/                         # API & mock data abstraction layer (auth, profile, project, landing, ai-ip-guard)
-├── lib/                              # Shared utilities (api-client, sanitize-html, ip-risk-detector, image-resize, video-embed)
+├── lib/                              # Shared utilities (api-client, user-session, sanitize-html, ip-risk-detector, image-resize, video-embed)
 ├── i18n/                             # EN / TH translation dictionaries
-├── mocks/                            # Structured mock datasets matching NestJS DTOs
+├── mocks/                            # Structured mock datasets matching NestJS DTOs (incl. public-creators.mock.ts)
 ├── styles/                           # Figma Design System tokens (design-tokens.ts)
 └── types/                            # Strict TypeScript DTOs (no `any`)
 ```

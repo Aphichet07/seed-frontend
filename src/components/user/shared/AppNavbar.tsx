@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { getStoredUserRole, type ActiveUserRole } from "@/lib/user-session";
 import type { SupportedLocale } from "@/types/shared";
 
 interface AppNavbarProps {
@@ -32,21 +34,36 @@ export function AppNavbar({
   isGuest = false,
   onRequireAuth,
 }: AppNavbarProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOverDark, setIsOverDark] = useState(false);
   const [hasStoredToken, setHasStoredToken] = useState(false);
+  const [userRole, setUserRole] = useState<ActiveUserRole>("student");
   const langMenuRef = useRef<HTMLDivElement | null>(null);
   const langCloseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    try {
-      setHasStoredToken(Boolean(window.localStorage.getItem("seeds_access_token")));
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+    const syncAuth = () => {
+      try {
+        setHasStoredToken(
+          Boolean(window.localStorage.getItem("seeds_access_token"))
+        );
+        setUserRole(getStoredUserRole());
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    syncAuth();
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("seeds-auth-change", syncAuth);
+    return () => {
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("seeds-auth-change", syncAuth);
+    };
+  }, [pathname]);
 
   // Auto-close language menu on outside click or Escape key
   useEffect(() => {
@@ -120,10 +137,13 @@ export function AppNavbar({
     };
   }, []);
 
+  const profileHref =
+    userRole === "supporter" ? "/supporter/profile" : "/student/profile";
+
   const navItems = [
     { id: "explore" as const, href: "/explore", label: labels.explore },
     { id: "progress" as const, href: "/progress", label: labels.progress },
-    { id: "profile" as const, href: "/profile", label: labels.profile },
+    { id: "profile" as const, href: profileHref, label: labels.profile },
   ];
 
   const handleSelectLocale = (nextLocale: SupportedLocale) => {
@@ -139,6 +159,15 @@ export function AppNavbar({
       e.preventDefault();
       setMobileMenuOpen(false);
       onRequireAuth?.(itemId);
+      return;
+    }
+    if (itemId === "profile") {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      const currentRole = getStoredUserRole();
+      router.push(
+        currentRole === "supporter" ? "/supporter/profile" : "/student/profile"
+      );
       return;
     }
     setMobileMenuOpen(false);

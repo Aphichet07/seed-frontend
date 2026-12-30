@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { authService } from "@/services/user/auth.service";
+import { saveUserRole } from "@/lib/user-session";
 import type { SignUpAccountRole, SupporterType } from "@/types/user/auth";
 import { VerifiedEmailPill } from "../shared/VerifiedEmailPill";
 
@@ -122,6 +123,27 @@ export function ProfileSetupForm({
               city: city.trim(),
             }
       );
+      if (!isStudent) {
+        saveUserRole("supporter");
+        try {
+          window.localStorage.setItem(
+            "seeds_supporter_profile_v2",
+            JSON.stringify({
+              displayName: fullName.trim(),
+              sso: {
+                studentId: supporterType || "General Supporter",
+                major: occupation.trim(),
+                faculty: organization.trim() || "Independent",
+                university: city.trim(),
+                universityEmail: email,
+                verifiedAt: "",
+              },
+            })
+          );
+        } catch {
+          // Ignore storage errors
+        }
+      }
       router.push("/signup/interests");
     } catch {
       setErrorMessage(shared.errors.genericFailed);

@@ -1,8 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { creatorNameToSlug } from "@/lib/user-session";
+import { resolvePublicCreator } from "@/mocks/user/public-creators.mock";
 import { getCategoryColor } from "@/styles/design-tokens";
 import type { SupportedLocale } from "@/types/shared";
 import type { CreatedProjectDto } from "@/types/user/project-create";
+import { CreatorHoverCard } from "../../../student/public/CreatorHoverCard";
 
 interface ProjectSidebarCardsProps {
   project: CreatedProjectDto;
@@ -200,48 +204,90 @@ export function ProjectSidebarCards({
         </div>
 
         <div className="space-y-2.5">
-          {/* Owner / Project Lead */}
-          <div className="flex items-center justify-between gap-2.5 text-[12.5px]">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] text-[11px] font-semibold text-white">
-                {getInitials(project.creatorName)}
+          {/* Owner / Project Lead (Clickable + Hover Profile Preview) */}
+          {(() => {
+            const ownerProfile = resolvePublicCreator(project.creatorName);
+            return (
+              <div className="flex items-center justify-between gap-2.5 text-[12.5px]">
+                <CreatorHoverCard
+                  creatorName={project.creatorName}
+                  locale={locale}
+                  placement="left"
+                  fromProjectSlug={project.slug}
+                >
+                  <Link
+                    href={`/profile/${creatorNameToSlug(project.creatorName)}?from=${encodeURIComponent(`/projects/${project.slug}`)}`}
+                    className="group/member flex items-center gap-2.5 min-w-0 rounded-[8px] py-0.5 -mx-1 px-1 hover:bg-black/[0.03] transition-colors"
+                  >
+                    {ownerProfile?.avatarUrl ? (
+                      <img
+                        src={ownerProfile.avatarUrl}
+                        alt={project.creatorName}
+                        className="h-[34px] w-[34px] shrink-0 rounded-full object-cover ring-1 ring-black/10 bg-neutral-100"
+                      />
+                    ) : (
+                      <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[var(--color-secondary)] text-[11px] font-semibold text-white">
+                        {getInitials(project.creatorName)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-medium text-[var(--color-secondary)] group-hover/member:text-[var(--color-action)] group-hover/member:underline truncate transition-colors">
+                        {project.creatorName}
+                      </p>
+                      <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
+                        {locale === "TH" ? "หัวหน้าโปรเจกต์" : "Project Owner"}
+                        {project.faculty ? ` · ${project.faculty}` : ""}
+                      </p>
+                    </div>
+                  </Link>
+                </CreatorHoverCard>
+                <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[10.5px] font-medium text-[var(--color-action)] shrink-0">
+                  {locale === "TH" ? "ผู้สร้าง" : "Lead"}
+                </span>
               </div>
-              <div className="min-w-0">
-                <p className="font-medium text-[var(--color-secondary)] truncate">
-                  {project.creatorName}
-                </p>
-                <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
-                  {locale === "TH" ? "หัวหน้าโปรเจกต์" : "Project Owner"}
-                  {project.faculty ? ` · ${project.faculty}` : ""}
-                </p>
-              </div>
-            </div>
-            <span className="rounded-[5px] bg-[var(--color-action)]/10 px-2 py-0.5 text-[10.5px] font-medium text-[var(--color-action)] shrink-0">
-              {locale === "TH" ? "ผู้สร้าง" : "Lead"}
-            </span>
-          </div>
+            );
+          })()}
 
-          {/* Teammates */}
+          {/* Teammates (Clickable + Hover Profile Preview) */}
           {visibleTeammates.map((tm) => {
             const displayName = tm.name ?? tm.email;
+            const memberProfile = resolvePublicCreator(displayName);
             return (
               <div
                 key={tm.email}
                 className="flex items-center justify-between gap-2.5 text-[12.5px]"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[#eef1f6] text-[11px] font-semibold text-[var(--color-secondary)]">
-                    {getInitials(displayName)}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-medium text-[var(--color-secondary)] truncate">
-                      {displayName}
-                    </p>
-                    <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
-                      {tm.position}
-                    </p>
-                  </div>
-                </div>
+                <CreatorHoverCard
+                  creatorName={displayName}
+                  locale={locale}
+                  placement="left"
+                  fromProjectSlug={project.slug}
+                >
+                  <Link
+                    href={`/profile/${creatorNameToSlug(displayName)}?from=${encodeURIComponent(`/projects/${project.slug}`)}`}
+                    className="group/member flex items-center gap-2.5 min-w-0 rounded-[8px] py-0.5 -mx-1 px-1 hover:bg-black/[0.03] transition-colors"
+                  >
+                    {memberProfile?.avatarUrl ? (
+                      <img
+                        src={memberProfile.avatarUrl}
+                        alt={displayName}
+                        className="h-[34px] w-[34px] shrink-0 rounded-full object-cover ring-1 ring-black/10 bg-neutral-100"
+                      />
+                    ) : (
+                      <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#eef1f6] text-[11px] font-semibold text-[var(--color-secondary)]">
+                        {getInitials(displayName)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-medium text-[var(--color-secondary)] group-hover/member:text-[var(--color-action)] group-hover/member:underline truncate transition-colors">
+                        {displayName}
+                      </p>
+                      <p className="text-[11.5px] text-[var(--color-text-muted)] truncate">
+                        {tm.position}
+                      </p>
+                    </div>
+                  </Link>
+                </CreatorHoverCard>
                 {tm.status === "pending" && isOwner && (
                   <span className="rounded-[5px] px-2 py-0.5 text-[10.5px] font-medium shrink-0 bg-[var(--color-status-pending)]/15 text-[#9a5800]">
                     {locale === "TH" ? "รอยืนยัน" : "Pending"}

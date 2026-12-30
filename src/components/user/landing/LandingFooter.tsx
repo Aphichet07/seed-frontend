@@ -98,7 +98,7 @@ export function LandingFooter({ t }: LandingFooterProps) {
               <ul className="mt-4 space-y-3 text-[14px] text-white/60">
                 <li>
                   <Link
-                    href="/create"
+                    href="/projects/create"
                     className="hover:text-white transition-colors"
                   >
                     {t.links.createProject}

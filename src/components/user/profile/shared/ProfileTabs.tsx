@@ -8,22 +8,24 @@ interface ProfileTabsProps {
   onTabChange: (tab: ProfileTabId) => void;
   stats: ProfileStatsDto;
   labels: ProfileTranslations["tabs"];
+  firstTabLabel?: string;
 }
 
 /**
  * Horizontal Profile Navigation Tabs matching Figma node 256:162-167:
- * My Projects (2) | Saved / Wishlist (1) | Transactions Log | Settings
+ * My Projects (or Backed Projects for Supporter) | Saved / Wishlist | Transactions Log | Settings
  */
 export function ProfileTabs({
   activeTab,
   onTabChange,
   stats,
   labels,
+  firstTabLabel,
 }: ProfileTabsProps) {
   const tabs: { id: ProfileTabId; label: string }[] = [
     {
       id: "my-projects",
-      label: labels["my-projects"],
+      label: firstTabLabel ?? labels["my-projects"],
     },
     {
       id: "saved-wishlist",

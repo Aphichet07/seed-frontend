@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { AuthTranslations } from "@/i18n/user/auth.translations";
 import { USE_MOCK_DATA } from "@/lib/api-client";
+import { saveUserRole } from "@/lib/user-session";
 import { authService } from "@/services/user/auth.service";
 import type { SignUpAccountRole } from "@/types/user/auth";
 import { GoogleAuthButton } from "../shared/GoogleAuthButton";
@@ -49,6 +50,7 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
     if (USE_MOCK_DATA) {
       setStatusMessage(t.roles.STUDENT_CREATOR.mockSsoNotice);
       try {
+        saveUserRole("student");
         window.sessionStorage.setItem(
           "seeds_signup_draft",
           JSON.stringify({
@@ -74,6 +76,7 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
     setErrorMessage(null);
     if (USE_MOCK_DATA) {
       try {
+        saveUserRole("supporter");
         window.sessionStorage.setItem(
           "seeds_signup_draft",
           JSON.stringify({
@@ -125,6 +128,7 @@ export function SignUpForm({ t, shared }: SignUpFormProps) {
         displayName: trimmedEmail.split("@")[0] || "SEEDs Supporter",
       });
       try {
+        saveUserRole("supporter");
         window.sessionStorage.setItem(
           "seeds_signup_draft",
           JSON.stringify({

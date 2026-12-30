@@ -1,18 +1,11 @@
 import type { Metadata } from "next";
-import { ProfilePageClient } from "@/components/user/profile/overview/ProfilePageClient";
-import { STUDENT_PROFILE_MOCK } from "@/mocks/user/profile.mock";
+import { ProfileRoleRedirect } from "@/components/user/profile/shared/ProfileRoleRedirect";
 
 export const metadata: Metadata = {
-  title: "Edit Profile | SEEDS",
-  description:
-    "Edit your student creator profile photo, display name, bio, skills, and portfolio contact links.",
+  title: "Edit Profile Settings | SEEDS",
+  description: "Redirecting to your SEEDS profile settings.",
 };
 
 export default function EditProfilePage() {
-  return (
-    <ProfilePageClient
-      initialProfile={STUDENT_PROFILE_MOCK}
-      initialTab="settings"
-    />
-  );
+  return <ProfileRoleRedirect tab="settings" />;
 }
