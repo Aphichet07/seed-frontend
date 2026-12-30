@@ -465,8 +465,8 @@ export function EditProfileForm({
             {t.portfolioSection.title}
           </h2>
 
-          <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-            <div className="lg:col-span-5">
+          <div className="mt-4 space-y-4">
+            <div>
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="edit-display-name" className={labelClass}>
                   {t.portfolioSection.displayNameLabel}
@@ -487,7 +487,7 @@ export function EditProfileForm({
               />
             </div>
 
-            <div className="lg:col-span-7">
+            <div>
               <div className="flex items-center justify-between gap-2">
                 <label htmlFor="edit-bio" className={labelClass}>
                   {t.portfolioSection.bioLabel}

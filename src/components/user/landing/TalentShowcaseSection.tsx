@@ -35,20 +35,20 @@ export function TalentShowcaseSection({
   return (
     <section
       id="showcase"
-      className="w-full bg-[#f8f9fc] border-y border-black/[0.04] px-5 sm:px-10 lg:px-[132px] py-[72px] lg:py-[112px]"
+      className="w-full lg:snap-start lg:snap-always lg:min-h-[100svh] flex flex-col justify-center bg-[#f8f9fc] border-y border-black/[0.04] px-4 sm:px-8 lg:px-12 xl:px-20 py-[56px] lg:pt-[84px] lg:pb-[24px]"
     >
-      <div className="mx-auto max-w-[1215px]">
+      <div className="mx-auto w-full max-w-[1215px]">
         {/* Header + Interactive Discipline Filter Pills */}
         <RevealOnScroll>
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <div className="max-w-[640px]">
-              <p className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[0.09em] text-[var(--color-action)]">
+              <p className="text-[11.5px] sm:text-[12.5px] font-semibold uppercase tracking-[0.09em] text-[var(--color-action)]">
                 {t.eyebrow}
               </p>
-              <h2 className="mt-2.5 text-[30px] sm:text-[40px] font-medium leading-[1.16] tracking-[-0.02em] text-[var(--color-secondary)]">
+              <h2 className="mt-1.5 text-[26px] sm:text-[34px] font-medium leading-[1.14] tracking-[-0.02em] text-[var(--color-secondary)]">
                 {t.heading}
               </h2>
-              <p className="mt-3 text-[15px] sm:text-[17px] font-normal leading-[1.55] text-[var(--color-text-muted)]">
+              <p className="mt-1.5 text-[14px] sm:text-[15px] font-normal leading-snug text-[var(--color-text-muted)]">
                 {t.subtitle}
               </p>
             </div>
@@ -99,7 +99,7 @@ export function TalentShowcaseSection({
         </RevealOnScroll>
 
         {/* 2-Card Proof-First Showcase */}
-        <div className="mt-8 sm:mt-10">
+        <div className="mt-5 lg:mt-6">
           <div
             key={activePortfolio.disciplineId}
             className="animate-fade-in-slide"

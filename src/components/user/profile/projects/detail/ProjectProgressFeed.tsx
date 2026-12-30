@@ -114,7 +114,7 @@ export function ProjectProgressFeed({
           {/* Clean SEEDS Vertical Timeline Spine */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-[6.5px] sm:left-[7px] top-6 bottom-6 w-[3px] rounded-full bg-[var(--color-action)]/75"
+            className="pointer-events-none absolute left-[6.5px] sm:left-[7px] top-3 bottom-6 w-[3px] rounded-full bg-[var(--color-action)]/75"
           />
 
           {updates.map((upd, idx) => {
@@ -149,15 +149,44 @@ export function ProjectProgressFeed({
 
             return (
               <div key={upd.id} className="group/item relative">
-                {/* Refined Circular Timeline Node (SEEDS Blue for latest, soft gray for earlier -> Blue on hover) */}
+                {/* Refined Circular Timeline Node aligned with the Date Header */}
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -left-7 sm:-left-8 top-6 h-[16px] w-[16px] sm:h-[17px] sm:w-[17px] rounded-full ring-[3px] ring-white transition-all duration-200 group-hover/item:scale-110 ${
+                  className={`pointer-events-none absolute -left-7 sm:-left-8 top-[5px] h-[16px] w-[16px] sm:h-[17px] sm:w-[17px] rounded-full ring-[3px] ring-white transition-all duration-200 group-hover/item:scale-110 ${
                     isLatest
                       ? "bg-[var(--color-action)]"
                       : "bg-[#d4d8e0] group-hover/item:bg-[var(--color-action)]"
                   }`}
                 />
+
+                {/* Prominent Date Badge outside & above the card */}
+                <div className="mb-2 flex items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-0.5 text-[12px] font-semibold tabular-nums transition-colors ${
+                      isLatest
+                        ? "bg-[var(--color-action)]/12 text-[var(--color-action)]"
+                        : "bg-black/[0.06] text-[var(--color-secondary)] group-hover/item:bg-[var(--color-action)]/12 group-hover/item:text-[var(--color-action)]"
+                    }`}
+                  >
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                      <line x1="16" x2="16" y1="2" y2="6" />
+                      <line x1="8" x2="8" y1="2" y2="6" />
+                      <line x1="3" x2="21" y1="10" y2="10" />
+                    </svg>
+                    {formattedDate}
+                  </span>
+                </div>
 
                 <div
                   role="button"
@@ -188,8 +217,8 @@ export function ProjectProgressFeed({
                                 {upd.sprintTitle}
                               </span>
                             )}
-                            <span className="text-[12px] text-[var(--color-text-muted)] tabular-nums">
-                              {upd.authorName} · {formattedDate}
+                            <span className="text-[12px] text-[var(--color-text-muted)]">
+                              {upd.authorName}
                             </span>
                           </div>
                           {actionButtons}
@@ -214,8 +243,8 @@ export function ProjectProgressFeed({
                               {upd.sprintTitle}
                             </span>
                           )}
-                          <span className="text-[12px] text-[var(--color-text-muted)] tabular-nums">
-                            {upd.authorName} · {formattedDate}
+                          <span className="text-[12px] text-[var(--color-text-muted)]">
+                            {upd.authorName}
                           </span>
                         </div>
                         {actionButtons}

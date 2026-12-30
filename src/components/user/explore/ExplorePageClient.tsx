@@ -619,9 +619,9 @@ export function ExplorePageClient() {
           </div>
         )}
 
-        {/* Bottom shadcn-style Pagination (< Previous  1 [2] 3 ...  Next >) — Gated for Guests */}
+        {/* Bottom shadcn-style Pagination (< Previous  1 [2] 3 ...  Next >) — Centered */}
         {!isLoading && displayedProjects.length > 0 && (
-          <div className="mt-10 flex items-center justify-center sm:justify-end">
+          <div className="mt-10 flex items-center justify-center">
             <nav
               aria-label={locale === "TH" ? "เปลี่ยนหน้าผลงาน" : "Pagination"}
               className="flex flex-wrap items-center justify-center gap-1"

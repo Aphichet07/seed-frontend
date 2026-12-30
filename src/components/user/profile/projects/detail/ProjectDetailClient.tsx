@@ -96,6 +96,7 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
   const [confirmDeleteProject, setConfirmDeleteProject] = useState(false);
   const [deleteUpdateTarget, setDeleteUpdateTarget] =
     useState<ProjectProgressUpdateDto | null>(null);
+  const [isWishlisted, setIsWishlisted] = useState(false);
 
   const progressFileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -133,6 +134,17 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
           setProject(found);
           if (found?.sprints?.[0]) {
             setProgressSprintId(found.sprints[0].id);
+          }
+          if (found) {
+            try {
+              const rawWishlist = window.localStorage.getItem(
+                "seeds_wishlist_projects"
+              );
+              const ids: string[] = rawWishlist ? JSON.parse(rawWishlist) : [];
+              setIsWishlisted(ids.includes(found.publicId));
+            } catch {
+              // Ignore storage errors
+            }
           }
           setIsLoading(false);
         }
@@ -314,6 +326,31 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
     setAuthGateOpen(true);
   };
 
+  const handleToggleWishlist = () => {
+    if (!project) return;
+    if (!isLoggedIn) {
+      openAuthGate("interact");
+      return;
+    }
+    setIsWishlisted((prev) => {
+      const next = !prev;
+      try {
+        const raw = window.localStorage.getItem("seeds_wishlist_projects");
+        const ids: string[] = raw ? JSON.parse(raw) : [];
+        const updated = next
+          ? Array.from(new Set([...ids, project.publicId]))
+          : ids.filter((id) => id !== project.publicId);
+        window.localStorage.setItem(
+          "seeds_wishlist_projects",
+          JSON.stringify(updated)
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const handleCopyShareLink = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -449,6 +486,40 @@ export function ProjectDetailClient({ slug }: ProjectDetailClientProps) {
 
           {project && (
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleToggleWishlist}
+                aria-pressed={isWishlisted}
+                className={`inline-flex items-center gap-1.5 h-[36px] px-3.5 rounded-[9px] border text-[13px] font-medium transition-colors cursor-pointer ${
+                  isWishlisted
+                    ? "border-[var(--color-action)]/45 bg-[var(--color-action)]/10 text-[var(--color-action)]"
+                    : "border-[var(--color-border-subtle)] bg-white text-[var(--color-secondary)] hover:border-black/35"
+                }`}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill={isWishlisted ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+                </svg>
+                <span>
+                  {isWishlisted
+                    ? locale === "TH"
+                      ? "อยู่ใน Wishlist"
+                      : "Wishlisted"
+                    : locale === "TH"
+                      ? "เพิ่มใน Wishlist"
+                      : "Wishlist"}
+                </span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleCopyShareLink}

@@ -11,7 +11,7 @@ interface HeroSectionProps {
 
 export function HeroSection({ creator, t, showcaseTabs }: HeroSectionProps) {
   return (
-    <section className="relative w-full lg:min-h-[calc(100svh-88px)] flex flex-col justify-between px-5 sm:px-10 lg:px-[132px] pt-3 sm:pt-5 lg:pt-3 pb-4 lg:pb-5">
+    <section className="relative w-full lg:snap-start lg:snap-always scroll-mt-[88px] lg:min-h-[calc(100svh-88px)] flex flex-col justify-between px-4 sm:px-8 lg:px-12 xl:px-20 pt-3 sm:pt-5 lg:pt-3 pb-4 lg:pb-5">
       {/* Subtle animated ambient background glows */}
       <div
         aria-hidden="true"

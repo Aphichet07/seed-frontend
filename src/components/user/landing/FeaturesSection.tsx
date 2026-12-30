@@ -16,7 +16,7 @@ export function FeaturesSection({ cards, t }: FeaturesSectionProps) {
     <section
       id="features"
       data-dark-surface="true"
-      className="w-full bg-[var(--color-secondary)] text-white px-5 sm:px-10 lg:px-[132px] pt-[96px] lg:pt-[132px] pb-[110px] lg:pb-[160px]"
+      className="w-full lg:snap-start lg:snap-always lg:min-h-[100svh] flex flex-col justify-center bg-[var(--color-secondary)] text-white px-4 sm:px-8 lg:px-12 xl:px-20 pt-[80px] lg:pt-[84px] pb-[72px] lg:pb-[36px]"
     >
       <div className="mx-auto max-w-[1215px]">
         {/* Centered Header */}
@@ -48,7 +48,7 @@ export function FeaturesSection({ cards, t }: FeaturesSectionProps) {
 
             return (
               <RevealOnScroll key={card.id} delayMs={index * 120}>
-                <article className="flex flex-col justify-between rounded-[28px] sm:rounded-[30px] bg-white text-[var(--color-secondary)] px-6 sm:px-[32px] pt-[30px] pb-[30px] h-full min-h-[480px] transition-transform duration-300 hover:-translate-y-1.5">
+                <article className="flex flex-col justify-between rounded-[28px] sm:rounded-[30px] bg-white text-[var(--color-secondary)] px-6 sm:px-[32px] pt-[26px] pb-[26px] h-full lg:min-h-[clamp(360px,48svh,460px)] transition-transform duration-300 hover:-translate-y-1.5">
                   <div>
                     {/* Role Badge */}
                     <div
